@@ -6,19 +6,21 @@ import {
   GetClientsQueryDTO,
   GetClientParamsDTO,
 } from "../../../dtos/nutritionist/client/client-request.dto";
-import {
-  ClientListItemDTO,
-  ClientDetailsResponseDTO,
-  MeetingClientOptionDTO,
-} from "../../../dtos/nutritionist/client/client-response.dto";
+import { ClientDetailsResponseDTO } from "../../../dtos/nutritionist/client/client-response.dto";
 import { CustomError } from "../../../utils/customError";
 import { StatusCode } from "../../../enums/statusCode.enum";
 import logger from "../../../utils/logger";
 import { validateDto } from "../../../middlewares/validateDto.middleware";
-import { InfiniteScrollResponseDTO } from "../../../dtos/common/infinite-scroll-response.dto";
 import { NutriClientListMapper } from "../../../mappers/nutritionist/client/nutri-client-list.mapper";
 import { NutriClientDetailsMapper } from "../../../mappers/nutritionist/client/nutri-client-details.mapper";
 import { MeetingClientOptionMapper } from "../../../mappers/nutritionist/client/meeting-client-option.mapper";
+import { ClientListItemDTO } from "../../../dtos/nutritionist/client/client-list-item.dto";
+import { MeetingClientOptionDTO } from "../../../dtos/nutritionist/client/meeting-client-option.dto";
+import { InfiniteScrollResponseDTO } from "../../../dtos/common/infinite-scroll-response.dto";
+import { GetMeetingEligibleClientsQueryDTO } from "../../../dtos/nutritionist/client/meeting-eligible-clients-query.dto";
+import { ClientHealthDetailsDTO } from "../../../dtos/nutritionist/client/client-health-details.dto";
+import { GetClientProgramHealthParamsDTO } from "../../../dtos/nutritionist/client/client-program-health-params.dto";
+import { NutriClientProgramHealthMapper } from "../../../mappers/nutritionist/client/nutri-client-program-health.mapper";
 
 @injectable()
 export class NutriClientService implements INutriClientService {
@@ -90,23 +92,75 @@ export class NutriClientService implements INutriClientService {
 
   async getMeetingEligibleClients(
     nutritionistId: string,
-  ): Promise<MeetingClientOptionDTO[]> {
+    query: GetMeetingEligibleClientsQueryDTO,
+  ): Promise<InfiniteScrollResponseDTO<MeetingClientOptionDTO>> {
+    const validatedQuery = await validateDto(
+      GetMeetingEligibleClientsQueryDTO,
+      query,
+    );
+
+    const result = await this._nutriClientRepository.findMeetingEligibleClients(
+      nutritionistId,
+      validatedQuery,
+    );
+
+    const items = MeetingClientOptionMapper.toDTOList(result.items);
+
+    logger.info("Meeting-eligible clients retrieved successfully", {
+      nutritionistId,
+      count: items.length,
+      hasMore: result.hasMore,
+    });
+
+    return new InfiniteScrollResponseDTO(
+      items,
+      result.nextCursor,
+      result.hasMore,
+    );
+  }
+
+  async getClientProgramHealth(
+    nutritionistId: string,
+    params: GetClientProgramHealthParamsDTO,
+  ): Promise<ClientHealthDetailsDTO> {
     logger.debug(
-      "Fetching meeting eligible clients. nutritionistId=%s",
+      "Fetching client program health. nutritionistId=%s clientId=%s userProgramId=%s",
+      nutritionistId,
+      params.clientId,
+      params.userProgramId,
+    );
+
+    const validatedParams = await validateDto(
+      GetClientProgramHealthParamsDTO,
+      params,
+    );
+
+    const health = await this._nutriClientRepository.findClientProgramHealth(
+      validatedParams.clientId,
+      validatedParams.userProgramId,
       nutritionistId,
     );
 
-    const clients =
-      await this._nutriClientRepository.findMeetingEligibleClients(
+    if (!health) {
+      logger.warn(
+        "Client program health not found. nutritionistId=%s clientId=%s userProgramId=%s",
         nutritionistId,
+        validatedParams.clientId,
+        validatedParams.userProgramId,
       );
 
+      throw new CustomError(
+        "Program health details not found",
+        StatusCode.NOT_FOUND,
+      );
+    }
+
     logger.info(
-      "Fetched %d meeting eligible clients for nutritionistId=%s",
-      clients.length,
-      nutritionistId,
+      "Client program health retrieved. clientId=%s userProgramId=%s",
+      validatedParams.clientId,
+      validatedParams.userProgramId,
     );
 
-    return MeetingClientOptionMapper.toDTOList(clients);
+    return NutriClientProgramHealthMapper.toDTO(health);
   }
 }

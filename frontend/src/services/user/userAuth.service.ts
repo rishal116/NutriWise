@@ -1,8 +1,10 @@
 import { clientApi } from "@/lib/axios/clientApi";
 import { AUTH_ROUTES } from "@/routes/user";
+
 import type { ApiResponseDTO } from "@/dtos/common/api-response.dto";
 import type { AuthResponse } from "@/dtos/auth/auth-response.dto";
-import type { GetMeResponse } from "@/dtos/auth/get-me-response.dto";
+import type { User } from "@/types/user/user.types";
+
 import type {
   VerifyOtpRequest,
   LoginRequest,
@@ -13,7 +15,7 @@ import type {
   SignupRequest,
 } from "@/dtos/auth/auth-request.dto";
 
-let getMeRequest: Promise<GetMeResponse> | null = null;
+let getMeRequest: Promise<ApiResponseDTO<User>> | null = null;
 
 export const userAuthService = {
   async register(payload: SignupRequest): Promise<ApiResponseDTO> {
@@ -99,14 +101,14 @@ export const userAuthService = {
     return data;
   },
 
-  getMe(forceRefresh = false): Promise<GetMeResponse> {
+  getMe(forceRefresh = false): Promise<ApiResponseDTO<User>> {
     if (forceRefresh) {
       getMeRequest = null;
     }
 
     if (!getMeRequest) {
       const request = clientApi
-        .get<GetMeResponse>(AUTH_ROUTES.ME)
+        .get<ApiResponseDTO<User>>(AUTH_ROUTES.ME)
         .then(({ data }) => data)
         .finally(() => {
           if (getMeRequest === request) {

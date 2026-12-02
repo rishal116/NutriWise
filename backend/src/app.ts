@@ -20,6 +20,17 @@ import { notificationRoutes, stripeRoutes } from "./routes/common";
 
 const app = express();
 
+const isProduction = process.env.NODE_ENV === "production";
+const mongoUri = process.env.MONGO_URI;
+
+if (!mongoUri) {
+  throw new Error("MONGO_URI is required");
+}
+
+if (isProduction && !process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is required in production");
+}
+
 app.set("trust proxy", 1);
 
 app.use((_req, res, next) => {
@@ -33,28 +44,19 @@ app.use((_req, res, next) => {
   next();
 });
 
-const isProduction = process.env.NODE_ENV === "production";
-
 app.use("/stripe", express.raw({ type: "application/json" }), stripeRoutes);
 
 app.use(cookieParser());
 
 app.use(express.json());
-
-app.use(express.urlencoded({ extended: true }));
-
-const allowedOrigins = process.env.FRONTEND_URL;
+app.use(express.urlencoded({ extended: false }));
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: process.env.FRONTEND_URL,
     credentials: true,
   }),
 );
-
-if (isProduction && !process.env.SESSION_SECRET) {
-  throw new Error("SESSION_SECRET is required in production");
-}
 
 app.use(
   session({
@@ -62,7 +64,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-      mongoUrl: process.env.MONGO_URI!,
+      mongoUrl: mongoUri,
       collectionName: "express_sessions",
       ttl: 60 * 60 * 24,
     }),
@@ -75,15 +77,10 @@ app.use(
 );
 
 app.use("/api/public", publicRoutes);
-
 app.use("/api/session-room", sessionRoomRoutes);
-
 app.use("/api/users", userRoutes);
-
 app.use("/api/admin", adminRoutes);
-
 app.use("/api/nutritionists", nutritionistRoutes);
-
 app.use("/api/chat", chatRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/notifications", notificationRoutes);

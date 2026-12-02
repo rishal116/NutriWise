@@ -1,8 +1,17 @@
-import React, { Suspense } from "react";
-import LoginForm from "@/components/auth/Login";
 
-export const metadata = {
-  title: "NutriWise - Login",
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import LoginForm from "@/components/auth/login/LoginForm";
+
+export const metadata: Metadata = {
+  title: "Login",
+  description:
+    "Sign in to your NutriWise account to manage your nutrition journey, coaching plans, and personalized wellness experience.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function LoginPage() {

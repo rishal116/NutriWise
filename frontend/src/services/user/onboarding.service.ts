@@ -1,5 +1,6 @@
 import { clientApi } from "@/lib/axios/clientApi";
 import { ONBOARDING_ROUTES } from "@/routes/user";
+
 import type { CompleteProfileDto } from "@/dtos/user/onboarding/complete-profile.dto";
 import type { ApiResponseDTO } from "@/dtos/common/api-response.dto";
 

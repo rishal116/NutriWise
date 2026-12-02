@@ -28,6 +28,16 @@ export interface ChatMessagePayload {
   sentAt: string;
 }
 
+export interface VideoCallParticipant {
+  id: string;
+  fullName: string;
+  profileImage: string | null;
+}
+
+export interface VideoRoomErrorPayload {
+  message: string;
+}
+
 export type Unsubscribe = () => void;
 
 // SHARED SUBSCRIPTION
@@ -166,4 +176,30 @@ export const onRoomFull = (
 export const onChatMessage = (
   socket: Socket,
   callback: (payload: ChatMessagePayload) => void,
-): Unsubscribe => subscribe(socket, "video_chat_message", callback);
+): Unsubscribe => subscribe(
+  socket,
+  "video_chat_message",
+  callback,
+);
+
+// PARTICIPANT
+
+export const onVideoParticipantJoined = (
+  socket: Socket,
+  callback: (participant: VideoCallParticipant) => void,
+): Unsubscribe => subscribe(
+  socket,
+  "video_participant_joined",
+  callback,
+);
+
+// ROOM ERRORS
+
+export const onVideoRoomError = (
+  socket: Socket,
+  callback: (payload: VideoRoomErrorPayload) => void,
+): Unsubscribe => subscribe(
+  socket,
+  "video_room_error",
+  callback,
+);

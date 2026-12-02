@@ -12,6 +12,7 @@ import { StatusCode } from "../../../../enums/statusCode.enum";
 import { InfiniteScrollResponseDTO } from "../../../../dtos/common/infinite-scroll-response.dto";
 import logger from "../../../../utils/logger";
 import { validateDto } from "../../../../middlewares/validateDto.middleware";
+import { toObjectId } from "../../../../utils/object-id.util";
 
 @injectable()
 export class UserMeetingService implements IUserMeetingService {
@@ -24,6 +25,8 @@ export class UserMeetingService implements IUserMeetingService {
     userId: string,
     query: UserMeetingListQueryDTO,
   ): Promise<InfiniteScrollResponseDTO<UserMeetingListResponseDTO>> {
+    const userObjectId = toObjectId(userId, "user");
+
     logger.debug("Fetching user meetings", {
       userId,
       query,
@@ -32,7 +35,7 @@ export class UserMeetingService implements IUserMeetingService {
     const validatedQuery = await validateDto(UserMeetingListQueryDTO, query);
 
     const result = await this._userMeetingRepository.findUserMeetings(
-      userId,
+      userObjectId.toString(),
       validatedQuery,
     );
 
@@ -61,13 +64,45 @@ export class UserMeetingService implements IUserMeetingService {
     return UserMeetingDetailsMapper.toResponseDTO(meeting);
   }
 
-  async cancelMeeting(userId: string, meetingId: string): Promise<void> {
-    const cancelled = await this._userMeetingRepository.cancelMeeting(
-      userId,
-      meetingId,
+  async cancelMeeting(
+    userId: string,
+    meetingId: string,
+    cancellationReason: string,
+  ): Promise<void> {
+    const userObjectId = toObjectId(userId, "user");
+    const meetingObjectId = toObjectId(meetingId, "meeting");
+
+    if (typeof cancellationReason !== "string" || !cancellationReason.trim()) {
+      throw new CustomError(
+        "Cancellation reason is required.",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    const trimmedReason = cancellationReason.trim();
+
+    if (trimmedReason.length > 500) {
+      throw new CustomError(
+        "Cancellation reason cannot exceed 500 characters.",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    const updatedCount = await this._userMeetingRepository.updateOne(
+      {
+        _id: meetingObjectId,
+        userId: userObjectId,
+        status: "scheduled",
+        deletedAt: { $exists: false },
+      },
+      {
+        status: "cancelled",
+        cancelledBy: "user",
+        cancellationReason: trimmedReason,
+      },
     );
 
-    if (!cancelled) {
+    if (!updatedCount) {
       throw new CustomError(
         "Meeting cannot be cancelled because it was not found or is no longer scheduled.",
         StatusCode.BAD_REQUEST,

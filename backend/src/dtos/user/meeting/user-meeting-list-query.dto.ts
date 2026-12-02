@@ -1,6 +1,14 @@
 import { Type } from "class-transformer";
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
-import { MeetingStatus } from "../../../models/meeting.model";
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from "class-validator";
+
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
 
 export enum MeetingSortBy {
   SCHEDULED_AT = "scheduledAt",
@@ -19,7 +27,7 @@ export class UserMeetingListQueryDTO {
   @IsInt()
   @Min(1)
   @Max(50)
-  limit: number = 12;
+  limit!: number;
 
   @IsOptional()
   @IsString()
@@ -30,14 +38,14 @@ export class UserMeetingListQueryDTO {
   search?: string;
 
   @IsOptional()
-  @IsEnum(MeetingStatus)
+  @IsIn(["scheduled", "ongoing", "completed", "cancelled"])
   status?: MeetingStatus;
 
   @IsOptional()
-  @IsEnum(MeetingSortBy)
+  @IsIn(Object.values(MeetingSortBy))
   sortBy?: MeetingSortBy;
 
   @IsOptional()
-  @IsEnum(MeetingSortOrder)
+  @IsIn(Object.values(MeetingSortOrder))
   sortOrder?: MeetingSortOrder;
 }

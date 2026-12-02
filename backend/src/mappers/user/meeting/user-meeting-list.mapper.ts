@@ -1,5 +1,5 @@
-import { MeetingCard } from "../../../types/user/meeting/user-meeting-card.type";
-import { UserMeetingListResponseDTO } from "../../../dtos/user/meeting/user-meeting-list-response.dto";
+import type { UserMeetingListResponseDTO } from "../../../dtos/user/meeting/user-meeting-list-response.dto";
+import type { MeetingCard } from "../../../types/user/meeting/user-meeting-card.type";
 
 export class UserMeetingListMapper {
   static toResponseDTO(meeting: MeetingCard): UserMeetingListResponseDTO {
@@ -16,6 +16,8 @@ export class UserMeetingListMapper {
       },
       scheduledAt: meeting.scheduledAt,
       durationInMinutes: meeting.durationInMinutes,
+      ...(meeting.startedAt && { startedAt: meeting.startedAt }),
+      ...(meeting.endedAt && { endedAt: meeting.endedAt }),
       status: meeting.status,
     };
   }

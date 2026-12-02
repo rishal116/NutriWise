@@ -1,16 +1,11 @@
 import { inject, injectable } from "inversify";
-import { Types } from "mongoose";
 import { randomUUID } from "crypto";
 import { TYPES } from "../../../types/types";
 import { INutriMeetingService } from "../../interfaces/nutritionist/INutriMeetingService";
 import { INutriMeetingRepository } from "../../../repositories/interfaces/nutritionist/INutriMeetingRepository";
 import { CreateMeetingDTO } from "../../../dtos/nutritionist/meeting/create-meeting.dto";
 import { MeetingMapper } from "../../../mappers/nutritionist/meeting/meeting-list.mapper";
-import {
-  IMeeting,
-  MeetingCancelledBy,
-  MeetingStatus,
-} from "../../../models/meeting.model";
+import { IMeeting } from "../../../models/meeting.model";
 import { CustomError } from "../../../utils/customError";
 import { StatusCode } from "../../../enums/statusCode.enum";
 import logger from "../../../utils/logger";
@@ -21,19 +16,25 @@ import { MeetingDetailsResponseDTO } from "../../../dtos/nutritionist/meeting/me
 import { MeetingDetailsMapper } from "../../../mappers/nutritionist/meeting/meeting-details.mapper";
 import { validateDto } from "../../../middlewares/validateDto.middleware";
 import { UpdateMeetingDTO } from "../../../dtos/nutritionist/meeting/update-meeting.dto";
+import { toObjectId } from "../../../utils/object-id.util";
+import { IUserRepository } from "../../../repositories/interfaces/user/account/IUserRepository";
+import { MeetingStatus } from "../../../constants/common/meeting.constants";
 
 @injectable()
 export class NutriMeetingService implements INutriMeetingService {
   constructor(
     @inject(TYPES.INutriMeetingRepository)
     private readonly _nutriMeetingRepository: INutriMeetingRepository,
+
+    @inject(TYPES.IUserRepository)
+    private readonly _userRepository: IUserRepository,
   ) {}
 
   async getMeetings(
     nutritionistId: string,
     query: MeetingListQueryDTO,
   ): Promise<InfiniteScrollResponseDTO<MeetingCardResponseDTO>> {
-    this.validateObjectId(nutritionistId, "nutritionist");
+    const nutritionistObjectId = toObjectId(nutritionistId, "nutritionist");
 
     logger.debug("Fetching nutritionist meetings", {
       nutritionistId,
@@ -43,8 +44,8 @@ export class NutriMeetingService implements INutriMeetingService {
     const validatedQuery = await validateDto(MeetingListQueryDTO, query);
 
     const { items, nextCursor, hasMore } =
-      await this._nutriMeetingRepository.findByNutritionistId(
-        nutritionistId,
+      await this._nutriMeetingRepository.findMeetings(
+        nutritionistObjectId.toString(),
         validatedQuery,
       );
 
@@ -59,8 +60,8 @@ export class NutriMeetingService implements INutriMeetingService {
     nutritionistId: string,
     meetingId: string,
   ): Promise<MeetingDetailsResponseDTO> {
-    this.validateObjectId(nutritionistId, "nutritionist");
-    this.validateObjectId(meetingId, "meeting");
+    const nutritionistObjectId = toObjectId(nutritionistId, "nutritionist");
+    const meetingObjectId = toObjectId(meetingId, "meeting");
 
     logger.debug("Fetching meeting details", {
       nutritionistId,
@@ -68,8 +69,8 @@ export class NutriMeetingService implements INutriMeetingService {
     });
 
     const meeting = await this._nutriMeetingRepository.findMeetingDetailsById(
-      nutritionistId,
-      meetingId,
+      nutritionistObjectId.toString(),
+      meetingObjectId.toString(),
     );
 
     if (!meeting) {
@@ -93,11 +94,17 @@ export class NutriMeetingService implements INutriMeetingService {
     nutritionistId: string,
     data: CreateMeetingDTO,
   ): Promise<void> {
-    this.validateObjectId(nutritionistId, "nutritionist");
-
     const validatedData = await validateDto(CreateMeetingDTO, data);
 
-    this.validateObjectId(validatedData.userId, "user");
+    const nutritionistObjectId = toObjectId(nutritionistId, "nutritionist");
+
+    const userObjectId = toObjectId(validatedData.userId, "user");
+
+    const user = await this._userRepository.findById(userObjectId.toString());
+
+    if (!user) {
+      throw new CustomError("User not found.", StatusCode.NOT_FOUND);
+    }
 
     const scheduledAt = new Date(validatedData.scheduledAt);
 
@@ -110,9 +117,9 @@ export class NutriMeetingService implements INutriMeetingService {
       roomId,
       scheduledAt,
       durationInMinutes: validatedData.durationInMinutes,
-      userId: new Types.ObjectId(validatedData.userId),
-      nutritionistId: new Types.ObjectId(nutritionistId),
-      status: MeetingStatus.SCHEDULED,
+      userId: userObjectId,
+      nutritionistId: nutritionistObjectId,
+      status: "scheduled",
     });
 
     logger.info("Nutritionist meeting created", {
@@ -122,80 +129,27 @@ export class NutriMeetingService implements INutriMeetingService {
     });
   }
 
-  async updateMeetingStatus(
-    roomId: string,
-    status: MeetingStatus,
-  ): Promise<void> {
-    logger.info("Updating meeting status", {
-      roomId,
-      status,
-    });
-
-    const existingMeeting =
-      await this._nutriMeetingRepository.findMeetingByRoomId(roomId);
-
-    if (!existingMeeting) {
-      throw new CustomError("Meeting not found.", StatusCode.NOT_FOUND);
-    }
-
-    this.validateStatusTransition(existingMeeting.status, status);
-
-    const updateData: Partial<IMeeting> = { status };
-
-    if (status === MeetingStatus.ONGOING) {
-      updateData.startedAt = existingMeeting.startedAt ?? new Date();
-    }
-
-    if (status === MeetingStatus.COMPLETED) {
-      updateData.endedAt = existingMeeting.endedAt ?? new Date();
-    }
-
-    if (status === MeetingStatus.CANCELLED) {
-      updateData.cancelledBy = MeetingCancelledBy.NUTRITIONIST;
-    }
-
-    const updatedMeeting =
-      await this._nutriMeetingRepository.updateStatusByRoomId(
-        roomId,
-        status,
-        updateData,
-      );
-
-    if (!updatedMeeting) {
-      logger.error("Meeting status update failed", {
-        roomId,
-        status,
-      });
-
-      throw new CustomError(
-        "Failed to update meeting status.",
-        StatusCode.INTERNAL_SERVER_ERROR,
-      );
-    }
-
-    logger.info("Meeting status updated", {
-      roomId,
-      from: existingMeeting.status,
-      to: updatedMeeting.status,
-    });
-  }
-
   async updateMeeting(
     nutritionistId: string,
     meetingId: string,
     data: UpdateMeetingDTO,
   ): Promise<void> {
-    this.validateObjectId(nutritionistId, "nutritionist");
-    this.validateObjectId(meetingId, "meeting");
+    const nutritionistObjectId = toObjectId(nutritionistId, "nutritionist");
+    const meetingObjectId = toObjectId(meetingId, "meeting");
 
     const validatedData = await validateDto(UpdateMeetingDTO, data);
+
     const scheduledAt = new Date(validatedData.scheduledAt);
 
     this.validateFutureDate(scheduledAt);
 
-    const updatedMeeting = await this._nutriMeetingRepository.updateMeetingById(
-      nutritionistId,
-      meetingId,
+    const updatedCount = await this._nutriMeetingRepository.updateOne(
+      {
+        _id: meetingObjectId,
+        nutritionistId: nutritionistObjectId,
+        status: "scheduled",
+        deletedAt: { $exists: false },
+      },
       {
         title: validatedData.title.trim(),
         scheduledAt,
@@ -203,28 +157,25 @@ export class NutriMeetingService implements INutriMeetingService {
       },
     );
 
-    if (!updatedMeeting) {
+    if (!updatedCount) {
       const existingMeeting =
         await this._nutriMeetingRepository.findMeetingDetailsById(
-          nutritionistId,
-          meetingId,
+          nutritionistObjectId.toString(),
+          meetingObjectId.toString(),
         );
 
       if (!existingMeeting) {
         throw new CustomError("Meeting not found.", StatusCode.NOT_FOUND);
       }
 
-      if (existingMeeting.status !== MeetingStatus.SCHEDULED) {
+      if (existingMeeting.status !== "scheduled") {
         throw new CustomError(
           "Only scheduled meetings can be updated.",
           StatusCode.BAD_REQUEST,
         );
       }
 
-      throw new CustomError(
-        "Failed to update meeting.",
-        StatusCode.INTERNAL_SERVER_ERROR,
-      );
+      throw new CustomError("Failed to update meeting.", StatusCode.CONFLICT);
     }
 
     logger.info("Nutritionist meeting updated", {
@@ -240,8 +191,8 @@ export class NutriMeetingService implements INutriMeetingService {
     meetingId: string,
     cancellationReason: string,
   ): Promise<void> {
-    this.validateObjectId(nutritionistId, "nutritionist");
-    this.validateObjectId(meetingId, "meeting");
+    const nutritionistObjectId = toObjectId(nutritionistId, "nutritionist");
+    const meetingObjectId = toObjectId(meetingId, "meeting");
 
     if (typeof cancellationReason !== "string" || !cancellationReason.trim()) {
       throw new CustomError(
@@ -261,44 +212,42 @@ export class NutriMeetingService implements INutriMeetingService {
 
     const existingMeeting =
       await this._nutriMeetingRepository.findMeetingDetailsById(
-        nutritionistId,
-        meetingId,
+        nutritionistObjectId.toString(),
+        meetingObjectId.toString(),
       );
 
     if (!existingMeeting) {
       throw new CustomError("Meeting not found.", StatusCode.NOT_FOUND);
     }
 
-    if (existingMeeting.status !== MeetingStatus.SCHEDULED) {
+    if (existingMeeting.status !== "scheduled") {
       throw new CustomError(
         "Only scheduled meetings can be cancelled.",
         StatusCode.BAD_REQUEST,
       );
     }
 
-    const updateData: Partial<IMeeting> = {
-      status: MeetingStatus.CANCELLED,
-      cancelledBy: MeetingCancelledBy.NUTRITIONIST,
-      cancellationReason: trimmedReason,
-    };
+    const updatedCount = await this._nutriMeetingRepository.updateOne(
+      {
+        _id: meetingObjectId,
+        nutritionistId: nutritionistObjectId,
+        status: "scheduled",
+        deletedAt: { $exists: false },
+      },
+      {
+        status: "cancelled",
+        cancelledBy: "nutritionist",
+        cancellationReason: trimmedReason,
+      },
+    );
 
-    const updatedMeeting =
-      await this._nutriMeetingRepository.updateStatusByRoomId(
-        existingMeeting.roomId,
-        MeetingStatus.CANCELLED,
-        updateData,
-      );
-
-    if (!updatedMeeting) {
+    if (!updatedCount) {
       logger.error("Meeting cancellation failed", {
         nutritionistId,
         meetingId,
       });
 
-      throw new CustomError(
-        "Failed to cancel meeting.",
-        StatusCode.INTERNAL_SERVER_ERROR,
-      );
+      throw new CustomError("Failed to cancel meeting.", StatusCode.CONFLICT);
     }
 
     logger.info("Nutritionist cancelled meeting", {
@@ -308,10 +257,79 @@ export class NutriMeetingService implements INutriMeetingService {
     });
   }
 
-  private validateObjectId(value: string, label: string): void {
-    if (!Types.ObjectId.isValid(value)) {
-      throw new CustomError(`Invalid ${label} ID.`, StatusCode.BAD_REQUEST);
+  async updateMeetingStatus(
+    roomId: string,
+    status: MeetingStatus,
+    requesterId?: string,
+  ): Promise<void> {
+    logger.info("Updating meeting status", {
+      roomId,
+      status,
+    });
+
+    const existingMeeting =
+      await this._nutriMeetingRepository.findMeetingByRoomId(roomId);
+
+    if (!existingMeeting) {
+      throw new CustomError("Meeting not found.", StatusCode.NOT_FOUND);
     }
+
+    if (
+      requesterId &&
+      existingMeeting.nutritionistId.toString() !== requesterId
+    ) {
+      throw new CustomError(
+        "Only the assigned nutritionist can update the meeting status.",
+        StatusCode.FORBIDDEN,
+      );
+    }
+
+    if (existingMeeting.status === status) {
+      return;
+    }
+
+    this.validateStatusTransition(existingMeeting.status, status);
+
+    const updateData: Partial<IMeeting> = { status };
+
+    if (status === "ongoing") {
+      updateData.startedAt = existingMeeting.startedAt ?? new Date();
+    }
+
+    if (status === "completed") {
+      updateData.endedAt = existingMeeting.endedAt ?? new Date();
+    }
+
+    if (status === "cancelled") {
+      updateData.cancelledBy = "nutritionist";
+    }
+
+    const updatedMeeting = await this._nutriMeetingRepository.updateOne(
+      {
+        roomId,
+        status: existingMeeting.status,
+        deletedAt: { $exists: false },
+      },
+      updateData,
+    );
+
+    if (!updatedMeeting) {
+      logger.error("Meeting status update failed", {
+        roomId,
+        status,
+      });
+
+      throw new CustomError(
+        "Failed to update meeting status.",
+        StatusCode.CONFLICT,
+      );
+    }
+
+    logger.info("Meeting status updated", {
+      roomId,
+      from: existingMeeting.status,
+      to: status,
+    });
   }
 
   private validateFutureDate(date: Date): void {
@@ -335,13 +353,10 @@ export class NutriMeetingService implements INutriMeetingService {
     }
 
     const allowedTransitions: Record<MeetingStatus, MeetingStatus[]> = {
-      [MeetingStatus.SCHEDULED]: [
-        MeetingStatus.ONGOING,
-        MeetingStatus.CANCELLED,
-      ],
-      [MeetingStatus.ONGOING]: [MeetingStatus.COMPLETED],
-      [MeetingStatus.COMPLETED]: [],
-      [MeetingStatus.CANCELLED]: [],
+      scheduled: ["ongoing", "cancelled"],
+      ongoing: ["completed"],
+      completed: [],
+      cancelled: [],
     };
 
     if (!allowedTransitions[currentStatus].includes(nextStatus)) {

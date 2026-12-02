@@ -1,5 +1,5 @@
-import { MeetingClientOptionDTO } from "../../../dtos/nutritionist/client/client-response.dto";
-import { IMeetingClientOption } from "../../../types/nutritionist/client/nutriClientDetails.projection";
+import type { MeetingClientOptionDTO } from "../../../dtos/nutritionist/client/meeting-client-option.dto";
+import type { IMeetingClientOption } from "../../../types/nutritionist/client/nutriClientDetails.projection";
 
 export class MeetingClientOptionMapper {
   static toDTO(client: IMeetingClientOption): MeetingClientOptionDTO {

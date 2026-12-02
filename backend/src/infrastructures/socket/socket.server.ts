@@ -1,33 +1,14 @@
-import { Server as HTTPServer } from "http";
-import { Server, Socket } from "socket.io";
-import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
+import type { Server as HTTPServer } from "node:http";
+import { Server, type Socket } from "socket.io";
 
-import { jwtConfig } from "../../configs/jwt.config";
-import { UserRole } from "../../enums/user.enum";
+import { socketAuthMiddleware } from "../../middlewares/socketAuth.middleware";
 import { registerChatSocket } from "./chat.socket";
 import { registerVideoSocket } from "./video.socket";
 import logger from "../../utils/logger";
 
 let io: Server;
 
-// Map userId -> Set of connected socket IDs
-const userSocketsMap = new Map<string, Set<string>>();
-
-interface JwtPayload {
-  userId: string;
-  activeRole: UserRole;
-}
-
-export const isUserOnline = (userId: string): boolean => {
-  const sockets = userSocketsMap.get(userId);
-  return Boolean(sockets && sockets.size > 0);
-};
-
-export const getOnlineUserIds = (): string[] => {
-  return Array.from(userSocketsMap.keys());
-};
-
-export const initializeSocket = (server: HTTPServer) => {
+export const initializeSocket = (server: HTTPServer): Server => {
   io = new Server(server, {
     cors: {
       origin: process.env.FRONTEND_URL,
@@ -35,95 +16,90 @@ export const initializeSocket = (server: HTTPServer) => {
     },
   });
 
-  io.use((socket: Socket, next) => {
-    try {
-      const accessToken = socket.handshake.auth?.accessToken;
-
-      if (typeof accessToken !== "string" || !accessToken) {
-        return next(new Error("ACCESS_TOKEN_MISSING"));
-      }
-
-      const decoded = jwt.verify(
-        accessToken,
-        jwtConfig.accessToken.secret,
-      ) as JwtPayload;
-
-      socket.data.user = {
-        userId: decoded.userId,
-        activeRole: decoded.activeRole,
-      };
-
-      next();
-    } catch (error: unknown) {
-      if (error instanceof TokenExpiredError) {
-        return next(new Error("ACCESS_TOKEN_EXPIRED"));
-      }
-
-      if (error instanceof JsonWebTokenError) {
-        return next(new Error("INVALID_TOKEN"));
-      }
-
-      return next(new Error("SOCKET_AUTH_FAILED"));
-    }
-  });
+  io.use(socketAuthMiddleware);
 
   io.on("connection", (socket: Socket) => {
-    const userId = socket.data.user?.userId;
-    logger.info("Socket client connected", { socketId: socket.id, userId });
+    const userId = socket.data.user.userId;
+    console.log(userId);
 
-    if (userId) {
-      let socketSet = userSocketsMap.get(userId);
-      const isFirstConnection = !socketSet || socketSet.size === 0;
+    logger.info("Socket client connected", {
+      socketId: socket.id,
+      userId,
+    });
 
-      if (!socketSet) {
-        socketSet = new Set<string>();
-        userSocketsMap.set(userId, socketSet);
-      }
-      socketSet.add(socket.id);
-      socket.join(`user:${userId}`);
+    try {
+      registerChatSocket(io, socket);
+      registerVideoSocket(io, socket);
 
-      // Emit initial presence list to the connected client
-      socket.emit("presence:init", {
-        onlineUserIds: Array.from(userSocketsMap.keys()),
+      logger.info("Socket event handlers registered", {
+        socketId: socket.id,
+        userId,
       });
-
-      // Notify others if user transitioned to online
-      if (isFirstConnection) {
-        logger.info("User is now ONLINE", { userId });
-        io.emit("user:online", { userId });
-      }
-    }
-
-    registerChatSocket(io, socket);
-    registerVideoSocket(io, socket);
-
-    socket.on("disconnect", () => {
-      logger.info("Socket client disconnected", {
+    } catch (error: unknown) {
+      logger.error("Socket event handler registration failed", {
+        error: getErrorDetails(error),
         socketId: socket.id,
         userId,
       });
 
-      if (userId) {
-        const socketSet = userSocketsMap.get(userId);
-        if (socketSet) {
-          socketSet.delete(socket.id);
-          if (socketSet.size === 0) {
-            userSocketsMap.delete(userId);
-            logger.info("User is now OFFLINE", { userId });
-            io.emit("user:offline", { userId });
-          }
-        }
-      }
+      socket.disconnect(true);
+      return;
+    }
+
+    socket.on("disconnect", (reason: string) => {
+      logger.info("Socket client disconnected", {
+        socketId: socket.id,
+        userId,
+        reason,
+      });
     });
   });
 
   return io;
 };
 
-export const getIO = () => {
+export const getIO = (): Server => {
   if (!io) {
     throw new Error("Socket not initialized");
   }
 
   return io;
+};
+
+export const getOnlineUserIds = (): string[] => {
+  if (!io) {
+    throw new Error("Socket not initialized");
+  }
+
+  const onlineUserIds = new Set<string>();
+
+  for (const socket of io.sockets.sockets.values()) {
+    const userId = socket.data.user?.userId as string | undefined;
+
+    if (userId) {
+      onlineUserIds.add(userId);
+    }
+  }
+
+  return Array.from(onlineUserIds);
+};
+
+const getErrorDetails = (error: unknown): unknown => {
+  if (error instanceof Error) {
+    return {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+    };
+  }
+
+  if (typeof error === "object" && error !== null) {
+    return {
+      ...error,
+      message: Reflect.get(error, "message"),
+      stack: Reflect.get(error, "stack"),
+    };
+  }
+
+  return error;
 };

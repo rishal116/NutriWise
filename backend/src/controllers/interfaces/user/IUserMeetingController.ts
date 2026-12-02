@@ -1,9 +1,7 @@
-import { Request, Response, NextFunction } from "express";
+import type { RequestHandler } from "express";
 
 export interface IUserMeetingController {
-  getMeetings: (req: Request, res: Response, next: NextFunction) => void;
-
-  getMeetingDetails: (req: Request, res: Response, next: NextFunction) => void;
-
-  cancelMeeting: (req: Request, res: Response, next: NextFunction) => void;
+  getMeetings: RequestHandler;
+  getMeetingDetails: RequestHandler;
+  cancelMeeting: RequestHandler;
 }

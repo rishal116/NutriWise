@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 
-import CompleteProfileForm from "@/components/auth/complete-profile/CompleteProfileForm";
+import HealthProfileForm from "@/components/auth/health-profile/HealthProfileForm";
 
 export const metadata: Metadata = {
-  title: "Complete Your Profile | NutriWise",
+  title: "Health Profile Setup",
   description:
-    "Complete your health profile to personalise your NutriWise experience.",
+    "Set up your NutriWise health profile to personalize your nutrition and wellness experience.",
   robots: {
     index: false,
     follow: false,
   },
 };
 
-export default function CompleteProfilePage() {
-  return <CompleteProfileForm />;
+export default function HealthProfilePage() {
+  return <HealthProfileForm />;
 }

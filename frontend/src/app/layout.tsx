@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { ThemeProviders } from "@/providers/ThemeProvider";
 import AuthProvider from "@/providers/AuthProvider";
 import QueryProvider from "@/providers/QueryProvider";
+import GlobalLoading from "@/components/common/GlobalLoading";
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +23,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
@@ -32,6 +37,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <ThemeProviders>
                 <SocketProvider>
                   {children}
+
+                  <GlobalLoading />
+
                   <Toaster
                     position="top-right"
                     richColors

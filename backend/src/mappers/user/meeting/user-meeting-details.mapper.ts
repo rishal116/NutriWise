@@ -1,5 +1,5 @@
-import { MeetingDetails } from "../../../types/user/meeting/user-meeting-details.type";
-import { UserMeetingDetailsResponseDTO } from "../../../dtos/user/meeting/user-meeting-details-response.dto";
+import type { UserMeetingDetailsResponseDTO } from "../../../dtos/user/meeting/user-meeting-details-response.dto";
+import type { MeetingDetails } from "../../../types/user/meeting/user-meeting-details.type";
 
 export class UserMeetingDetailsMapper {
   static toResponseDTO(meeting: MeetingDetails): UserMeetingDetailsResponseDTO {
@@ -18,20 +18,12 @@ export class UserMeetingDetailsMapper {
       scheduledAt: meeting.scheduledAt,
       durationInMinutes: meeting.durationInMinutes,
       status: meeting.status,
-      ...(meeting.startedAt && {
-        startedAt: meeting.startedAt,
-      }),
-      ...(meeting.endedAt && {
-        endedAt: meeting.endedAt,
-      }),
-      ...(meeting.cancelledBy && {
-        cancelledBy: meeting.cancelledBy,
-      }),
+      ...(meeting.startedAt && { startedAt: meeting.startedAt }),
+      ...(meeting.endedAt && { endedAt: meeting.endedAt }),
+      ...(meeting.cancelledBy && { cancelledBy: meeting.cancelledBy }),
       ...(meeting.cancellationReason && {
         cancellationReason: meeting.cancellationReason,
       }),
-      createdAt: meeting.createdAt,
-      updatedAt: meeting.updatedAt,
     };
   }
 }

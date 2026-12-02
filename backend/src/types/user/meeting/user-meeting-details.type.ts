@@ -1,18 +1,21 @@
-import { Types } from "mongoose";
-import {
-  MeetingStatus,
+import type { Types } from "mongoose";
+
+import type {
   MeetingCancelledBy,
-} from "../../../models/meeting.model";
+  MeetingStatus,
+} from "../../../constants/common/meeting.constants";
 
 export interface MeetingDetails {
   _id: Types.ObjectId;
   title: string;
+
   nutritionist: {
     _id: Types.ObjectId;
     fullName: string;
     email: string;
     profileImage?: string;
   };
+
   roomId: string;
   scheduledAt: Date;
   durationInMinutes: number;
@@ -21,7 +24,4 @@ export interface MeetingDetails {
   endedAt?: Date;
   cancelledBy?: MeetingCancelledBy;
   cancellationReason?: string;
-  isDeleted: boolean;
-  createdAt: Date;
-  updatedAt: Date;
 }

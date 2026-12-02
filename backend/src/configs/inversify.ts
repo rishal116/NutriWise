@@ -613,6 +613,12 @@ import { IAdminSubscriptionPlanService } from "../services/interfaces/admin/IAdm
 import { AdminSubscriptionPlanService } from "../services/implements/admin/admin-subscription-plan.service";
 import { IAdminSubscriptionPlanController } from "../controllers/interfaces/admin/IAdminSubscriptionPlanController";
 import { AdminSubscriptionPlanController } from "../controllers/implementations/admin/admin-subscription-plan.controller";
+import { ISocketPresenceService } from "../services/interfaces/socket/ISocketPresenceService";
+import { SocketPresenceService } from "../services/implements/socket/socketPresence.service";
+import { VideoSocketHandler } from "../infrastructures/socket/videoSocket.handler";
+import { IVideoSocketHandler } from "../infrastructures/socket/IVideoSocketHandler";
+import { IClientProgramHealthQuery } from "../repositories/interfaces/nutritionist/client/IClientProgramHealthQuery";
+import { ClientProgramHealthQuery } from "../repositories/implements/nutritionist/client/client-program-health.query";
 
 const container = new Container();
 
@@ -1562,4 +1568,16 @@ container
   )
   .to(AdminSubscriptionPlanController);
 
+container
+  .bind<ISocketPresenceService>(TYPES.ISocketPresenceService)
+  .to(SocketPresenceService);
+
+container
+  .bind<IVideoSocketHandler>(TYPES.IVideoSocketHandler)
+  .to(VideoSocketHandler);
+
+container
+  .bind<IClientProgramHealthQuery>(TYPES.IClientProgramHealthQuery)
+  .to(ClientProgramHealthQuery);
+  
 export { container };

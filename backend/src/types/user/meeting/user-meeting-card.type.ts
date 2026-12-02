@@ -1,5 +1,6 @@
-import { Types } from "mongoose";
-import { MeetingStatus } from "../../../models/meeting.model";
+import type { Types } from "mongoose";
+
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
 
 export interface MeetingCard {
   _id: string;
@@ -14,10 +15,12 @@ export interface MeetingCard {
 
   scheduledAt: Date;
   durationInMinutes: number;
+  startedAt?: Date;
+  endedAt?: Date;
   status: MeetingStatus;
 }
 
 export interface MeetingCardWithCursor extends MeetingCard {
   cursorId: Types.ObjectId;
-  cursorValue: string | Date;
+  cursorValue: Date;
 }

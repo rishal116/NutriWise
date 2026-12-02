@@ -12,7 +12,7 @@ import { tokenStorage } from "@/lib/auth/tokenStorage";
 import NotificationBell from "@/components/notification/NotificationBell";
 import Logo from "@/components/common/Logo";
 import { clearAuthSession } from "@/lib/auth/clearAuthSession";
-
+import { showLoading, hideLoading } from "@/redux/slices/uiSlice";
 type Role = "user" | "nutritionist";
 
 const ROLE_COOKIE = "nutriwise_active_role";
@@ -111,14 +111,25 @@ export default function NutritionistHeader() {
     if (loggingOut) return;
 
     setLoggingOut(true);
+    dispatch(showLoading("Logging out..."));
+
+    const startTime = Date.now();
 
     try {
       await userAuthService.logout();
-    } catch (err) {
-      console.error("Logout request failed:", err);
+    } catch (error: unknown) {
+      console.error("Logout request failed:", error);
     } finally {
       clearAuthSession();
       router.replace("/login");
+
+      const elapsedTime = Date.now() - startTime;
+      const remainingTime = Math.max(0, 1000 - elapsedTime);
+
+      setTimeout(() => {
+        dispatch(hideLoading());
+        setLoggingOut(false);
+      }, remainingTime);
     }
   };
 

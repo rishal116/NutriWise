@@ -1,4 +1,4 @@
-import { MeetingStatus } from "@/enums/nutritionist/meeting/meeting.enum";
+import type { MeetingStatus } from "@/enums/nutritionist/meeting/meeting.enum";
 
 export interface MeetingCardResponseDTO {
   id: string;
@@ -11,5 +11,7 @@ export interface MeetingCardResponseDTO {
   };
   scheduledAt: string;
   durationInMinutes: number;
+  startedAt?: string;
+  endedAt?: string;
   status: MeetingStatus;
 }

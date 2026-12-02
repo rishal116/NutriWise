@@ -1,4 +1,7 @@
 export const TYPES = {
+  IClientProgramHealthQuery:Symbol.for("IClientProgramHealthQuery"),
+  IVideoSocketHandler:Symbol.for("IVideoSocketHandler"),
+  ISocketPresenceService: Symbol.for("ISocketPresenceService"),
   IAdminSubscriptionPlanController:Symbol.for("IAdminSubscriptionPlanController"),
   IAdminSubscriptionPlanService:Symbol.for("IAdminSubscriptionPlanService"),
   IAdminSubscriptionPlanRepository:Symbol.for("IAdminSubscriptionPlanRepository"),

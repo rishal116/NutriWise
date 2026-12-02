@@ -1,5 +1,4 @@
-
-import {
+import type {
   MeetingStatus,
   MeetingSortBy,
   MeetingSortOrder,

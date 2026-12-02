@@ -1,10 +1,14 @@
+
 "use client";
+
+import type { VideoCallParticipant } from "@/socket/video.socket";
 
 import VideoTile from "./VideoTile";
 
 interface VideoGridProps {
   localStream: MediaStream | null;
   remoteStream: MediaStream | null;
+  remoteParticipant: VideoCallParticipant | null;
   isVideoOn: boolean;
 }
 
@@ -15,16 +19,22 @@ const MAIN_TILE =
 const PIP_TILE =
   "absolute bottom-24 right-4 z-10 aspect-[3/4] w-24 shadow-2xl ring-1 ring-white/10 md:right-8 md:aspect-video md:w-60";
 
-const VideoGrid = ({ localStream, remoteStream, isVideoOn }: VideoGridProps) => (
+const VideoGrid = ({
+  localStream,
+  remoteStream,
+  remoteParticipant,
+  isVideoOn,
+}: VideoGridProps) => (
   <div className="relative flex h-full w-full items-center justify-center p-3 pb-24 md:p-4 md:pb-24">
     {remoteStream && (
       <VideoTile
         stream={remoteStream}
-        label="Partner"
+        label={remoteParticipant?.fullName ?? "Connecting..."}
         fit="contain"
         className={`${MAIN_TILE} bg-black`}
       />
     )}
+
     <VideoTile
       stream={localStream}
       label="You"

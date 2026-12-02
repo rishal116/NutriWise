@@ -1,4 +1,4 @@
-import { MeetingStatus } from "../../../models/meeting.model";
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
 
 export interface MeetingCardResponseDTO {
   id: string;
@@ -11,5 +11,7 @@ export interface MeetingCardResponseDTO {
   };
   scheduledAt: Date;
   durationInMinutes: number;
+  startedAt?: Date;
+  endedAt?: Date;
   status: MeetingStatus;
 }

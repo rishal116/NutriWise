@@ -13,6 +13,11 @@ router.get("/", controller.getClients);
 
 router.get("/meeting-eligible", controller.getMeetingEligibleClients);
 
+router.get(
+  "/:clientId/programs/:userProgramId/health",
+  controller.getClientProgramHealth,
+);
+
 router.get("/:clientId", controller.getClientDetails);
 
 export default router;

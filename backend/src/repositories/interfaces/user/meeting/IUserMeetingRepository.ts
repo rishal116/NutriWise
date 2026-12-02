@@ -16,7 +16,5 @@ export interface IUserMeetingRepository extends IBaseRepository<IMeeting> {
     meetingId: string,
   ): Promise<MeetingDetails | null>;
 
-  findByRoomId(roomId: string): Promise<MeetingDetails | null>;
-
-  cancelMeeting(userId: string, meetingId: string): Promise<boolean>;
+  findByRoomId(roomId: string): Promise<IMeeting | null>;
 }

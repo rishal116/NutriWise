@@ -14,7 +14,6 @@ export class NutriClientDetailsQuery implements INutriClientDetailsQuery {
     nutritionistId: string | Types.ObjectId,
   ): Promise<IClientDetailsProjection | null> {
     const clientObjectId = toObjectId(clientId, "Client ID");
-
     const nutritionistObjectId = toObjectId(nutritionistId, "Nutritionist ID");
 
     const pipeline: PipelineStage[] = [
@@ -64,20 +63,6 @@ export class NutriClientDetailsQuery implements INutriClientDetailsQuery {
         },
       },
       {
-        $lookup: {
-          from: "healthdetails",
-          localField: "userId",
-          foreignField: "userId",
-          as: "health",
-        },
-      },
-      {
-        $unwind: {
-          path: "$health",
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      {
         $project: {
           _id: 0,
           clientId: "$user._id",
@@ -87,15 +72,6 @@ export class NutriClientDetailsQuery implements INutriClientDetailsQuery {
           birthDate: "$user.birthDate",
           gender: "$user.gender",
           profileImage: "$user.profileImage",
-          health: {
-            heightCm: "$health.heightCm",
-            weightKg: "$health.weightKg",
-            activityLevel: "$health.activityLevel",
-            dietType: "$health.dietType",
-            goal: "$health.goal",
-            targetWeightKg: "$health.targetWeightKg",
-            preferredTimeline: "$health.preferredTimeline",
-          },
           program: {
             userProgramId: "$_id",
             userPlanId: "$userPlan._id",
@@ -152,7 +128,6 @@ export class NutriClientDetailsQuery implements INutriClientDetailsQuery {
           birthDate: { $first: "$birthDate" },
           gender: { $first: "$gender" },
           profileImage: { $first: "$profileImage" },
-          health: { $first: "$health" },
           programs: { $push: "$program" },
         },
       },
@@ -166,7 +141,6 @@ export class NutriClientDetailsQuery implements INutriClientDetailsQuery {
           birthDate: 1,
           gender: 1,
           profileImage: 1,
-          health: 1,
           programs: 1,
         },
       },

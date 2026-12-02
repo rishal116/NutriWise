@@ -1,8 +1,5 @@
-import type {
-  ClientListItemDTO,
-  ClientProgramSummaryDTO,
-} from "../../../dtos/nutritionist/client/client-response.dto";
-
+import { ClientListItemDTO } from "../../../dtos/nutritionist/client/client-list-item.dto";
+import { ClientProgramSummaryDTO } from "../../../dtos/nutritionist/client/client-program-summary.dto";
 import type {
   IClientListProjection,
   IClientProgramProjection,

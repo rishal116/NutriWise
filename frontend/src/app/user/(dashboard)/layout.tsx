@@ -1,5 +1,5 @@
 
-import Header from "@/components/common/Header";
+import Header from "@/components/layout/header/Header";
 import Footer from "@/components/common/Footer";
 import DashboardShell from "./DashboardShell";
 

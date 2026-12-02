@@ -1,5 +1,5 @@
+import type { Response, CookieOptions } from "express";
 import jwt, { type SignOptions } from "jsonwebtoken";
-import type { Response } from "express";
 
 import { jwtConfig } from "../configs/jwt.config";
 import { UserRole } from "../enums/user.enum";
@@ -24,27 +24,26 @@ export const generateTokens = (userId: string, activeRole: UserRole) => {
   };
 };
 
+const getAuthCookieOptions = (): CookieOptions => {
+  const isProduction = process.env.NODE_ENV === "production";
+  const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+    ...(cookieDomain ? { domain: cookieDomain } : {}),
+  };
+};
+
 export const setAuthCookies = (res: Response, refreshToken: string): void => {
   res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    ...getAuthCookieOptions(),
     maxAge: jwtConfig.refreshToken.cookieMaxAge,
-    path: "/",
-    ...(process.env.NODE_ENV === "production"
-      ? { domain: ".rishal.top" }
-      : {}),
   });
 };
 
 export const clearAuthCookies = (res: Response): void => {
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    path: "/",
-    ...(process.env.NODE_ENV === "production"
-      ? { domain: ".rishal.top" }
-      : {}),
-  });
+  res.clearCookie("refreshToken", getAuthCookieOptions());
 };

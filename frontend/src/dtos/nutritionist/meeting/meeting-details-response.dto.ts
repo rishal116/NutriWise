@@ -1,4 +1,6 @@
-import { MeetingStatus } from "@/enums/nutritionist/meeting/meeting.enum";
+import type { MeetingStatus } from "@/enums/nutritionist/meeting/meeting.enum";
+
+export type MeetingCancelledBy = "user" | "nutritionist";
 
 export interface MeetingDetailsResponseDTO {
   id: string;
@@ -16,7 +18,7 @@ export interface MeetingDetailsResponseDTO {
   status: MeetingStatus;
   startedAt?: string;
   endedAt?: string;
-  cancelledBy?: "user" | "nutritionist";
+  cancelledBy?: MeetingCancelledBy;
   cancellationReason?: string;
   createdAt: string;
   updatedAt: string;

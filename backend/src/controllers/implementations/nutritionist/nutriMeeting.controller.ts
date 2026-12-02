@@ -1,15 +1,18 @@
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import { inject, injectable } from "inversify";
 
-import { INutriMeetingController } from "../../interfaces/nutritionist/INutriMeetingController";
-import { INutriMeetingService } from "../../../services/interfaces/nutritionist/INutriMeetingService";
+import type { INutriMeetingController } from "../../interfaces/nutritionist/INutriMeetingController";
+import type { INutriMeetingService } from "../../../services/interfaces/nutritionist/INutriMeetingService";
+
 import { TYPES } from "../../../types/types";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import { StatusCode } from "../../../enums/statusCode.enum";
 import { MeetingListQueryDTO } from "../../../dtos/nutritionist/meeting/meeting-list-query.dto";
 import { CreateMeetingDTO } from "../../../dtos/nutritionist/meeting/create-meeting.dto";
 import { UpdateMeetingDTO } from "../../../dtos/nutritionist/meeting/update-meeting.dto";
-import { MeetingStatus } from "../../../models/meeting.model";
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
+import { NUTRI_MEETING_MESSAGES } from "../../../constants/nutritionist/meeting/meeting.messages";
+import { sendResponse } from "../../../utils/responseHandler";
 
 @injectable()
 export class NutriMeetingController implements INutriMeetingController {
@@ -27,11 +30,12 @@ export class NutriMeetingController implements INutriMeetingController {
       query,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meetings retrieved successfully",
-      data: meetings,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_MEETING_MESSAGES.MEETINGS_FETCHED,
+      meetings,
+    );
   });
 
   getMeetingDetails = asyncHandler(async (req: Request, res: Response) => {
@@ -43,11 +47,12 @@ export class NutriMeetingController implements INutriMeetingController {
       meetingId,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meeting details retrieved successfully",
-      data: meeting,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_MEETING_MESSAGES.MEETING_DETAILS_FETCHED,
+      meeting,
+    );
   });
 
   createMeeting = asyncHandler(async (req: Request, res: Response) => {
@@ -56,10 +61,11 @@ export class NutriMeetingController implements INutriMeetingController {
 
     await this._nutriMeetingsService.createMeeting(nutritionistId, data);
 
-    res.status(StatusCode.CREATED).json({
-      success: true,
-      message: "Meeting created successfully",
-    });
+    return sendResponse(
+      res,
+      StatusCode.CREATED,
+      NUTRI_MEETING_MESSAGES.MEETING_CREATED,
+    );
   });
 
   updateMeetingStatus = asyncHandler(async (req: Request, res: Response) => {
@@ -68,10 +74,11 @@ export class NutriMeetingController implements INutriMeetingController {
 
     await this._nutriMeetingsService.updateMeetingStatus(roomId, status);
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meeting status updated successfully",
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_MEETING_MESSAGES.MEETING_STATUS_UPDATED,
+    );
   });
 
   updateMeeting = asyncHandler(async (req: Request, res: Response) => {
@@ -85,10 +92,11 @@ export class NutriMeetingController implements INutriMeetingController {
       data,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meeting updated successfully",
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_MEETING_MESSAGES.MEETING_UPDATED,
+    );
   });
 
   cancelMeeting = asyncHandler(async (req: Request, res: Response) => {
@@ -102,9 +110,10 @@ export class NutriMeetingController implements INutriMeetingController {
       cancellationReason,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meeting cancelled successfully",
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_MEETING_MESSAGES.MEETING_CANCELLED,
+    );
   });
 }

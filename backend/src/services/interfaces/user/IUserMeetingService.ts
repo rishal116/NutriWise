@@ -14,5 +14,9 @@ export interface IUserMeetingService {
     meetingId: string,
   ): Promise<UserMeetingDetailsResponseDTO>;
 
-  cancelMeeting(userId: string, meetingId: string): Promise<void>;
+  cancelMeeting(
+    userId: string,
+    meetingId: string,
+    cancellationReason: string,
+  ): Promise<void>;
 }

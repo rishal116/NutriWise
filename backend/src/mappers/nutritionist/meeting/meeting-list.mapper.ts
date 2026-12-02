@@ -1,5 +1,5 @@
-import { MeetingCard } from "../../../types/nutritionist/meeting/meeting-card.type";
-import { MeetingCardResponseDTO } from "../../../dtos/nutritionist/meeting/meeting-card-response.dto";
+import type { MeetingCard } from "../../../types/nutritionist/meeting/meeting-card.type";
+import type { MeetingCardResponseDTO } from "../../../dtos/nutritionist/meeting/meeting-card-response.dto";
 
 export class MeetingMapper {
   static toCardResponseDTO(meeting: MeetingCard): MeetingCardResponseDTO {
@@ -10,10 +10,14 @@ export class MeetingMapper {
         id: meeting.user._id,
         fullName: meeting.user.fullName,
         email: meeting.user.email,
-        profileImage: meeting.user.profileImage,
+        ...(meeting.user.profileImage
+          ? { profileImage: meeting.user.profileImage }
+          : {}),
       },
       scheduledAt: meeting.scheduledAt,
       durationInMinutes: meeting.durationInMinutes,
+      ...(meeting.startedAt ? { startedAt: meeting.startedAt } : {}),
+      ...(meeting.endedAt ? { endedAt: meeting.endedAt } : {}),
       status: meeting.status,
     };
   }

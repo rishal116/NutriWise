@@ -1,4 +1,4 @@
-import { MeetingStatus } from "../../../models/meeting.model";
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
 
 export interface MeetingCard {
   _id: string;
@@ -11,6 +11,8 @@ export interface MeetingCard {
   };
   scheduledAt: Date;
   durationInMinutes: number;
+  startedAt?: Date;
+  endedAt?: Date;
   status: MeetingStatus;
 }
 

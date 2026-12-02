@@ -57,7 +57,7 @@ const logger = createLogger({
     service: "nutriwise-backend",
   },
   format: fileFormat,
-  exitOnError: false,
+  exitOnError: true,
   transports: [
     new DailyRotateFile({
       filename: path.join(logDirectory, "app-%DATE%.log"),

@@ -1,4 +1,4 @@
-import Header from "@/components/common/Header";
+import Header from "@/components/layout/header/Header";
 
 export default function PlansLayout({
   children,

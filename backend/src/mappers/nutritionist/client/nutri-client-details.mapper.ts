@@ -1,8 +1,5 @@
-import type {
-  ClientDetailsResponseDTO,
-  ClientHealthDetailsDTO,
-  ClientProgramSummaryDTO,
-} from "../../../dtos/nutritionist/client/client-response.dto";
+import type { ClientProgramSummaryDTO } from "../../../dtos/nutritionist/client/client-program-summary.dto";
+import type { ClientDetailsResponseDTO } from "../../../dtos/nutritionist/client/client-response.dto";
 
 import type {
   IClientDetailsProjection,
@@ -10,20 +7,6 @@ import type {
 } from "../../../types/nutritionist/client/nutriClientDetails.projection";
 
 export class NutriClientDetailsMapper {
-  static toClientHealthDetailsDTO(
-    projection: IClientDetailsProjection,
-  ): ClientHealthDetailsDTO {
-    return {
-      heightCm: projection.health.heightCm ?? 0,
-      weightKg: projection.health.weightKg ?? 0,
-      activityLevel: projection.health.activityLevel ?? "",
-      dietType: projection.health.dietType ?? "",
-      goal: projection.health.goal ?? "",
-      targetWeightKg: projection.health.targetWeightKg,
-      preferredTimeline: projection.health.preferredTimeline ?? "",
-    };
-  }
-
   static toClientProgramSummaryDTO(
     program: IClientProgramDetailsProjection,
   ): ClientProgramSummaryDTO {
@@ -52,7 +35,6 @@ export class NutriClientDetailsMapper {
       birthDate: projection.birthDate,
       gender: projection.gender,
       profileImage: projection.profileImage,
-      health: this.toClientHealthDetailsDTO(projection),
       programs: projection.programs.map((program) =>
         this.toClientProgramSummaryDTO(program),
       ),

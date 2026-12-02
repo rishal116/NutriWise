@@ -8,16 +8,17 @@ import {
   Min,
   MinLength,
 } from "class-validator";
+
 import {
   MAX_MEETING_DURATION,
   MIN_MEETING_DURATION,
-} from "../../../models/meeting.model";
+} from "../../../constants/common/meeting.constants";
 
 export class UpdateMeetingDTO {
   @IsString()
   @IsNotEmpty()
   @MinLength(3)
-  @MaxLength(100)
+  @MaxLength(200)
   title!: string;
 
   @IsDateString()

@@ -1,11 +1,14 @@
-import { Request, Response } from "express";
-import { injectable, inject } from "inversify";
-import { IUserMeetingController } from "../../interfaces/user/IUserMeetingController";
-import { IUserMeetingService } from "../../../services/interfaces/user/IUserMeetingService";
+import type { Request, Response } from "express";
+import { inject, injectable } from "inversify";
+
+import { USER_MEETING_MESSAGES } from "../../../constants/user/meeting/meeting.messages";
+import { UserMeetingListQueryDTO } from "../../../dtos/user/meeting/user-meeting-list-query.dto";
+import { StatusCode } from "../../../enums/statusCode.enum";
+import type { IUserMeetingController } from "../../interfaces/user/IUserMeetingController";
+import type { IUserMeetingService } from "../../../services/interfaces/user/IUserMeetingService";
 import { TYPES } from "../../../types/types";
 import { asyncHandler } from "../../../utils/asyncHandler";
-import { StatusCode } from "../../../enums/statusCode.enum";
-import { UserMeetingListQueryDTO } from "../../../dtos/user/meeting/user-meeting-list-query.dto";
+import { sendResponse } from "../../../utils/responseHandler";
 
 @injectable()
 export class UserMeetingController implements IUserMeetingController {
@@ -20,12 +23,12 @@ export class UserMeetingController implements IUserMeetingController {
 
     const meetings = await this._userMeetingsService.getMeetings(userId, query);
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meetings retrieved successfully",
-      data: meetings,
-      statusCode: StatusCode.OK,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      USER_MEETING_MESSAGES.MEETINGS_FETCHED,
+      meetings,
+    );
   });
 
   getMeetingDetails = asyncHandler(async (req: Request, res: Response) => {
@@ -37,24 +40,31 @@ export class UserMeetingController implements IUserMeetingController {
       meetingId,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meeting details retrieved successfully",
-      data: meeting,
-      statusCode: StatusCode.OK,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      USER_MEETING_MESSAGES.MEETING_DETAILS_FETCHED,
+      meeting,
+    );
   });
 
   cancelMeeting = asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user!.userId;
     const { meetingId } = req.params;
+    const { cancellationReason } = req.body as {
+      cancellationReason: string;
+    };
 
-    await this._userMeetingsService.cancelMeeting(userId, meetingId);
+    await this._userMeetingsService.cancelMeeting(
+      userId,
+      meetingId,
+      cancellationReason,
+    );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Meeting cancelled successfully",
-      statusCode: StatusCode.OK,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      USER_MEETING_MESSAGES.MEETING_CANCELLED,
+    );
   });
 }

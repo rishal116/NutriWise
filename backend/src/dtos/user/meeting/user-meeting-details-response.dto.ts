@@ -1,17 +1,19 @@
-import {
+import type {
   MeetingCancelledBy,
   MeetingStatus,
-} from "../../../models/meeting.model";
+} from "../../../constants/common/meeting.constants";
 
 export class UserMeetingDetailsResponseDTO {
   id!: string;
   title!: string;
+
   nutritionist!: {
     id: string;
     fullName: string;
     email: string;
     profileImage?: string;
   };
+
   roomId!: string;
   scheduledAt!: Date;
   durationInMinutes!: number;
@@ -20,6 +22,4 @@ export class UserMeetingDetailsResponseDTO {
   endedAt?: Date;
   cancelledBy?: MeetingCancelledBy;
   cancellationReason?: string;
-  createdAt!: Date;
-  updatedAt!: Date;
 }

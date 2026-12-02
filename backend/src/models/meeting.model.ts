@@ -1,19 +1,14 @@
 import { Schema, model, Types } from "mongoose";
 
-export enum MeetingStatus {
-  SCHEDULED = "scheduled",
-  ONGOING = "ongoing",
-  COMPLETED = "completed",
-  CANCELLED = "cancelled",
-}
+import type {
+  MeetingCancelledBy,
+  MeetingStatus,
+} from "../constants/common/meeting.constants";
 
-export const MIN_MEETING_DURATION = 30;
-export const MAX_MEETING_DURATION = 60;
-
-export enum MeetingCancelledBy {
-  USER = "user",
-  NUTRITIONIST = "nutritionist",
-}
+import {
+  MAX_MEETING_DURATION,
+  MIN_MEETING_DURATION,
+} from "../constants/common/meeting.constants";
 
 export interface IMeeting {
   _id: Types.ObjectId;
@@ -28,7 +23,7 @@ export interface IMeeting {
   endedAt?: Date;
   cancelledBy?: MeetingCancelledBy;
   cancellationReason?: string;
-  isDeleted: boolean;
+  deletedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,19 +36,16 @@ const meetingSchema = new Schema<IMeeting>(
       trim: true,
       maxlength: 200,
     },
-
     nutritionistId: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-
     roomId: {
       type: String,
       required: true,
@@ -61,46 +53,42 @@ const meetingSchema = new Schema<IMeeting>(
       immutable: true,
       trim: true,
     },
-
     scheduledAt: {
       type: Date,
       required: true,
     },
-
     durationInMinutes: {
       type: Number,
       required: true,
+      min: MIN_MEETING_DURATION,
+      max: MAX_MEETING_DURATION,
+      validate: {
+        validator: Number.isInteger,
+        message: "Meeting duration must be a whole number",
+      },
     },
-
     status: {
       type: String,
-      enum: Object.values(MeetingStatus),
+      enum: ["scheduled", "ongoing", "completed", "cancelled"],
       required: true,
-      default: MeetingStatus.SCHEDULED,
     },
-
     startedAt: {
       type: Date,
     },
-
     endedAt: {
       type: Date,
     },
-
     cancelledBy: {
       type: String,
-      enum: Object.values(MeetingCancelledBy),
+      enum: ["user", "nutritionist"],
     },
-
     cancellationReason: {
       type: String,
       trim: true,
       maxlength: 500,
     },
-
-    isDeleted: {
-      type: Boolean,
-      default: false,
+    deletedAt: {
+      type: Date,
     },
   },
   {
@@ -108,22 +96,7 @@ const meetingSchema = new Schema<IMeeting>(
   },
 );
 
-meetingSchema.index({
-  nutritionistId: 1,
-  scheduledAt: 1,
-  status: 1,
-});
-
-meetingSchema.index({
-  userId: 1,
-  scheduledAt: 1,
-  status: 1,
-});
-
-meetingSchema.index({
-  nutritionistId: 1,
-  userId: 1,
-  scheduledAt: 1,
-});
+meetingSchema.index({ nutritionistId: 1, scheduledAt: 1, status: 1 });
+meetingSchema.index({ userId: 1, scheduledAt: 1, status: 1 });
 
 export const MeetingModel = model<IMeeting>("Meeting", meetingSchema);

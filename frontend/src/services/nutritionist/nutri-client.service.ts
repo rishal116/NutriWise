@@ -5,6 +5,7 @@ import type {
   ClientDetailsResponseDTO,
   ClientListItemDTO,
   MeetingClientOptionDTO,
+  ClientHealthDetailsDTO,
 } from "@/dtos/nutritionist/client/client-response.dto";
 import type { GetClientsQueryDTO } from "@/dtos/nutritionist/client/client-request.dto";
 import type { ApiResponseDTO } from "@/dtos/common/api-response.dto";
@@ -31,10 +32,16 @@ export const nutriClientService = {
     return requireData(res.data);
   },
 
-  async getMeetingEligibleClients(): Promise<MeetingClientOptionDTO[]> {
-    const res = await clientApi.get<ApiResponseDTO<MeetingClientOptionDTO[]>>(
-      NUTRITIONIST_CLIENT_ROUTES.MEETING_ELIGIBLE,
-    );
+  async getMeetingEligibleClients(
+    cursor?: string,
+    limit?: number,
+    search?: string,
+  ): Promise<InfiniteScrollResponseDTO<MeetingClientOptionDTO>> {
+    const res = await clientApi.get<
+      ApiResponseDTO<InfiniteScrollResponseDTO<MeetingClientOptionDTO>>
+    >(NUTRITIONIST_CLIENT_ROUTES.MEETING_ELIGIBLE, {
+      params: { cursor, limit, search },
+    });
 
     return requireData(res.data);
   },
@@ -42,6 +49,17 @@ export const nutriClientService = {
   async getClientDetails(clientId: string): Promise<ClientDetailsResponseDTO> {
     const res = await clientApi.get<ApiResponseDTO<ClientDetailsResponseDTO>>(
       NUTRITIONIST_CLIENT_ROUTES.DETAILS(clientId),
+    );
+
+    return requireData(res.data);
+  },
+
+  async getClientProgramHealth(
+    clientId: string,
+    userProgramId: string,
+  ): Promise<ClientHealthDetailsDTO> {
+    const res = await clientApi.get<ApiResponseDTO<ClientHealthDetailsDTO>>(
+      NUTRITIONIST_CLIENT_ROUTES.PROGRAM_HEALTH(clientId, userProgramId),
     );
 
     return requireData(res.data);

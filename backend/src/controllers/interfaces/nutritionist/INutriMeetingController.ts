@@ -1,19 +1,15 @@
-import { Request, Response, NextFunction } from "express";
+import type { RequestHandler } from "express";
 
 export interface INutriMeetingController {
-  getMeetings: (req: Request, res: Response, next: NextFunction) => void;
+  getMeetings: RequestHandler;
 
-  getMeetingDetails: (req: Request, res: Response, next: NextFunction) => void;
+  getMeetingDetails: RequestHandler;
 
-  createMeeting: (req: Request, res: Response, next: NextFunction) => void;
+  createMeeting: RequestHandler;
 
-  updateMeetingStatus: (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => void;
+  updateMeetingStatus: RequestHandler;
 
-  cancelMeeting: (req: Request, res: Response, next: NextFunction) => void;
+  cancelMeeting: RequestHandler;
 
-  updateMeeting: (req: Request, res: Response, next: NextFunction) => void;
+  updateMeeting: RequestHandler;
 }

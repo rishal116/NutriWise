@@ -1,17 +1,30 @@
 import { Type } from "class-transformer";
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
-import { MeetingStatus } from "../../../models/meeting.model";
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from "class-validator";
 
-export enum MeetingSortBy {
-  SCHEDULED_AT = "scheduledAt",
-  CREATED_AT = "createdAt",
-  TITLE = "title",
-}
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
 
-export enum MeetingSortOrder {
-  ASC = "asc",
-  DESC = "desc",
-}
+export const MeetingSortBy = {
+  SCHEDULED_AT: "scheduledAt",
+  CREATED_AT: "createdAt",
+} as const;
+
+export type MeetingSortBy = (typeof MeetingSortBy)[keyof typeof MeetingSortBy];
+
+export const MeetingSortOrder = {
+  ASC: "asc",
+  DESC: "desc",
+} as const;
+
+export type MeetingSortOrder =
+  (typeof MeetingSortOrder)[keyof typeof MeetingSortOrder];
 
 export class MeetingListQueryDTO {
   @IsOptional()
@@ -19,7 +32,7 @@ export class MeetingListQueryDTO {
   @IsInt()
   @Min(1)
   @Max(50)
-  limit: number = 12;
+  limit?: number;
 
   @IsOptional()
   @IsString()
@@ -27,17 +40,18 @@ export class MeetingListQueryDTO {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   search?: string;
 
   @IsOptional()
-  @IsEnum(MeetingStatus)
+  @IsIn(["scheduled", "ongoing", "completed", "cancelled"])
   status?: MeetingStatus;
 
   @IsOptional()
-  @IsEnum(MeetingSortBy)
-  sortBy: MeetingSortBy = MeetingSortBy.SCHEDULED_AT;
+  @IsIn(Object.values(MeetingSortBy))
+  sortBy?: MeetingSortBy;
 
   @IsOptional()
-  @IsEnum(MeetingSortOrder)
-  sortOrder: MeetingSortOrder = MeetingSortOrder.ASC;
+  @IsIn(Object.values(MeetingSortOrder))
+  sortOrder?: MeetingSortOrder;
 }
