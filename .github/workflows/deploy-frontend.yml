@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Build and Deploy Frontend
+  build:
+    name: Build Frontend
     runs-on: ubuntu-latest
 
     defaults:
@@ -46,6 +46,7 @@ jobs:
       - name: Prepare standalone package
         run: |
           test -f .next/standalone/server.js
+
           mkdir -p .next/standalone/.next
           cp -r .next/static .next/standalone/.next/static
 
@@ -53,69 +54,61 @@ jobs:
             cp -r public .next/standalone/public
           fi
 
-      - name: Configure SSH
-        env:
-          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/nutriwise.pem
-          chmod 600 ~/.ssh/nutriwise.pem
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
-
       - name: Package frontend
         run: |
-          tar -czf frontend.tar.gz -C .next/standalone .
+          tar -czf frontend-build.tar.gz -C .next/standalone .
 
-      - name: Transfer frontend build
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-        run: |
-          scp -i ~/.ssh/nutriwise.pem frontend.tar.gz \
-            "$EC2_USER@$EC2_HOST:/tmp/frontend.tar.gz"
+      - name: Upload frontend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nutriwise-frontend-build
+          path: frontend/frontend-build.tar.gz
+          retention-days: 1
+
+  deploy:
+    name: Deploy Frontend to AWS EC2
+    runs-on: self-hosted
+    needs: build
+
+    steps:
+      - name: Download frontend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nutriwise-frontend-build
+          path: ${{ runner.temp }}/nutriwise-frontend
 
       - name: Deploy and restart frontend
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh -i ~/.ssh/nutriwise.pem "$EC2_USER@$EC2_HOST" 'bash -s' <<'EOF'
-            set -euo pipefail
+          set -euo pipefail
 
-            APP_DIR="$HOME/NutriWise/frontend"
-            RELEASE_DIR="$HOME/NutriWise/frontend-release"
+          APP_DIR="$HOME/NutriWise/frontend"
+          RELEASE_DIR="$HOME/NutriWise/frontend-release"
 
-            mkdir -p "$RELEASE_DIR"
-            tar -xzf /tmp/frontend.tar.gz -C "$RELEASE_DIR"
-            rm /tmp/frontend.tar.gz
+          mkdir -p "$RELEASE_DIR"
 
-            test -f "$RELEASE_DIR/server.js"
+          tar -xzf "$RUNNER_TEMP/nutriwise-frontend/frontend-build.tar.gz" \
+            -C "$RELEASE_DIR"
 
-            mkdir -p "$APP_DIR"
+          test -f "$RELEASE_DIR/server.js"
 
-            # Preserve the existing frontend until the new package is ready.
-            if [ -d "$APP_DIR/.next" ]; then
-              rm -rf "$APP_DIR/.next.previous"
-              mv "$APP_DIR/.next" "$APP_DIR/.next.previous"
-            fi
+          mkdir -p "$APP_DIR"
 
-            if [ -f "$APP_DIR/server.js" ]; then
-              cp "$APP_DIR/server.js" "$APP_DIR/server.js.previous"
-            fi
+          # Replace the previous standalone build.
+          rm -rf "$APP_DIR/.next"
+          cp -a "$RELEASE_DIR/." "$APP_DIR/"
 
-            cp -a "$RELEASE_DIR/." "$APP_DIR/"
-            cd "$APP_DIR"
+          cd "$APP_DIR"
 
-            if pm2 describe nutriwise-frontend >/dev/null 2>&1; then
-              PORT=3000 pm2 restart nutriwise-frontend --update-env
-            else
-              PORT=3000 pm2 start server.js \
-                --name nutriwise-frontend \
-                --time
-            fi
+          # Start or restart the frontend.
+          if pm2 describe nutriwise-frontend >/dev/null 2>&1; then
+            PORT=3000 pm2 restart nutriwise-frontend --update-env
+          else
+            PORT=3000 pm2 start server.js \
+              --name nutriwise-frontend \
+              --time
+          fi
 
-            pm2 save
-            rm -rf "$APP_DIR/.next.previous" "$APP_DIR/server.js.previous"
-            rm -rf "$RELEASE_DIR"
-          EOF
+          pm2 save
+
+          rm -rf "$RELEASE_DIR"
+          rm -rf "$RUNNER_TEMP/nutriwise-frontend"
