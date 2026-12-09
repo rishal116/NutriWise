@@ -18,3 +18,4 @@ export * from "./health-progress.routes";
 export * from "./user-payment.routes";
 export * from "./user-session.routes";
 export * from "./program-health.routes";
+export * from "./program-recovery.routes";

@@ -1,77 +1,47 @@
 import cron from "node-cron";
 
-import { UserProgramModel } from "../models/userProgram.model";
 import logger from "../utils/logger";
+import { container } from "../configs/inversify";
+import { TYPES } from "../types/types";
+import type { IProgramLifecycleService } from "../services/interfaces/cron/IProgramLifecycleService";
 
-const activatePrograms = async (): Promise<void> => {
-  const now = new Date();
-
-  const result = await UserProgramModel.updateMany(
-    {
-      status: "ready",
-      startDate: {
-        $lte: now,
-      },
-    },
-    {
-      $set: {
-        status: "active",
-      },
-    },
-  );
-
-  if (result.modifiedCount > 0) {
-    logger.info("Programs activated successfully", {
-      count: result.modifiedCount,
-    });
-  }
-};
-
-const completePrograms = async (): Promise<void> => {
-  const now = new Date();
-
-  const result = await UserProgramModel.updateMany(
-    {
-      status: "active",
-      endDate: {
-        $lte: now,
-      },
-    },
-    {
-      $set: {
-        status: "completed",
-        "lifecycle.completedAt": now,
-      },
-    },
-  );
-
-  if (result.modifiedCount > 0) {
-    logger.info("Programs completed successfully", {
-      count: result.modifiedCount,
-    });
-  }
-};
+const TIME_ZONE = "Asia/Kolkata";
+const CRON_EXPRESSION = "0 * * * *";
 
 export const runProgramLifecycle = async (): Promise<void> => {
   try {
-    await activatePrograms();
-  } catch (error) {
-    logger.error("Failed to activate upcoming programs", { error });
-  }
+    const programLifecycleService = container.get<IProgramLifecycleService>(
+      TYPES.IProgramLifecycleService,
+    );
 
-  try {
-    await completePrograms();
-  } catch (error) {
-    logger.error("Failed to complete active programs", { error });
+    await programLifecycleService.run();
+  } catch (error: unknown) {
+    logger.error("Program lifecycle processing failed", {
+      error:
+        error instanceof Error
+          ? {
+              name: error.name,
+              message: error.message,
+              stack: error.stack,
+            }
+          : String(error),
+    });
   }
 };
 
 export const startProgramLifecycleCron = (): void => {
-  cron.schedule("*/10 * * * *", async () => {
-    await runProgramLifecycle();
-  });
+  cron.schedule(
+    CRON_EXPRESSION,
+    async () => {
+      await runProgramLifecycle();
+    },
+    {
+      timezone: TIME_ZONE,
+    },
+  );
 
   logger.info("Program lifecycle cron scheduled successfully", {
-    interval: "Every 10 minutes",
+    interval: "Every hour",
+    timezone: TIME_ZONE,
   });
 };

@@ -1,5 +1,7 @@
+
 import type { Request, Response } from "express";
 import { inject, injectable } from "inversify";
+
 import { TYPES } from "../../../../types/types";
 import { StatusCode } from "../../../../enums/statusCode.enum";
 import { IUserProgramController } from "../../../interfaces/user/program/IUserProgramController";
@@ -44,6 +46,24 @@ export class UserProgramController implements IUserProgramController {
       StatusCode.OK,
       USER_PROGRAM_MESSAGES.DETAILS_SUCCESS,
       program,
+    );
+  });
+
+  cancelProgram = asyncHandler(async (req: Request, res: Response) => {
+    const { userId } = req.user!;
+    const { programId } = req.params;
+    const { cancellationReason } = req.body;
+
+    await this._userProgramService.cancelProgram(
+      programId,
+      userId,
+      cancellationReason,
+    );
+
+    sendResponse(
+      res,
+      StatusCode.OK,
+      USER_PROGRAM_MESSAGES.CANCEL_SUCCESS,
     );
   });
 }

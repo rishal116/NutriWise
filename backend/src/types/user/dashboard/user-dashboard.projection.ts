@@ -1,9 +1,10 @@
 import type { Types } from "mongoose";
-import type { UserDayTrackingStatus } from "../../../models/userDayTracking.model";
-import type { MeetingStatus } from "../../../models/meeting.model";
+
+import type { DayTrackingStatus } from "../../../constants/user/program/day-tracking-status.constants";
 import type { UserChallengeStatus } from "../../../models/userChallenge.model";
 import type { Currency } from "../../../constants/common/currency.constants";
-import { ProgramStatus } from "../../../constants/user/program/program-status.constants";
+import type { ProgramStatus } from "../../../constants/user/program/program-status.constants";
+import type { MeetingStatus } from "../../../constants/common/meeting.constants";
 
 export interface IUserDashboardStats {
   totalPrograms: number;
@@ -50,7 +51,7 @@ export interface IUserDashboardTodayTrackingProjection {
   userProgramDayId: Types.ObjectId;
   dayNumber: number;
   date: Date;
-  status: UserDayTrackingStatus;
+  status: DayTrackingStatus;
   totalActivities: number;
   completedActivities: number;
   skippedActivities: number;

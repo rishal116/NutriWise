@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import {
   BookOpen,
@@ -23,10 +24,7 @@ export type ActivityAction =
   | { type: "start" }
   | {
       type: "complete";
-      recordedValue?: number;
-      recordedText?: string;
-      notes?: string;
-      evidence?: string[];
+      value?: boolean | number | string | string[];
     }
   | { type: "skip"; skippedReason: string };
 
@@ -37,7 +35,8 @@ export const DAY_STATUS_STYLES: Record<UserDayTrackingStatus, string> = {
     "bg-amber-50 text-amber-700 border-amber-200",
   [UserDayTrackingStatus.COMPLETED]:
     "bg-emerald-50 text-emerald-700 border-emerald-200",
-  [UserDayTrackingStatus.MISSED]: "bg-rose-50 text-rose-700 border-rose-200",
+  [UserDayTrackingStatus.MISSED]:
+    "bg-rose-50 text-rose-700 border-rose-200",
   [UserDayTrackingStatus.SKIPPED]:
     "bg-slate-100 text-slate-500 border-slate-200",
 };
@@ -87,7 +86,5 @@ export const CATEGORY_ICONS: Record<ProgramActivityCategory, ReactNode> = {
 export async function uploadEvidencePhotoStub(
   file: File,
 ): Promise<{ url: string }> {
-  // Replace this with your actual image-upload service.
-  // Object URLs are temporary and must not be persisted as evidence.
   return { url: URL.createObjectURL(file) };
 }

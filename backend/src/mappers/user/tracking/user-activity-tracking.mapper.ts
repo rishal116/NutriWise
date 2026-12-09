@@ -7,27 +7,21 @@ export class UserActivityTrackingMapper {
   ): UserActivityTrackingResponseDTO {
     return {
       _id: tracking._id.toString(),
-      userDayTrackingId: tracking.userDayTrackingId?.toString() ?? null,
+      userProgramDayId: tracking.userProgramDayId.toString(),
       activityId: tracking.activityId.toString(),
 
       title: tracking.title,
       category: tracking.category,
-      status: tracking.status,
       valueType: tracking.valueType,
+      status: tracking.status,
 
-      ...(tracking.recordedValue !== undefined && {
-        recordedValue: tracking.recordedValue,
-      }),
-
-      ...(tracking.recordedText !== undefined && {
-        recordedText: tracking.recordedText,
+      ...(tracking.value !== undefined && {
+        value: tracking.value,
       }),
 
       ...(tracking.unit !== undefined && {
         unit: tracking.unit,
       }),
-
-      evidence: tracking.evidence,
 
       ...(tracking.skippedReason !== undefined && {
         skippedReason: tracking.skippedReason,
@@ -37,7 +31,6 @@ export class UserActivityTrackingMapper {
         notes: tracking.notes,
       }),
 
-      lastUpdatedBy: tracking.lastUpdatedBy,
       startedAt: tracking.startedAt ?? null,
       completedAt: tracking.completedAt ?? null,
     };

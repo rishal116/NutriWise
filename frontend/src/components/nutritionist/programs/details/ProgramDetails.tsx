@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { nutriProgramService } from "@/services/nutritionist/nutri-program.service";
@@ -13,6 +13,9 @@ import { ProgramOverview } from "@/components/nutritionist/programs/details/Prog
 import { ProgramProgressStats } from "@/components/nutritionist/programs/details/ProgramProgressStats";
 import { ProgramDetailsSkeleton } from "@/components/nutritionist/programs/details/ProgramDetailsSkeleton";
 import { ProgramNotFound } from "@/components/nutritionist/programs/details/ProgramNotFound";
+import CancelProgramConfirmDialog from "@/components/nutritionist/programs/details/CancelProgramConfirmDialog";
+
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 interface ProgramDetailsProps {
   programId: string;
@@ -24,16 +27,32 @@ interface ProgramDetailsState {
   notFound: boolean;
 }
 
+const CANCELLABLE_STATUSES = [
+  "preparing",
+  "ready",
+  "upcoming",
+  "active",
+  "paused",
+] as const;
+
 export function ProgramDetails({ programId }: ProgramDetailsProps) {
   const router = useRouter();
 
   const [result, setResult] = useState<ProgramDetailsState | null>(null);
   const [markingReady, setMarkingReady] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
 
   const loading = Boolean(programId) && result?.programId !== programId;
+
   const notFound =
     !programId || (result?.programId === programId && result.notFound);
+
   const program = result?.programId === programId ? result.data : null;
+
+  const canCancel = program
+    ? CANCELLABLE_STATUSES.some((status) => status === program.program.status)
+    : false;
 
   useEffect(() => {
     if (!programId) return;
@@ -58,7 +77,7 @@ export function ProgramDetails({ programId }: ProgramDetailsProps) {
             String(response.program.durationDays),
           );
         } catch {
-          // Session storage is optional; loading program details should still succeed.
+          // Session storage is optional.
         }
       } catch {
         if (cancelled) return;
@@ -108,16 +127,55 @@ export function ProgramDetails({ programId }: ProgramDetailsProps) {
       });
 
       toast.success("Program marked as ready successfully.");
-    } catch {
-      toast.error("Failed to mark the program as ready.");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     } finally {
       setMarkingReady(false);
     }
   };
 
+  const handleCancelProgram = async (cancellationReason: string) => {
+    if (!program || cancelling || !canCancel) return;
+
+    try {
+      setCancelling(true);
+
+      const message = await nutriProgramService.cancelProgram(
+        program.userProgramId,
+        { cancellationReason },
+      );
+
+      setResult((previous) => {
+        if (!previous || previous.programId !== programId || !previous.data) {
+          return previous;
+        }
+
+        return {
+          ...previous,
+          data: {
+            ...previous.data,
+            program: {
+              ...previous.data.program,
+              status: "cancelled",
+            },
+          },
+        };
+      });
+
+      setCancelDialogOpen(false);
+      toast.success(message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   const handleBack = () => router.back();
 
-  const handleProgramsNavigation = () => router.push("/nutritionist/programs");
+  const handleProgramsNavigation = () => {
+    router.push("/nutritionist/programs");
+  };
 
   const handleViewDays = () => {
     if (!program) return;
@@ -150,6 +208,20 @@ export function ProgramDetails({ programId }: ProgramDetailsProps) {
               markingReady={markingReady}
             />
 
+            {canCancel && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setCancelDialogOpen(true)}
+                  disabled={cancelling}
+                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <XCircle size={16} />
+                  Cancel Program
+                </button>
+              </div>
+            )}
+
             <ProgramOverview
               programId={program.userProgramId}
               purchase={program.purchase}
@@ -162,6 +234,18 @@ export function ProgramDetails({ programId }: ProgramDetailsProps) {
           </>
         )}
       </div>
+
+      {cancelDialogOpen && (
+        <CancelProgramConfirmDialog
+          loading={cancelling}
+          onCancel={() => {
+            if (!cancelling) {
+              setCancelDialogOpen(false);
+            }
+          }}
+          onConfirm={handleCancelProgram}
+        />
+      )}
     </div>
   );
 }

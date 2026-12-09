@@ -31,4 +31,16 @@ export const userProgramService = {
 
     return res.data;
   },
+
+  async cancelProgram(
+    programId: string,
+    cancellationReason: string,
+  ): Promise<string> {
+    const res = await clientApi.patch<ApiResponseDTO<null>>(
+      USER_PROGRAM_ROUTES.CANCEL(programId),
+      { cancellationReason },
+    );
+
+    return res.data.message;
+  },
 };

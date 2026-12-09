@@ -1,7 +1,19 @@
+
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 
 import { ProgramListSkeleton } from "@/components/user/programs/list/ProgramListSkeleton";
+
+export const metadata: Metadata = {
+  title: "My Programs",
+  description:
+    "View and manage your personalized nutrition programs, track daily activities, and monitor your progress with NutriWise.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const ProgramsListing = dynamic(
   () =>

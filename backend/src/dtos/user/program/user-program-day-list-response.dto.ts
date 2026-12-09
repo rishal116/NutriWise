@@ -1,6 +1,5 @@
 import { DayTrackingStatus } from "../../../constants/user/program/day-tracking-status.constants";
 
-
 export class UserProgramDayListResponseDTO {
   _id!: string;
   userProgramId!: string;

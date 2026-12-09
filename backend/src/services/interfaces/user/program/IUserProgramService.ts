@@ -13,4 +13,10 @@ export interface IUserProgramService {
     programId: string,
     userId: string,
   ): Promise<IUserProgramDetailsResponseDTO>;
+
+  cancelProgram(
+    programId: string,
+    userId: string,
+    cancellationReason?: string,
+  ): Promise<void>;
 }

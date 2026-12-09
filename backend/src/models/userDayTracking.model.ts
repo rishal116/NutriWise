@@ -1,16 +1,11 @@
 import { Schema, Types, model } from "mongoose";
 
 import {
-  DAY_TRACKING_STATUSES,
-  type DayTrackingStatus,
   UserDayTrackingStatus,
+  type DayTrackingStatus,
 } from "../constants/user/program/day-tracking-status.constants";
 
-export {
-  DAY_TRACKING_STATUSES,
-  type DayTrackingStatus,
-  UserDayTrackingStatus,
-};
+export { UserDayTrackingStatus, type DayTrackingStatus };
 
 export interface IUserDayTracking {
   _id: Types.ObjectId;
@@ -19,6 +14,7 @@ export interface IUserDayTracking {
   userProgramDayId: Types.ObjectId;
   dayNumber: number;
   date: Date;
+  previousStatus?: DayTrackingStatus | null;
   status: DayTrackingStatus;
   startedAt?: Date | null;
   completedAt?: Date | null;
@@ -68,11 +64,17 @@ const UserDayTrackingSchema = new Schema<IUserDayTracking>(
       required: true,
     },
 
+    previousStatus: {
+      type: String,
+      enum: Object.values(UserDayTrackingStatus),
+      default: null,
+    },
+
     status: {
       type: String,
-      enum: DAY_TRACKING_STATUSES,
+      enum: Object.values(UserDayTrackingStatus),
       required: true,
-      default: "not_started",
+      default: UserDayTrackingStatus.NOT_STARTED,
     },
 
     startedAt: {

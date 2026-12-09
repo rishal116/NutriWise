@@ -3,7 +3,6 @@ import { ActivityValueType } from "../../../constants/user/program/activity-valu
 import { DayTrackingStatus } from "../../../constants/user/program/day-tracking-status.constants";
 import { ProgramActivityCategory } from "../../../constants/user/program/program-activity-category.constants";
 
-
 export interface UserProgramDayActivityResponseDTO {
   _id: string;
   category: ProgramActivityCategory;

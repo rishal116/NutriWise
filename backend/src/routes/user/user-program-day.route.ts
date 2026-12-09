@@ -12,6 +12,8 @@ const controller = container.get<IUserProgramDayController>(
 
 router.use(authMiddleware);
 
+router.get("/overview", controller.getProgramDaysOverview);
+
 router.get("/", controller.browseProgramDays);
 
 router.get("/:dayNumber", controller.getDayDetails);

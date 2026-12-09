@@ -18,14 +18,13 @@ export interface UserProgramDayActivityResponseDTO {
   scheduledTime?: string;
   isRequired: boolean;
   order: number;
+
   tracking: {
     status: UserActivityTrackingStatus;
-    recordedValue?: number;
-      recordedText?: string;
-    evidence: string[];
+    value?: boolean | number | string | string[];
+    unit?: string;
     skippedReason?: string;
     notes?: string;
-    nutritionistFeedback?: string;
     startedAt: string | null;
     completedAt: string | null;
   };
@@ -34,6 +33,7 @@ export interface UserProgramDayActivityResponseDTO {
 export interface UserProgramDayDetailsResponseDTO {
   _id: string;
   dayNumber: number;
+
   tracking: {
     _id: string;
     date: string;
@@ -49,5 +49,6 @@ export interface UserProgramDayDetailsResponseDTO {
     userNotes?: string;
     nutritionistNotes?: string;
   } | null;
+
   activities: UserProgramDayActivityResponseDTO[];
 }

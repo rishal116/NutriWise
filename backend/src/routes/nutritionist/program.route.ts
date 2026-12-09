@@ -22,6 +22,8 @@ router.get("/:programId", programController.getProgramDetails);
 
 router.patch("/:programId/ready", programController.markProgramAsReady);
 
+router.patch("/:programId/cancel", programController.cancelProgram);
+
 // Program Days
 router.get("/:programId/days", programDayController.getProgramDays);
 

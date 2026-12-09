@@ -65,4 +65,21 @@ export class NutriProgramController implements INutriProgramController {
       NutriProgramMessages.PROGRAM_MARKED_AS_READY,
     );
   });
+
+  cancelProgram = asyncHandler(async (req: Request, res: Response) => {
+    const nutritionistId = req.user!.userId;
+    const { programId } = req.params;
+
+    await this._nutriProgramService.cancelProgram(
+      nutritionistId,
+      { programId },
+      req.body,
+    );
+
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NutriProgramMessages.PROGRAM_CANCELLED,
+    );
+  });
 }

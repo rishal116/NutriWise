@@ -1,10 +1,10 @@
+
 import { useState } from "react";
 import {
   Check,
   Clock,
   Loader2,
   Lock,
-  MessageSquare,
   Pencil,
   Play,
   SkipForward,
@@ -45,22 +45,30 @@ export default function ActivityCard({
   const isSkipped = tracking.status === UserActivityTrackingStatus.SKIPPED;
   const isTerminal = isCompleted || isSkipped;
 
+  const initialValue = tracking.value;
+
   const [forceEdit, setForceEdit] = useState(false);
   const [showSkipInput, setShowSkipInput] = useState(false);
   const [skipReasonDraft, setSkipReasonDraft] = useState(
     tracking.skippedReason ?? "",
   );
   const [numberDraft, setNumberDraft] = useState<number | undefined>(
-    tracking.recordedValue ?? activity.targetValue,
+    typeof initialValue === "number"
+      ? initialValue
+      : activity.targetValue,
   );
   const [durationDraft, setDurationDraft] = useState<number | undefined>(
-    activity.estimatedDurationMinutes,
+    typeof initialValue === "number"
+      ? initialValue
+      : activity.estimatedDurationMinutes,
   );
   const [textDraft, setTextDraft] = useState(
-    tracking.recordedText ?? tracking.notes ?? "",
+    typeof initialValue === "string"
+      ? initialValue
+      : tracking.notes ?? "",
   );
   const [evidenceDraft, setEvidenceDraft] = useState<string[]>(
-    tracking.evidence ?? [],
+    Array.isArray(initialValue) ? initialValue : [],
   );
   const [isUploaderOpen, setIsUploaderOpen] = useState(false);
 
@@ -93,20 +101,31 @@ export default function ActivityCard({
     setEvidenceDraft((previous) => previous.filter((item) => item !== url));
   }
 
+  function getActivityValue(): boolean | number | string | string[] | undefined {
+    switch (activity.valueType) {
+      case "boolean":
+        return true;
+      case "number":
+        return numberDraft;
+      case "duration":
+        return durationDraft;
+      case "text":
+        return textDraft.trim();
+      case "photo":
+        return evidenceDraft;
+      default:
+        return undefined;
+    }
+  }
+
   function handleComplete() {
-    if (isCompleted) return;
+    if (isCompleted || !canComplete) return;
+
+    const value = getActivityValue();
+
     onAction({
       type: "complete",
-      recordedValue:
-        activity.valueType === "number"
-          ? numberDraft
-          : activity.valueType === "duration"
-            ? durationDraft
-            : undefined,
-      recordedText:
-        activity.valueType === "text" ? textDraft.trim() : undefined,
-      notes: activity.valueType === "text" ? textDraft.trim() : undefined,
-      evidence: activity.valueType === "photo" ? evidenceDraft : undefined,
+      value,
     });
 
     setForceEdit(false);
@@ -114,7 +133,12 @@ export default function ActivityCard({
 
   function handleSkipConfirm() {
     if (isCompleted || activity.isRequired || !skipReasonDraft.trim()) return;
-    onAction({ type: "skip", skippedReason: skipReasonDraft.trim() });
+
+    onAction({
+      type: "skip",
+      skippedReason: skipReasonDraft.trim(),
+    });
+
     setShowSkipInput(false);
   }
 
@@ -143,6 +167,7 @@ export default function ActivityCard({
               CATEGORY_ICONS[activity.category]
             )}
           </span>
+
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3
@@ -154,12 +179,14 @@ export default function ActivityCard({
               >
                 {activity.title}
               </h3>
+
               {activity.isRequired && (
                 <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                   Required
                 </span>
               )}
             </div>
+
             {activity.description && (
               <p className="mt-1 text-xs font-medium text-slate-500">
                 {activity.description}
@@ -174,7 +201,8 @@ export default function ActivityCard({
           >
             {ACTIVITY_STATUS_LABELS[tracking.status]}
           </span>
-          {!isCompleted && isSkipped && !isDayLocked && !forceEdit && (
+
+          {isSkipped && !isDayLocked && !forceEdit && (
             <button
               type="button"
               onClick={() => setForceEdit(true)}
@@ -200,11 +228,13 @@ export default function ActivityCard({
             {activity.scheduledTime}
           </span>
         )}
+
         {activity.targetValue !== undefined && (
           <span>
             Target: {activity.targetValue} {activity.unit ?? ""}
           </span>
         )}
+
         {activity.estimatedDurationMinutes !== undefined && (
           <span className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
@@ -245,6 +275,7 @@ export default function ActivityCard({
               <label className="text-[10px] font-semibold uppercase tracking-wider text-rose-700">
                 Reason for skipping
               </label>
+
               <textarea
                 value={skipReasonDraft}
                 onChange={(event) => setSkipReasonDraft(event.target.value)}
@@ -252,6 +283,7 @@ export default function ActivityCard({
                 className="mt-1.5 w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
                 placeholder="e.g. Felt unwell today"
               />
+
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
@@ -266,6 +298,7 @@ export default function ActivityCard({
                   )}
                   Confirm skip
                 </button>
+
                 <button
                   type="button"
                   onClick={() => setShowSkipInput(false)}
@@ -335,18 +368,6 @@ export default function ActivityCard({
         </div>
       ) : (
         <ReadOnlySummary activity={activity} />
-      )}
-
-      {tracking.nutritionistFeedback && (
-        <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50/50 p-3">
-          <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-700">
-            <MessageSquare className="h-3 w-3" />
-            Nutritionist feedback
-          </p>
-          <p className="mt-1 text-xs font-medium text-slate-700">
-            {tracking.nutritionistFeedback}
-          </p>
-        </div>
       )}
 
       {isUploaderOpen && (

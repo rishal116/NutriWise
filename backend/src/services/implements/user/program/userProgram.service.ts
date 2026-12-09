@@ -1,7 +1,9 @@
 import { injectable, inject } from "inversify";
+
 import { TYPES } from "../../../../types/types";
 import type { IUserProgramService } from "../../../interfaces/user/program/IUserProgramService";
 import type { IUserProgramBrowseRepository } from "../../../../repositories/interfaces/user/program/IUserProgramBrowseRepository";
+import type { IUserProgramRepository } from "../../../../repositories/interfaces/user/program/IUserProgramRepository";
 import { CustomError } from "../../../../utils/customError";
 import { StatusCode } from "../../../../enums/statusCode.enum";
 import logger from "../../../../utils/logger";
@@ -13,12 +15,16 @@ import type { IUserProgramDetailsResponseDTO } from "../../../../dtos/user/progr
 import { InfiniteScrollResponseDTO } from "../../../../dtos/common/infinite-scroll-response.dto";
 import { validateDto } from "../../../../middlewares/validateDto.middleware";
 import { toObjectId } from "../../../../utils/object-id.util";
+import { BLOCKING_PURCHASE_STATUSES } from "../../../../constants/user/program/program-status.constants";
 
 @injectable()
 export class UserProgramService implements IUserProgramService {
   constructor(
     @inject(TYPES.IUserProgramBrowseRepository)
     private readonly _browseRepository: IUserProgramBrowseRepository,
+
+    @inject(TYPES.IUserProgramRepository)
+    private readonly _programRepository: IUserProgramRepository,
   ) {}
 
   async browsePrograms(
@@ -77,5 +83,61 @@ export class UserProgramService implements IUserProgramService {
     }
 
     return UserProgramDetailsMapper.toResponseDTO(program);
+  }
+
+  async cancelProgram(
+    programId: string,
+    userId: string,
+    cancellationReason?: string,
+  ): Promise<void> {
+    const userObjectId = toObjectId(userId, "user ID");
+    const programObjectId = toObjectId(programId, "program ID");
+
+    const program = await this._programRepository.findByIdAndUser(
+      userObjectId,
+      programObjectId,
+    );
+
+    if (!program) {
+      throw new CustomError("Program not found", StatusCode.NOT_FOUND);
+    }
+
+    if (
+      !BLOCKING_PURCHASE_STATUSES.some((status) => status === program.status)
+    ) {
+      throw new CustomError(
+        "This program cannot be cancelled.",
+        StatusCode.CONFLICT,
+      );
+    }
+    const now = new Date();
+
+    const updatedCount = await this._programRepository.updateOne(
+      {
+        _id: programObjectId,
+        userId: userObjectId,
+        status: { $in: [...BLOCKING_PURCHASE_STATUSES] },
+      },
+      {
+        $set: {
+          status: "cancelled",
+          "lifecycle.cancelledAt": now,
+          cancellationReason: cancellationReason?.trim() || null,
+          cancelledBy: userObjectId,
+        },
+      },
+    );
+
+    if (updatedCount === 0) {
+      throw new CustomError(
+        "Program cancellation failed. Please try again.",
+        StatusCode.CONFLICT,
+      );
+    }
+
+    logger.info("User program cancelled successfully", {
+      userId,
+      programId,
+    });
   }
 }

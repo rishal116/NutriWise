@@ -430,7 +430,9 @@ export class NutriDashboardRepository implements INutriDashboardRepository {
     nutritionistId: string | Types.ObjectId,
     limit = 5,
     cursor?: string,
-  ): Promise<CursorPaginationResult<INutriDashboardRecentActivityItemProjection>> {
+  ): Promise<
+    CursorPaginationResult<INutriDashboardRecentActivityItemProjection>
+  > {
     const id =
       typeof nutritionistId === "string"
         ? new Types.ObjectId(nutritionistId)
@@ -461,11 +463,11 @@ export class NutriDashboardRepository implements INutriDashboardRepository {
     const [payments, programs, meetings, reviews, plans] = await Promise.all([
       PaymentModel.find({
         sellerId: id,
-        resourceType: "nutritionist_plan",
+        itemType: "nutritionist_plan",
         status: "paid",
         ...cursorFilter,
       })
-        .select("_id userId itemSnapshot createdAt")
+        .select("_id buyerId itemSnapshot createdAt")
         .sort({ createdAt: -1, _id: -1 })
         .limit(pageSize + 1)
         .lean(),

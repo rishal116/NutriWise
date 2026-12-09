@@ -11,7 +11,7 @@ import {
 } from "class-validator";
 
 import {
-  DAY_TRACKING_STATUSES,
+  UserDayTrackingStatus,
   type DayTrackingStatus,
 } from "../../../constants/user/program/day-tracking-status.constants";
 
@@ -41,7 +41,7 @@ export class UserProgramDayListQueryDTO {
   search?: string;
 
   @IsOptional()
-  @IsEnum(DAY_TRACKING_STATUSES)
+  @IsEnum(UserDayTrackingStatus)
   status?: DayTrackingStatus;
 
   @IsOptional()
