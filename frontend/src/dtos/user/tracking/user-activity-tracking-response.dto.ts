@@ -1,31 +1,23 @@
 import type {
+  ActivityValueType,
+  ProgramActivityCategory,
   UserActivityTrackingStatus,
-  ActivityTrackingValueType,
 } from "@/types/user/program/user-program-day.types";
 
 export interface UserActivityTrackingResponseDTO {
   _id: string;
-
-  activityId: string;
-  userDayTrackingId: string;
   userProgramDayId: string;
+  activityId: string;
 
   title: string;
-  category: string;
-
+  category: ProgramActivityCategory;
   status: UserActivityTrackingStatus;
-  valueType: ActivityTrackingValueType;
+  valueType: ActivityValueType;
 
-  recordedValue?: number;
-  recordedText?: string;
+  value?: boolean | number | string | string[];
   unit?: string;
-
-  evidence: string[];
-
   skippedReason?: string;
   notes?: string;
-
-  lastUpdatedBy: string;
 
   startedAt: string | null;
   completedAt: string | null;

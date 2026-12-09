@@ -2,13 +2,7 @@ import type { UserActivityTrackingStatus } from "@/types/user/program/user-progr
 
 export interface UpdateActivityTrackingDTO {
   status?: UserActivityTrackingStatus;
-
-  recordedValue?: number;
-  recordedText?: string;
+  value?: boolean | number | string | string[];
   unit?: string;
-
-  evidence?: string[];
-
-  skippedReason?: string;
   notes?: string;
 }

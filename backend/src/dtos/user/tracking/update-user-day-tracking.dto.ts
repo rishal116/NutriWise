@@ -1,6 +1,5 @@
 import { DayTrackingStatus } from "../../../constants/user/program/day-tracking-status.constants";
 
-
 export interface UpdateUserDayTrackingDTO {
   status?: DayTrackingStatus;
   startedAt?: Date | null;

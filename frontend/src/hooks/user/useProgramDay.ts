@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
+
 import type {
   UserProgramDayActivityResponseDTO,
   UserProgramDayDetailsResponseDTO,
 } from "@/dtos/user/program-day/user-program-day-details.dto";
+
 import type { UpdateActivityTrackingDTO } from "@/dtos/user/tracking/update-activity-tracking.dto";
+
 import { userProgramDayService } from "@/services/user/user-program-day.service";
 import { userActivityTrackingService } from "@/services/user/userActivityTracking.service";
+
 import { UserActivityTrackingStatus } from "@/types/user/program/user-program-day.types";
+
 import type { ActivityAction } from "@/components/user/program-day/details/program-day.types";
 
 interface UseProgramDayParams {
@@ -29,9 +34,11 @@ export function useProgramDay({ params }: UseProgramDayParams) {
 
   const loadDay = useCallback(async (id: string, number: number) => {
     const response = await userProgramDayService.getDayDetails(id, number);
+
     if (!response.data) {
       throw new Error("Program day response did not contain data");
     }
+
     setDay(response.data);
   }, []);
 
@@ -54,17 +61,23 @@ export function useProgramDay({ params }: UseProgramDayParams) {
 
         const response = await userProgramDayService.getDayDetails(id, number);
 
+        if (!response.data) {
+          throw new Error("Program day response did not contain data");
+        }
+
         if (active) {
-          if (!response.data) {
-            throw new Error("Program day response did not contain data");
-          }
           setDay(response.data);
         }
       } catch (err) {
         console.error("Failed to load program day:", err);
-        if (active) setError(true);
+
+        if (active) {
+          setError(true);
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
@@ -122,17 +135,8 @@ export function useProgramDay({ params }: UseProgramDayParams) {
                 : {}),
               ...(action.type === "complete"
                 ? {
-                    ...(action.recordedValue !== undefined && {
-                      recordedValue: action.recordedValue,
-                    }),
-                    ...(action.recordedText !== undefined && {
-                      recordedText: action.recordedText,
-                    }),
-                    ...(action.notes !== undefined && {
-                      notes: action.notes,
-                    }),
-                    ...(action.evidence !== undefined && {
-                      evidence: action.evidence,
+                    ...(action.value !== undefined && {
+                      value: action.value,
                     }),
                     startedAt: item.tracking.startedAt ?? now,
                     completedAt: now,
@@ -159,17 +163,8 @@ export function useProgramDay({ params }: UseProgramDayParams) {
         } else if (action.type === "complete") {
           const payload: UpdateActivityTrackingDTO = {
             status: UserActivityTrackingStatus.COMPLETED,
-            ...(action.recordedValue !== undefined && {
-              recordedValue: action.recordedValue,
-            }),
-            ...(action.recordedText !== undefined && {
-              recordedText: action.recordedText,
-            }),
-            ...(action.notes !== undefined && {
-              notes: action.notes,
-            }),
-            ...(action.evidence !== undefined && {
-              evidence: action.evidence,
+            ...(action.value !== undefined && {
+              value: action.value,
             }),
           };
 
@@ -191,6 +186,7 @@ export function useProgramDay({ params }: UseProgramDayParams) {
         await loadDay(programId, dayNumber);
       } catch (err) {
         console.error("Failed to update activity:", err);
+
         setDay(previousDay);
         setActionError("Couldn't save that update. Please try again.");
       } finally {
