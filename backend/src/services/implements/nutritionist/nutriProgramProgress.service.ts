@@ -1,10 +1,9 @@
 import { inject, injectable } from "inversify";
 
 import { TYPES } from "../../../types/types";
+
 import type { INutriProgramProgressRepository } from "../../../repositories/interfaces/nutritionist/INutriProgramProgressRepository";
 import type { INutriProgramProgressService } from "../../interfaces/nutritionist/INutriProgramProgressService";
-
-import type { ProgramProgressScope } from "../../../types/nutritionist/program-progress/program-progress.types";
 
 import type { GetProgramOverviewDTO } from "../../../dtos/nutritionist/program-progress/get-program-overview.dto";
 import type { GetProgramDaysDTO } from "../../../dtos/nutritionist/program-progress/get-program-days.dto";
@@ -24,14 +23,11 @@ export class NutriProgramProgressService implements INutriProgramProgressService
   ) {}
 
   async getProgramOverview(nutritionistId: string, dto: GetProgramOverviewDTO) {
-    const scope: ProgramProgressScope = {
-      clientId: dto.clientId,
+    const overview = await this.programProgressRepository.findProgramOverview(
+      dto.userProgramId,
+      dto.clientId,
       nutritionistId,
-      userProgramId: dto.userProgramId,
-    };
-
-    const overview =
-      await this.programProgressRepository.findProgramOverview(scope);
+    );
 
     if (!overview) {
       throw new CustomError("Program progress not found", StatusCode.NOT_FOUND);
@@ -41,24 +37,24 @@ export class NutriProgramProgressService implements INutriProgramProgressService
   }
 
   async getProgramDays(nutritionistId: string, dto: GetProgramDaysDTO) {
-    const scope: ProgramProgressScope = {
-      clientId: dto.clientId,
+    const result = await this.programProgressRepository.findProgramDays(
+      dto.userProgramId,
+      dto.clientId,
       nutritionistId,
-      userProgramId: dto.userProgramId,
-    };
-
-    const result = await this.programProgressRepository.findProgramDays({
-      scope,
-      cursor: dto.cursor,
-      limit: dto.limit,
-    });
+      {
+        cursor: dto.cursor,
+        limit: dto.limit,
+      },
+    );
 
     if (!result) {
       throw new CustomError("Program progress not found", StatusCode.NOT_FOUND);
     }
 
     return new InfiniteScrollResponseDTO(
-      result.items.map(ProgramProgressMapper.toDaySummaryResponse),
+      result.items.map((day) =>
+        ProgramProgressMapper.toDaySummaryResponse(day),
+      ),
       result.nextCursor,
       result.hasMore,
     );
@@ -68,22 +64,19 @@ export class NutriProgramProgressService implements INutriProgramProgressService
     nutritionistId: string,
     dto: GetDayActivityResultsDTO,
   ) {
-    const scope: ProgramProgressScope = {
-      clientId: dto.clientId,
+    const result = await this.programProgressRepository.findDayActivityResults(
+      dto.userProgramId,
+      dto.clientId,
       nutritionistId,
-      userProgramId: dto.userProgramId,
-    };
+      dto.dayNumber,
+    );
 
-    const activities =
-      await this.programProgressRepository.findDayActivityResults({
-        ...scope,
-        dayNumber: dto.dayNumber,
-      });
-
-    if (!activities) {
+    if (!result) {
       throw new CustomError("Program day not found", StatusCode.NOT_FOUND);
     }
 
-    return activities.map(ProgramProgressMapper.toDayActivityResultResponse);
+    return result.activities.map((activity) =>
+      ProgramProgressMapper.toDayActivityResultResponse(activity),
+    );
   }
 }

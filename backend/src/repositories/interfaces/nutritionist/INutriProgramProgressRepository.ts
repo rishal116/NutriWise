@@ -1,21 +1,32 @@
+import { Types } from "mongoose";
+
+import type { CursorPaginationResult } from "../../../types/common/cursor-pagination.types";
+
 import type {
-  DayActivityResult,
-  ProgramDaysQuery,
-  ProgramDaysResponse,
-  ProgramProgressOverview,
-  ProgramProgressScope,
-} from "../../../types/nutritionist/program-progress/program-progress.types";
+  DayActivityAggregationResult,
+  ProgramDayAggregationResult,
+  ProgramOverviewAggregationResult,
+} from "../../../types/nutritionist/program-progress/program-progress.repository.types";
+import { NutriProgramDaysQueryDTO } from "../../../dtos/nutritionist/program-progress/nutri-program-days-query.dto";
 
 export interface INutriProgramProgressRepository {
   findProgramOverview(
-    scope: ProgramProgressScope,
-  ): Promise<ProgramProgressOverview | null>;
+    userProgramId: string | Types.ObjectId,
+    clientId: string | Types.ObjectId,
+    nutritionistId: string | Types.ObjectId,
+  ): Promise<ProgramOverviewAggregationResult | null>;
 
   findProgramDays(
-    input: ProgramDaysQuery,
-  ): Promise<ProgramDaysResponse | null>;
+    userProgramId: string | Types.ObjectId,
+    clientId: string | Types.ObjectId,
+    nutritionistId: string | Types.ObjectId,
+    query: NutriProgramDaysQueryDTO,
+  ): Promise<CursorPaginationResult<ProgramDayAggregationResult> | null>;
 
   findDayActivityResults(
-    input: ProgramProgressScope & { dayNumber: number },
-  ): Promise<DayActivityResult[] | null>;
+    userProgramId: string | Types.ObjectId,
+    clientId: string | Types.ObjectId,
+    nutritionistId: string | Types.ObjectId,
+    dayNumber: number,
+  ): Promise<DayActivityAggregationResult | null>;
 }

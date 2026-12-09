@@ -1,19 +1,7 @@
-import { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
-import { ActivityValueType } from "../../../constants/user/program/activity-value-type.constants";
-import { ProgramActivityCategory } from "../../../models/userProgramDay.model";
-import type { CursorPaginationResult } from "../../common/cursor-pagination.types"; 
-
-export interface ProgramProgressScope {
-  clientId: string;
-  nutritionistId: string;
-  userProgramId: string;
-}
-
-export interface ProgramDaysQuery {
-  scope: ProgramProgressScope;
-  cursor?: string;
-  limit: number;
-}
+import type { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
+import type { ActivityValueType } from "../../../constants/user/program/activity-value-type.constants";
+import type { ProgramActivityCategory } from "../../../constants/user/program/program-activity-category.constants";
+import type { CursorPaginationResult } from "../../common/cursor-pagination.types";
 
 export interface ProgramProgressOverview {
   userProgramId: string;
@@ -70,5 +58,4 @@ export interface DayActivityResult {
   completedAt: Date | null;
 }
 
-export type ProgramDaysResponse =
-  CursorPaginationResult<ProgramDaySummary>;
+export type ProgramDaysResponse = CursorPaginationResult<ProgramDaySummary>;
