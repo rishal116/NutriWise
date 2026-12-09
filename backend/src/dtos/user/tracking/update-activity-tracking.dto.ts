@@ -1,12 +1,8 @@
-import { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
-
+import type { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
 
 export interface UpdateActivityTrackingDTO {
   status?: ActivityTrackingStatus;
-  recordedValue?: number;
-  recordedText?: string;
+  value?: boolean | number | string | string[];
   unit?: string;
-  evidence?: string[];
-  skippedReason?: string;
   notes?: string;
 }

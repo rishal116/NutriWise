@@ -93,16 +93,12 @@ export class NutriProgramProgressRepository implements INutriProgramProgressRepo
     }
 
     const decodedCursor = decodeCursor(cursor);
+
     const dayFilter: {
       userProgramId: Types.ObjectId;
       $or?: Array<
-        | {
-            dayNumber: { $gt: number };
-          }
-        | {
-            dayNumber: number;
-            _id: { $gt: Types.ObjectId };
-          }
+        | { dayNumber: { $gt: number } }
+        | { dayNumber: number; _id: { $gt: Types.ObjectId } }
       >;
     } = {
       userProgramId: program._id,
@@ -228,7 +224,7 @@ export class NutriProgramProgressRepository implements INutriProgramProgressRepo
       userProgramDayId: day._id,
     })
       .select(
-        "activityId title category valueType status recordedValue recordedText unit evidence skippedReason notes nutritionistFeedback lastUpdatedBy startedAt completedAt",
+        "activityId title category valueType status value unit skippedReason notes startedAt completedAt",
       )
       .lean()
       .exec();
@@ -251,14 +247,10 @@ export class NutriProgramProgressRepository implements INutriProgramProgressRepo
           targetValue: activity.targetValue,
           targetUnit: activity.unit,
           status: result?.status ?? "not_started",
-          recordedValue: result?.recordedValue,
-          recordedText: result?.recordedText,
+          value: result?.value,
           unit: result?.unit ?? activity.unit,
-          evidence: result?.evidence ?? [],
           skippedReason: result?.skippedReason,
           notes: result?.notes,
-          nutritionistFeedback: result?.nutritionistFeedback,
-          lastUpdatedBy: result?.lastUpdatedBy ?? "system",
           startedAt: result?.startedAt ?? null,
           completedAt: result?.completedAt ?? null,
         };

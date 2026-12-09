@@ -7,7 +7,7 @@ import type { UpdateActivityTrackingDTO } from "@/dtos/user/tracking/update-acti
 import { userProgramDayService } from "@/services/user/user-program-day.service";
 import { userActivityTrackingService } from "@/services/user/userActivityTracking.service";
 import { UserActivityTrackingStatus } from "@/types/user/program/user-program-day.types";
-import type { ActivityAction } from "@/components/user/program-day/program-day.types";
+import type { ActivityAction } from "@/components/user/program-day/details/program-day.types";
 
 interface UseProgramDayParams {
   params: Promise<{

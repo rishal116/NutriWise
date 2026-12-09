@@ -1,6 +1,9 @@
-import Stripe from "stripe";
+import type Stripe from "stripe";
 
-export type StripePaymentType = "nutritionist_plan" | "session_registration";
+export type StripePaymentType =
+  | "nutritionist_plan"
+  | "session_registration"
+  | "program_recovery";
 
 export interface IStripeCheckoutEventHandler {
   readonly paymentType: StripePaymentType;

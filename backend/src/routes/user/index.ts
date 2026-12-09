@@ -21,6 +21,7 @@ import userLikedPostRoutes from "./user-liked-post.route";
 import userPaymentRoutes from "./user-payment.routes";
 import programHealthRoutes from "./program-health.route";
 import userSessionRoutes from "./user-session.routes";
+import programRecoveryRoutes from "./program-recovery.routes";
 
 const router = express.Router();
 
@@ -63,5 +64,6 @@ router.use("/payments", userPaymentRoutes);
 
 router.use("/sessions", userSessionRoutes);
 router.use("/program-health", programHealthRoutes);
+router.use("/program-recovery", programRecoveryRoutes);
 
 export default router;

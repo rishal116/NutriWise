@@ -619,6 +619,30 @@ import { VideoSocketHandler } from "../infrastructures/socket/videoSocket.handle
 import { IVideoSocketHandler } from "../infrastructures/socket/IVideoSocketHandler";
 import { IClientProgramHealthQuery } from "../repositories/interfaces/nutritionist/client/IClientProgramHealthQuery";
 import { ClientProgramHealthQuery } from "../repositories/implements/nutritionist/client/client-program-health.query";
+import { IProgramLifecycleService } from "../services/interfaces/cron/IProgramLifecycleService";
+import { ProgramLifecycleService } from "../services/implements/cron/program-lifecycle.service";
+import { GeminiProvider } from "../services/implements/ai/GeminiProvider";
+import { IAIProvider } from "../services/interfaces/ai/IAIProvider";
+import { IAIService } from "../services/interfaces/ai/IAIService";
+import { AIService } from "../services/implements/ai/AIService";
+import { IProgramActivationService } from "../services/interfaces/cron/IProgramActivationService";
+import { ProgramActivationService } from "../services/implements/cron/program-activation.service";
+import { IProgramTrackingInitializationService } from "../services/interfaces/cron/IProgramTrackingInitializationService";
+import { ProgramTrackingInitializationService } from "../services/implements/cron/program-tracking-initialization.service";
+import { IProgramDayProgressionService } from "../services/interfaces/cron/IProgramDayProgressionService";
+import { ProgramDayProgressionService } from "../services/implements/cron/program-day-progression.service";
+import { IProgramProgressSyncService } from "../services/interfaces/cron/IProgramProgressSyncService";
+import { ProgramProgressSyncService } from "../services/implements/cron/program-progress-sync.service";
+import { IProgramCompletionService } from "../services/interfaces/cron/IProgramCompletionService";
+import { ProgramCompletionService } from "../services/implements/cron/program-completion.service";
+import { IProgramRecoveryRequestRepository } from "../repositories/interfaces/user/program/IProgramRecoveryRequestRepository";
+import { ProgramRecoveryRequestRepository } from "../repositories/implements/user/program/programRecoveryRequest.repository";
+import { IProgramRecoveryService } from "../services/interfaces/user/program/IProgramRecoveryService";
+import { ProgramRecoveryService } from "../services/implements/user/program/programRecovery.service";
+import { IProgramRecoveryController } from "../controllers/interfaces/user/program/IProgramRecoveryController";
+import { ProgramRecoveryController } from "../controllers/implementations/user/program/programRecovery.controller";
+import { IProgramRecoveryActivationService } from "../services/interfaces/user/program/IProgramRecoveryActivationService";
+import { ProgramRecoveryActivationService } from "../services/implements/user/program/programRecoveryActivation.service";
 
 const container = new Container();
 
@@ -1579,5 +1603,55 @@ container
 container
   .bind<IClientProgramHealthQuery>(TYPES.IClientProgramHealthQuery)
   .to(ClientProgramHealthQuery);
-  
+
+container
+  .bind<IProgramLifecycleService>(TYPES.IProgramLifecycleService)
+  .to(ProgramLifecycleService);
+
+container.bind<IAIProvider>(TYPES.IAIProvider).to(GeminiProvider);
+
+container.bind<IAIService>(TYPES.IAIService).to(AIService);
+
+container
+  .bind<IProgramActivationService>(TYPES.IProgramActivationService)
+  .to(ProgramActivationService);
+
+container
+  .bind<IProgramTrackingInitializationService>(
+    TYPES.IProgramTrackingInitializationService,
+  )
+  .to(ProgramTrackingInitializationService);
+
+container
+  .bind<IProgramDayProgressionService>(TYPES.IProgramDayProgressionService)
+  .to(ProgramDayProgressionService);
+
+container
+  .bind<IProgramProgressSyncService>(TYPES.IProgramProgressSyncService)
+  .to(ProgramProgressSyncService);
+
+container
+  .bind<IProgramCompletionService>(TYPES.IProgramCompletionService)
+  .to(ProgramCompletionService);
+
+container
+  .bind<IProgramRecoveryRequestRepository>(
+    TYPES.IProgramRecoveryRequestRepository,
+  )
+  .to(ProgramRecoveryRequestRepository);
+
+container
+  .bind<IProgramRecoveryService>(TYPES.IProgramRecoveryService)
+  .to(ProgramRecoveryService);
+
+container
+  .bind<IProgramRecoveryController>(TYPES.IProgramRecoveryController)
+  .to(ProgramRecoveryController);
+
+container
+  .bind<IProgramRecoveryActivationService>(
+    TYPES.IProgramRecoveryActivationService,
+  )
+  .to(ProgramRecoveryActivationService);
+
 export { container };

@@ -6,6 +6,7 @@ import type { InfiniteScrollResponseDTO } from "@/dtos/common/infinite-scroll-re
 import type { UserProgramDayListDTO } from "@/dtos/user/program-day/user-program-day-list.dto";
 import type { UserProgramDayListQueryDTO } from "@/dtos/user/program-day/user-program-day-list-query.dto";
 import type { UserProgramDayDetailsResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
+import type { UserProgramDaysOverviewDTO } from "@/dtos/user/program-day/user-program-days-overview.dto";
 
 export const userProgramDayService = {
   async browseProgramDays(
@@ -28,6 +29,16 @@ export const userProgramDayService = {
     const response = await clientApi.get<
       ApiResponseDTO<UserProgramDayDetailsResponseDTO>
     >(USER_PROGRAM_ROUTES.DAY_DETAILS(programId, dayNumber));
+
+    return response.data;
+  },
+
+  async getProgramDaysOverview(
+    programId: string,
+  ): Promise<ApiResponseDTO<UserProgramDaysOverviewDTO>> {
+    const response = await clientApi.get<
+      ApiResponseDTO<UserProgramDaysOverviewDTO>
+    >(USER_PROGRAM_ROUTES.DAYS_OVERVIEW(programId));
 
     return response.data;
   },

@@ -1,9 +1,8 @@
-
 import { inject, injectable } from "inversify";
 import { Types } from "mongoose";
 
 import { TYPES } from "../../../../types/types";
-import type { DayTrackingStatus } from "../../../../constants/user/program/day-tracking-status.constants";
+import { UserDayTrackingStatus } from "../../../../constants/user/program/day-tracking-status.constants";
 
 import type { IUserDayTrackingService } from "../../../interfaces/user/tracking/IUserDayTrackingService";
 import type { IUserDayTrackingRepository } from "../../../../repositories/interfaces/user/tracking/IUserDayTrackingRepository";
@@ -14,6 +13,9 @@ import type { IUserDayTracking } from "../../../../models/userDayTracking.model"
 
 import { CustomError } from "../../../../utils/customError";
 import { StatusCode } from "../../../../enums/statusCode.enum";
+import { toObjectId } from "../../../../utils/object-id.util";
+
+import { UserDayTrackingMapper } from "../../../../mappers/user/tracking/user-day-tracking.mapper";
 
 @injectable()
 export class UserDayTrackingService implements IUserDayTrackingService {
@@ -31,70 +33,27 @@ export class UserDayTrackingService implements IUserDayTrackingService {
     dayNumber: number,
     totalActivities: number,
   ): Promise<UserDayTrackingDetailsDTO> {
-    if (!Types.ObjectId.isValid(programId)) {
-      throw new CustomError(
-        "Invalid user program ID",
-        StatusCode.BAD_REQUEST,
-      );
-    }
+    const programObjectId = toObjectId(programId, "User program ID");
+    const programDayObjectId = toObjectId(programDayId, "Program day ID");
 
-    if (!Types.ObjectId.isValid(programDayId)) {
-      throw new CustomError(
-        "Invalid program day ID",
-        StatusCode.BAD_REQUEST,
-      );
-    }
+    this.validateDayTrackingInput(dayNumber, totalActivities);
 
-    if (!Number.isInteger(dayNumber) || dayNumber < 1) {
-      throw new CustomError(
-        "Day number must be a positive integer",
-        StatusCode.BAD_REQUEST,
-      );
-    }
-
-    if (!Number.isInteger(totalActivities) || totalActivities < 0) {
-      throw new CustomError(
-        "Total activities must be a non-negative integer",
-        StatusCode.BAD_REQUEST,
-      );
-    }
-
-    const programObjectId =
-      typeof programId === "string"
-        ? new Types.ObjectId(programId)
-        : programId;
-
-    const programDayObjectId =
-      typeof programDayId === "string"
-        ? new Types.ObjectId(programDayId)
-        : programDayId;
-
-    // Return existing tracking without resetting progress.
-    const existingTracking =
-      await this._userDayTrackingRepository.findByUserProgramDay(
-        programObjectId,
-        dayNumber,
-      );
+    const existingTracking = await this._userDayTrackingRepository.findOne({
+      userProgramId: programObjectId,
+      dayNumber,
+    });
 
     if (existingTracking) {
-      if (!existingTracking.userProgramDayId.equals(programDayObjectId)) {
-        throw new CustomError(
-          "Day tracking already exists for a different program day",
-          StatusCode.CONFLICT,
-        );
-      }
+      this.validateProgramDay(existingTracking, programDayObjectId);
 
-      return this.toDTO(existingTracking);
+      return UserDayTrackingMapper.toDetailsDTO(existingTracking);
     }
 
     const userProgram =
       await this._userProgramRepository.findById(programObjectId);
 
     if (!userProgram) {
-      throw new CustomError(
-        "User program not found",
-        StatusCode.NOT_FOUND,
-      );
+      throw new CustomError("User program not found", StatusCode.NOT_FOUND);
     }
 
     if (!userProgram.startDate) {
@@ -113,27 +72,22 @@ export class UserDayTrackingService implements IUserDayTrackingService {
       );
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    startDate.setHours(0, 0, 0, 0);
+    const trackingDate = this.calculateTrackingDate(startDate, dayNumber);
 
-    const differenceInDays = Math.round(
-      (today.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000),
-    );
-
-    const currentDay = differenceInDays + 1;
+    const currentDay = this.calculateCurrentDay(startDate);
     const isLocked = dayNumber > currentDay;
 
-    const trackingDate = new Date(startDate);
-    trackingDate.setDate(trackingDate.getDate() + dayNumber - 1);
-
-    const trackingData: Partial<IUserDayTracking> = {
+    const trackingData: Partial<IUserDayTracking> & {
+      userProgramId: Types.ObjectId;
+      userProgramDayId: Types.ObjectId;
+      dayNumber: number;
+    } = {
       userId: userProgram.userId,
       userProgramId: programObjectId,
       userProgramDayId: programDayObjectId,
       dayNumber,
       date: trackingDate,
-      status: "not_started",
+      status: UserDayTrackingStatus.NOT_STARTED,
       startedAt: null,
       completedAt: null,
       lastActivityAt: null,
@@ -144,49 +98,65 @@ export class UserDayTrackingService implements IUserDayTrackingService {
     };
 
     const tracking =
-      await this._userDayTrackingRepository.findOrCreateForProgramDay({
-        ...trackingData,
-        userProgramId: programObjectId,
-        userProgramDayId: programDayObjectId,
-        dayNumber,
-      });
+      await this._userDayTrackingRepository.findOrCreateForProgramDay(
+        trackingData,
+      );
 
-    if (!tracking.userProgramDayId.equals(programDayObjectId)) {
+    this.validateProgramDay(tracking, programDayObjectId);
+
+    return UserDayTrackingMapper.toDetailsDTO(tracking);
+  }
+
+  private validateDayTrackingInput(
+    dayNumber: number,
+    totalActivities: number,
+  ): void {
+    if (!Number.isInteger(dayNumber) || dayNumber < 1) {
+      throw new CustomError(
+        "Day number must be a positive integer",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    if (!Number.isInteger(totalActivities) || totalActivities < 0) {
+      throw new CustomError(
+        "Total activities must be a non-negative integer",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+  }
+
+  private calculateTrackingDate(startDate: Date, dayNumber: number): Date {
+    const trackingDate = new Date(startDate);
+    trackingDate.setHours(0, 0, 0, 0);
+    trackingDate.setDate(trackingDate.getDate() + dayNumber - 1);
+
+    return trackingDate;
+  }
+
+  private calculateCurrentDay(startDate: Date): number {
+    const normalizedStartDate = new Date(startDate);
+    normalizedStartDate.setHours(0, 0, 0, 0);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const differenceInDays = Math.floor(
+      (today.getTime() - normalizedStartDate.getTime()) / (24 * 60 * 60 * 1000),
+    );
+
+    return Math.max(1, differenceInDays + 1);
+  }
+
+  private validateProgramDay(
+    tracking: IUserDayTracking,
+    programDayId: Types.ObjectId,
+  ): void {
+    if (!tracking.userProgramDayId.equals(programDayId)) {
       throw new CustomError(
         "Day tracking already exists for a different program day",
         StatusCode.CONFLICT,
       );
     }
-
-    return this.toDTO(tracking);
-  }
-
-  private toDTO(
-    tracking: IUserDayTracking,
-  ): UserDayTrackingDetailsDTO {
-    return {
-      _id: tracking._id.toString(),
-      userId: tracking.userId.toString(),
-      userProgramId: tracking.userProgramId.toString(),
-      userProgramDayId: tracking.userProgramDayId.toString(),
-      dayNumber: tracking.dayNumber,
-      date: tracking.date,
-      status: tracking.status,
-      startedAt: tracking.startedAt ?? null,
-      completedAt: tracking.completedAt ?? null,
-      lastActivityAt: tracking.lastActivityAt ?? null,
-      totalActivities: tracking.totalActivities,
-      completedActivities: tracking.completedActivities,
-      skippedActivities: tracking.skippedActivities,
-      isLocked: tracking.isLocked,
-      ...(tracking.userNotes !== undefined && {
-        userNotes: tracking.userNotes,
-      }),
-      ...(tracking.nutritionistNotes !== undefined && {
-        nutritionistNotes: tracking.nutritionistNotes,
-      }),
-      createdAt: tracking.createdAt,
-      updatedAt: tracking.updatedAt,
-    };
   }
 }

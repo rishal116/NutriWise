@@ -5,6 +5,7 @@ import type { ApiResponseDTO } from "@/dtos/common/api-response.dto";
 import type { GetProgramsQueryDTO } from "@/dtos/nutritionist/program/nutri-program-request.dto";
 import type { NutriProgramCardResponseDTO } from "@/dtos/nutritionist/program/nutri-program-card-response.dto";
 import type { NutriProgramDetailsResponseDTO } from "@/dtos/nutritionist/program/nutri-program-details-response.dto";
+import type { CancelNutriProgramDTO } from "@/dtos/nutritionist/program/cancel-nutri-program.dto";
 
 export const nutriProgramService = {
   async getPrograms(
@@ -33,5 +34,17 @@ export const nutriProgramService = {
     await clientApi.patch<ApiResponseDTO<null>>(
       NUTRITIONIST_PROGRAM_ROUTES.MARK_AS_READY(programId),
     );
+  },
+
+  async cancelProgram(
+    programId: string,
+    data: CancelNutriProgramDTO,
+  ): Promise<string> {
+    const response = await clientApi.patch<ApiResponseDTO<null>>(
+      NUTRITIONIST_PROGRAM_ROUTES.CANCEL(programId),
+      data,
+    );
+
+    return response.data.message;
   },
 };

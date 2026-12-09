@@ -19,8 +19,7 @@ export class UserProgramDayDetailsMapper {
             status: projection.tracking.status,
             isLocked: projection.tracking.isLocked,
             totalActivities: projection.tracking.totalActivities,
-            completedActivities:
-              projection.tracking.completedActivities,
+            completedActivities: projection.tracking.completedActivities,
             skippedActivities: projection.tracking.skippedActivities,
             overallCompletionPercentage:
               projection.tracking.overallCompletionPercentage,
@@ -53,8 +52,7 @@ export class UserProgramDayDetailsMapper {
             evidence: activity.tracking.evidence,
             skippedReason: activity.tracking.skippedReason,
             notes: activity.tracking.notes,
-            nutritionistFeedback:
-              activity.tracking.nutritionistFeedback,
+            nutritionistFeedback: activity.tracking.nutritionistFeedback,
             startedAt: activity.tracking.startedAt,
             completedAt: activity.tracking.completedAt,
           },

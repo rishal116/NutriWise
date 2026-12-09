@@ -1,8 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
+import { useId, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  AlertCircle,
+  Clock,
+  HeartPulse,
+  Loader2,
+  Ruler,
+  Salad,
+  StickyNote,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { CreateProgramHealthDTO } from "@/dtos/user/program-health/create-program-health.dto";
 import type { ProgramHealthResponseDTO } from "@/dtos/user/program-health/program-health-response.dto";
@@ -11,12 +21,10 @@ import {
   programHealthSchema,
   type ProgramHealthFormValues,
 } from "@/schemas/user/program-health/program-health.schema";
-
 import {
   ACTIVITY_LEVELS,
   type ActivityLevel,
 } from "@/constants/user/health/activity-level.constants";
-
 import {
   DIET_TYPES,
   type DietType,
@@ -28,7 +36,7 @@ const isActivityLevel = (value: string): value is ActivityLevel =>
 const isDietType = (value: string): value is DietType =>
   DIET_TYPES.some((diet) => diet === value);
 
-const ACTIVITY_LABELS: Record<(typeof ACTIVITY_LEVELS)[number], string> = {
+const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   sedentary: "Sedentary",
   lightly_active: "Lightly active",
   moderately_active: "Moderately active",
@@ -36,7 +44,7 @@ const ACTIVITY_LABELS: Record<(typeof ACTIVITY_LEVELS)[number], string> = {
   very_active: "Very active",
 };
 
-const DIET_LABELS: Record<(typeof DIET_TYPES)[number], string> = {
+const DIET_LABELS: Record<DietType, string> = {
   veg: "Vegetarian",
   non_veg: "Non-vegetarian",
   vegan: "Vegan",
@@ -48,25 +56,50 @@ const DIET_LABELS: Record<(typeof DIET_TYPES)[number], string> = {
   jain: "Jain",
 };
 
-interface ProgramHealthFormProps {
-  programId: string;
-  initialData?: ProgramHealthResponseDTO | null;
-  onSuccess: () => void;
-  onCancel: () => void;
-}
+const LIST_FIELDS = [
+  {
+    name: "medicalConditions",
+    label: "Medical conditions",
+    placeholder: "e.g. Diabetes, PCOS",
+  },
+  {
+    name: "allergies",
+    label: "Allergies",
+    placeholder: "e.g. Peanuts, seafood",
+  },
+  {
+    name: "dietaryRestrictions",
+    label: "Dietary restrictions",
+    placeholder: "e.g. No dairy",
+  },
+  {
+    name: "foodPreferences",
+    label: "Food preferences",
+    placeholder: "e.g. Chicken, fruits",
+  },
+  {
+    name: "dislikedFoods",
+    label: "Disliked foods",
+    placeholder: "e.g. Broccoli, mushrooms",
+  },
+] as const;
 
-const splitList = (value: string): string[] =>
-  value
-    .split(/,|\n/)
-    .map((item) => item.trim())
-    .filter(Boolean);
+// Full class names only: Tailwind cannot detect dynamically built classes.
+const SECTION_TONES = {
+  sky: "bg-sky-100 text-sky-600",
+  emerald: "bg-emerald-100 text-emerald-600",
+  rose: "bg-rose-100 text-rose-600",
+  indigo: "bg-indigo-100 text-indigo-600",
+  amber: "bg-amber-100 text-amber-600",
+} as const;
 
-const listToString = (values?: string[]): string => values?.join(", ") ?? "";
+type SectionTone = keyof typeof SECTION_TONES;
 
-const toOptionalNumber = (value: string): number | undefined =>
-  value.trim() === "" ? undefined : Number(value);
+const INPUT_CLASS =
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 aria-invalid:border-rose-400 aria-invalid:focus:border-rose-500 aria-invalid:focus:ring-rose-100 disabled:bg-gray-50 disabled:text-gray-500";
 
-const defaultValues: ProgramHealthFormValues = {
+// Blank form state for create mode. These are empty inputs, not business defaults.
+const EMPTY_VALUES: ProgramHealthFormValues = {
   heightCm: "",
   currentWeightKg: "",
   targetWeightKg: "",
@@ -83,62 +116,161 @@ const defaultValues: ProgramHealthFormValues = {
   additionalNotes: "",
 };
 
+const splitList = (value: string): string[] => [
+  ...new Set(
+    value
+      .split(/,|\n/)
+      .map((item) => item.trim())
+      .filter(Boolean),
+  ),
+];
+
+const listToString = (values?: string[]): string => values?.join(", ") ?? "";
+
+const toText = (value: number | null | undefined): string =>
+  value === undefined || value === null ? "" : String(value);
+
+const toOptionalNumber = (value: string): number | undefined =>
+  value.trim() === "" ? undefined : Number(value);
+
+const toFormValues = (
+  data: ProgramHealthResponseDTO | null | undefined,
+): ProgramHealthFormValues =>
+  data
+    ? {
+        heightCm: toText(data.heightCm),
+        currentWeightKg: toText(data.currentWeightKg),
+        targetWeightKg: toText(data.targetWeightKg),
+        activityLevel: data.activityLevel,
+        dietType: data.dietType,
+        medicalConditions: listToString(data.medicalConditions),
+        allergies: listToString(data.allergies),
+        dietaryRestrictions: listToString(data.dietaryRestrictions),
+        foodPreferences: listToString(data.foodPreferences),
+        dislikedFoods: listToString(data.dislikedFoods),
+        mealsPerDay: toText(data.mealsPerDay),
+        dailyWaterIntakeLiters: toText(data.dailyWaterIntakeLiters),
+        averageSleepHours: toText(data.averageSleepHours),
+        additionalNotes: data.additionalNotes ?? "",
+      }
+    : EMPTY_VALUES;
+
+interface FieldControlProps {
+  id: string;
+  "aria-invalid": boolean;
+  "aria-describedby": string | undefined;
+}
+
+interface FieldProps {
+  label: string;
+  required?: boolean;
+  error?: string;
+  children: (props: FieldControlProps) => ReactNode;
+}
+
+function Field({ label, required, error, children }: FieldProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-2 block text-sm font-medium text-gray-700"
+      >
+        {label}
+        {required && (
+          <span className="text-rose-500" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
+      </label>
+
+      {children({
+        id,
+        "aria-invalid": Boolean(error),
+        "aria-describedby": error ? errorId : undefined,
+      })}
+
+      {error && (
+        <p id={errorId} className="mt-1.5 text-xs font-medium text-rose-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface FormSectionProps {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  tone: SectionTone;
+  children: ReactNode;
+}
+
+function FormSection({
+  title,
+  description,
+  icon: Icon,
+  tone,
+  children,
+}: FormSectionProps) {
+  return (
+    <section className="space-y-4 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${SECTION_TONES[tone]}`}
+        >
+          <Icon size={18} aria-hidden="true" />
+        </div>
+        <div>
+          <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+          <p className="text-sm text-gray-500">{description}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+interface ProgramHealthFormProps {
+  programId: string;
+  initialData?: ProgramHealthResponseDTO | null;
+  onSuccess: () => void;
+  onCancel: () => void;
+}
+
 export default function ProgramHealthForm({
   programId,
   initialData,
   onSuccess,
   onCancel,
 }: ProgramHealthFormProps) {
+  const isEditing = Boolean(initialData);
+
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<ProgramHealthFormValues>({
     resolver: zodResolver(programHealthSchema),
-    mode: "onChange",
-    defaultValues,
+    mode: "onTouched",
+    defaultValues: toFormValues(initialData),
   });
 
-  useEffect(() => {
-    if (!initialData) {
-      reset(defaultValues);
+  const serverError = errors.root?.serverError?.message;
+
+  const onSubmit = async (values: ProgramHealthFormValues) => {
+    if (!isActivityLevel(values.activityLevel)) {
+      setError("activityLevel", { message: "Select a valid activity level" });
       return;
     }
 
-    reset({
-      heightCm: String(initialData.heightCm),
-      currentWeightKg: String(initialData.currentWeightKg),
-      targetWeightKg: initialData.targetWeightKg
-        ? String(initialData.targetWeightKg)
-        : "",
-      activityLevel: initialData.activityLevel,
-      dietType: initialData.dietType,
-      medicalConditions: listToString(initialData.medicalConditions),
-      allergies: listToString(initialData.allergies),
-      dietaryRestrictions: listToString(initialData.dietaryRestrictions),
-      foodPreferences: listToString(initialData.foodPreferences),
-      dislikedFoods: listToString(initialData.dislikedFoods),
-      mealsPerDay: initialData.mealsPerDay
-        ? String(initialData.mealsPerDay)
-        : "",
-      dailyWaterIntakeLiters:
-        initialData.dailyWaterIntakeLiters !== undefined
-          ? String(initialData.dailyWaterIntakeLiters)
-          : "",
-      averageSleepHours:
-        initialData.averageSleepHours !== undefined
-          ? String(initialData.averageSleepHours)
-          : "",
-      additionalNotes: initialData.additionalNotes ?? "",
-    });
-  }, [initialData, reset]);
-
-  const onSubmit = async (values: ProgramHealthFormValues) => {
-    if (
-      !isActivityLevel(values.activityLevel) ||
-      !isDietType(values.dietType)
-    ) {
+    if (!isDietType(values.dietType)) {
+      setError("dietType", { message: "Select a valid diet type" });
       return;
     }
 
@@ -159,249 +291,268 @@ export default function ProgramHealthForm({
       additionalNotes: values.additionalNotes.trim() || undefined,
     };
 
-    if (initialData) {
-      await userProgramHealthService.updateProgramHealth(programId, payload);
-    } else {
-      await userProgramHealthService.createProgramHealth(programId, payload);
+    try {
+      if (isEditing) {
+        await userProgramHealthService.updateProgramHealth(programId, payload);
+      } else {
+        await userProgramHealthService.createProgramHealth(programId, payload);
+      }
+    } catch {
+      setError("root.serverError", {
+        type: "server",
+        message: "Couldn't save your health details. Please try again.",
+      });
+      return;
     }
 
     onSuccess();
   };
 
-  const inputClass =
-    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
-
-  const labelClass = "mb-2 block text-sm font-medium text-gray-700";
-
-  const errorClass = "mt-1 text-xs text-red-500";
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-gray-900">
-            Basic measurements
-          </h3>
-          <p className="mt-1 text-sm text-gray-500">
-            Tell us about your current body measurements.
-          </p>
+    <form
+      onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+      noValidate
+      aria-busy={isSubmitting}
+      className="space-y-6"
+    >
+      <fieldset disabled={isSubmitting} className="min-w-0 space-y-6">
+        <FormSection
+          title="Basic measurements"
+          description="Tell us about your current body measurements."
+          icon={Ruler}
+          tone="sky"
+        >
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field
+              label="Height (cm)"
+              required
+              error={errors.heightCm?.message}
+            >
+              {(props) => (
+                <input
+                  type="number"
+                  step="0.1"
+                  placeholder="e.g. 175"
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("heightCm")}
+                />
+              )}
+            </Field>
+
+            <Field
+              label="Current weight (kg)"
+              required
+              error={errors.currentWeightKg?.message}
+            >
+              {(props) => (
+                <input
+                  type="number"
+                  step="0.1"
+                  placeholder="e.g. 75"
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("currentWeightKg")}
+                />
+              )}
+            </Field>
+
+            <Field
+              label="Target weight (kg)"
+              error={errors.targetWeightKg?.message}
+            >
+              {(props) => (
+                <input
+                  type="number"
+                  step="0.1"
+                  placeholder="Optional"
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("targetWeightKg")}
+                />
+              )}
+            </Field>
+          </div>
+        </FormSection>
+
+        <FormSection
+          title="Lifestyle and diet"
+          description="Help your nutritionist understand your daily habits."
+          icon={Salad}
+          tone="emerald"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Activity level"
+              required
+              error={errors.activityLevel?.message}
+            >
+              {(props) => (
+                <select
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("activityLevel")}
+                >
+                  <option value="">Select activity level</option>
+                  {ACTIVITY_LEVELS.map((level) => (
+                    <option key={level} value={level}>
+                      {ACTIVITY_LABELS[level]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+
+            <Field label="Diet type" required error={errors.dietType?.message}>
+              {(props) => (
+                <select
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("dietType")}
+                >
+                  <option value="">Select diet type</option>
+                  {DIET_TYPES.map((diet) => (
+                    <option key={diet} value={diet}>
+                      {DIET_LABELS[diet]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          </div>
+        </FormSection>
+
+        <FormSection
+          title="Health and food information"
+          description="Separate multiple entries using commas."
+          icon={HeartPulse}
+          tone="rose"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            {LIST_FIELDS.map(({ name, label, placeholder }) => (
+              <Field key={name} label={label} error={errors[name]?.message}>
+                {(props) => (
+                  <input
+                    type="text"
+                    placeholder={placeholder}
+                    className={INPUT_CLASS}
+                    {...props}
+                    {...register(name)}
+                  />
+                )}
+              </Field>
+            ))}
+          </div>
+        </FormSection>
+
+        <FormSection
+          title="Daily routine"
+          description="These details help your nutritionist understand your routine."
+          icon={Clock}
+          tone="indigo"
+        >
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Meals per day" error={errors.mealsPerDay?.message}>
+              {(props) => (
+                <input
+                  type="number"
+                  placeholder="e.g. 3"
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("mealsPerDay")}
+                />
+              )}
+            </Field>
+
+            <Field
+              label="Water (litres)"
+              error={errors.dailyWaterIntakeLiters?.message}
+            >
+              {(props) => (
+                <input
+                  type="number"
+                  step="0.1"
+                  placeholder="e.g. 2.5"
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("dailyWaterIntakeLiters")}
+                />
+              )}
+            </Field>
+
+            <Field
+              label="Sleep (hours)"
+              error={errors.averageSleepHours?.message}
+            >
+              {(props) => (
+                <input
+                  type="number"
+                  step="0.5"
+                  placeholder="e.g. 7"
+                  className={INPUT_CLASS}
+                  {...props}
+                  {...register("averageSleepHours")}
+                />
+              )}
+            </Field>
+          </div>
+        </FormSection>
+
+        <FormSection
+          title="Additional notes"
+          description="Anything else your nutritionist should know."
+          icon={StickyNote}
+          tone="amber"
+        >
+          <Field label="Notes" error={errors.additionalNotes?.message}>
+            {(props) => (
+              <textarea
+                rows={4}
+                placeholder="Share any additional information your nutritionist should know..."
+                className={`${INPUT_CLASS} resize-y`}
+                {...props}
+                {...register("additionalNotes")}
+              />
+            )}
+          </Field>
+        </FormSection>
+      </fieldset>
+
+      {serverError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          <AlertCircle
+            size={16}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          {serverError}
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>Height (cm) *</label>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="e.g. 175"
-              className={inputClass}
-              {...register("heightCm")}
-            />
-            {errors.heightCm && (
-              <p className={errorClass}>{errors.heightCm.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label className={labelClass}>Current weight (kg) *</label>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="e.g. 75"
-              className={inputClass}
-              {...register("currentWeightKg")}
-            />
-            {errors.currentWeightKg && (
-              <p className={errorClass}>{errors.currentWeightKg.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label className={labelClass}>Target weight (kg)</label>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="Optional"
-              className={inputClass}
-              {...register("targetWeightKg")}
-            />
-            {errors.targetWeightKg && (
-              <p className={errorClass}>{errors.targetWeightKg.message}</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-gray-900">
-            Lifestyle and diet
-          </h3>
-          <p className="mt-1 text-sm text-gray-500">
-            Help your nutritionist understand your daily habits.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>Activity level *</label>
-
-            <select className={inputClass} {...register("activityLevel")}>
-              <option value="">Select activity level</option>
-
-              {ACTIVITY_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {ACTIVITY_LABELS[level]}
-                </option>
-              ))}
-            </select>
-
-            {errors.activityLevel && (
-              <p className={errorClass}>{errors.activityLevel.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label className={labelClass}>Diet type *</label>
-
-            <select className={inputClass} {...register("dietType")}>
-              <option value="">Select diet type</option>
-
-              {DIET_TYPES.map((diet) => (
-                <option key={diet} value={diet}>
-                  {DIET_LABELS[diet]}
-                </option>
-              ))}
-            </select>
-
-            {errors.dietType && (
-              <p className={errorClass}>{errors.dietType.message}</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-gray-900">
-            Health and food information
-          </h3>
-          <p className="mt-1 text-sm text-gray-500">
-            Separate multiple entries using commas.
-          </p>
-        </div>
-
-        {(
-          [
-            ["medicalConditions", "Medical conditions", "e.g. Diabetes, PCOS"],
-            ["allergies", "Allergies", "e.g. Peanuts, seafood"],
-            ["dietaryRestrictions", "Dietary restrictions", "e.g. No dairy"],
-            ["foodPreferences", "Food preferences", "e.g. Chicken, fruits"],
-            ["dislikedFoods", "Disliked foods", "e.g. Broccoli, mushrooms"],
-          ] as const
-        ).map(([name, label, placeholder]) => (
-          <div key={name}>
-            <label className={labelClass}>{label}</label>
-            <input
-              type="text"
-              placeholder={placeholder}
-              className={inputClass}
-              {...register(name)}
-            />
-            {errors[name] && (
-              <p className={errorClass}>{errors[name].message}</p>
-            )}
-          </div>
-        ))}
-      </section>
-
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-gray-900">
-            Daily routine
-          </h3>
-          <p className="mt-1 text-sm text-gray-500">
-            These details help your nutritionist understand your routine.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className={labelClass}>Meals per day</label>
-            <input
-              type="number"
-              placeholder="e.g. 3"
-              className={inputClass}
-              {...register("mealsPerDay")}
-            />
-            {errors.mealsPerDay && (
-              <p className={errorClass}>{errors.mealsPerDay.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label className={labelClass}>Water (litres)</label>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="e.g. 2.5"
-              className={inputClass}
-              {...register("dailyWaterIntakeLiters")}
-            />
-            {errors.dailyWaterIntakeLiters && (
-              <p className={errorClass}>
-                {errors.dailyWaterIntakeLiters.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className={labelClass}>Sleep (hours)</label>
-            <input
-              type="number"
-              step="0.5"
-              placeholder="e.g. 7"
-              className={inputClass}
-              {...register("averageSleepHours")}
-            />
-            {errors.averageSleepHours && (
-              <p className={errorClass}>{errors.averageSleepHours.message}</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <label className={labelClass}>Additional notes</label>
-        <textarea
-          rows={4}
-          placeholder="Share any additional information your nutritionist should know..."
-          className={inputClass}
-          {...register("additionalNotes")}
-        />
-        {errors.additionalNotes && (
-          <p className={errorClass}>{errors.additionalNotes.message}</p>
-        )}
-      </section>
+      )}
 
       <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+          className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 disabled:opacity-50"
         >
           Cancel
         </button>
 
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSubmitting || (isEditing && !isDirty)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-200 transition hover:from-emerald-700 hover:to-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
+          {isSubmitting && (
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          )}
           {isSubmitting
             ? "Saving..."
-            : initialData
+            : isEditing
               ? "Update health details"
               : "Submit health details"}
         </button>

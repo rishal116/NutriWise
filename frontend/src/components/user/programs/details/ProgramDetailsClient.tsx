@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Target } from "lucide-react";
+import { Target, XCircle } from "lucide-react";
+import { toast } from "sonner";
 
 import { userProgramService } from "@/services/user/user-program.service";
 import type { UserProgramDetailsResponseDTO } from "@/dtos/user/program/user-program-details.dto";
@@ -13,10 +14,21 @@ import ProgramReviewSection from "./ProgramReviewSection";
 import ProgramDetailsSkeleton from "./ProgramDetailsSkeleton";
 import ProgramDaysPreview from "./ProgramDaysPreview";
 import ProgramHealthPanel from "@/components/user/program-health/ProgramHealthPanel";
+import CancelProgramConfirmDialog from "./CancelProgramConfirmDialog";
+
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 interface ProgramDetailsClientProps {
   programId: string;
 }
+
+const CANCELLABLE_STATUSES = [
+  "preparing",
+  "ready",
+  "upcoming",
+  "active",
+  "paused",
+] as const;
 
 export default function ProgramDetailsClient({
   programId,
@@ -25,6 +37,14 @@ export default function ProgramDetailsClient({
     null,
   );
   const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+
+  const canCancel = program
+    ? CANCELLABLE_STATUSES.some(
+        (status) => status === program.programStatus,
+      )
+    : false;
 
   useEffect(() => {
     let active = true;
@@ -58,6 +78,35 @@ export default function ProgramDetailsClient({
       active = false;
     };
   }, [programId]);
+
+  const handleCancelProgram = async (cancellationReason: string) => {
+    if (!program || cancelling || !canCancel) return;
+
+    try {
+      setCancelling(true);
+
+      const message = await userProgramService.cancelProgram(
+        program.id,
+        cancellationReason,
+      );
+
+      setProgram((previous) =>
+        previous
+          ? {
+              ...previous,
+              programStatus: "cancelled",
+            }
+          : previous,
+      );
+
+      setCancelDialogOpen(false);
+      toast.success(message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   if (loading) {
     return <ProgramDetailsSkeleton />;
@@ -95,13 +144,26 @@ export default function ProgramDetailsClient({
           status={program.programStatus}
         />
 
+        {canCancel && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setCancelDialogOpen(true)}
+              disabled={cancelling}
+              className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <XCircle size={16} />
+              Cancel Program
+            </button>
+          </div>
+        )}
+
         <ProgramOverview program={program} />
 
         <ProgramProgressCard program={program} />
 
         <ProgramDaysPreview programId={programId} />
 
-        {/* Program-specific health information */}
         <ProgramHealthPanel programId={programId} />
 
         <ProgramReviewSection
@@ -109,6 +171,18 @@ export default function ProgramDetailsClient({
           userPlanId={program.userPlanId}
         />
       </div>
+
+      {cancelDialogOpen && (
+        <CancelProgramConfirmDialog
+          loading={cancelling}
+          onCancel={() => {
+            if (!cancelling) {
+              setCancelDialogOpen(false);
+            }
+          }}
+          onConfirm={handleCancelProgram}
+        />
+      )}
     </main>
   );
 }

@@ -17,6 +17,7 @@ export const PAYMENT_ITEM_TYPES = [
   "consultation_session",
   "session_registration",
   "platform_subscription",
+  "program_recovery",
 ] as const;
 
 export type PaymentItemType = (typeof PAYMENT_ITEM_TYPES)[number];

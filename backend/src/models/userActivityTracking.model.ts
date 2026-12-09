@@ -15,46 +15,35 @@ import {
   type ActivityTrackingStatus,
 } from "../constants/user/program/activity-tracking-status.constants";
 
-export {
-  ACTIVITY_TRACKING_STATUSES,
-  type ActivityTrackingStatus,
-  type ActivityTrackingStatus as UserActivityTrackingStatus,
-};
-
-import {
-  ACTIVITY_COMPLETED_BY,
-  type ActivityCompletedBy,
-} from "../constants/user/program/activity-completed-by.constants";
+export type CreateUserActivityTrackingData = Omit<
+  IUserActivityTracking,
+  "_id" | "createdAt" | "updatedAt"
+>;
 
 export interface IUserActivityTracking {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
   userProgramId: Types.ObjectId;
   userProgramDayId: Types.ObjectId;
-  userDayTrackingId: Types.ObjectId | null;
   activityId: Types.ObjectId;
+
   title: string;
   category: ProgramActivityCategory;
   valueType: ActivityValueType;
+
   status: ActivityTrackingStatus;
-  recordedValue?: number;
-  recordedText?: string;
+  value?: boolean | number | string | string[];
+
   unit?: string;
-  evidence: string[];
   skippedReason?: string;
   notes?: string;
-  nutritionistFeedback?: string;
-  lastUpdatedBy: ActivityCompletedBy;
+
   startedAt?: Date | null;
   completedAt?: Date | null;
+
   createdAt: Date;
   updatedAt: Date;
 }
-
-export type CreateUserActivityTrackingData = Omit<
-  IUserActivityTracking,
-  "_id" | "createdAt" | "updatedAt"
->;
 
 const UserActivityTrackingSchema = new Schema<IUserActivityTracking>(
   {
@@ -74,12 +63,6 @@ const UserActivityTrackingSchema = new Schema<IUserActivityTracking>(
       type: Schema.Types.ObjectId,
       ref: "UserProgramDay",
       required: true,
-    },
-
-    userDayTrackingId: {
-      type: Schema.Types.ObjectId,
-      ref: "UserDayTracking",
-      default: null,
     },
 
     activityId: {
@@ -113,30 +96,15 @@ const UserActivityTrackingSchema = new Schema<IUserActivityTracking>(
       default: "not_started",
     },
 
-    recordedValue: {
-      type: Number,
-      min: 0,
-    },
-
-    recordedText: {
-      type: String,
-      trim: true,
-      maxlength: 3000,
+    value: {
+      type: Schema.Types.Mixed,
+      default: undefined,
     },
 
     unit: {
       type: String,
       trim: true,
       maxlength: 30,
-    },
-
-    evidence: {
-      type: [String],
-      default: [],
-      validate: {
-        validator: (items: string[]) => items.length <= 10,
-        message: "Maximum 10 evidence attachments are allowed.",
-      },
     },
 
     skippedReason: {
@@ -149,19 +117,6 @@ const UserActivityTrackingSchema = new Schema<IUserActivityTracking>(
       type: String,
       trim: true,
       maxlength: 2000,
-    },
-
-    nutritionistFeedback: {
-      type: String,
-      trim: true,
-      maxlength: 2000,
-    },
-
-    lastUpdatedBy: {
-      type: String,
-      enum: ACTIVITY_COMPLETED_BY,
-      required: true,
-      default: "user",
     },
 
     startedAt: {

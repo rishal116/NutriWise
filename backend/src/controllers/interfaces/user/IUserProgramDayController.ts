@@ -1,7 +1,9 @@
-import { Request, Response, NextFunction } from "express";
+import type { RequestHandler } from "express";
 
 export interface IUserProgramDayController {
-  browseProgramDays: (req: Request, res: Response, next: NextFunction) => void;
+  browseProgramDays: RequestHandler;
 
-  getDayDetails: (req: Request, res: Response, next: NextFunction) => void;
+  getDayDetails: RequestHandler;
+
+  getProgramDaysOverview: RequestHandler;
 }

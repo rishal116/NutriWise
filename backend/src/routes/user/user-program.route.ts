@@ -14,6 +14,8 @@ router.use(authMiddleware);
 
 router.get("/", controller.browsePrograms);
 
+router.patch("/:programId/cancel", controller.cancelProgram);
+
 router.get("/:programId", controller.getProgramDetails);
 
 export default router;

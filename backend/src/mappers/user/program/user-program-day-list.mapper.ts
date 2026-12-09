@@ -12,8 +12,7 @@ export class UserProgramDayListMapper {
       totalActivities: projection.totalActivities,
       requiredActivities: projection.requiredActivities,
       status: projection.tracking?.status ?? "not_started",
-      completedActivities:
-        projection.tracking?.completedActivities ?? 0,
+      completedActivities: projection.tracking?.completedActivities ?? 0,
       skippedActivities: projection.tracking?.skippedActivities ?? 0,
       completionPercentage:
         projection.tracking?.overallCompletionPercentage ?? 0,
@@ -24,8 +23,6 @@ export class UserProgramDayListMapper {
   static toResponseDTOList(
     projections: IUserProgramDayListProjection[],
   ): UserProgramDayListResponseDTO[] {
-    return projections.map((projection) =>
-      this.toResponseDTO(projection),
-    );
+    return projections.map((projection) => this.toResponseDTO(projection));
   }
 }

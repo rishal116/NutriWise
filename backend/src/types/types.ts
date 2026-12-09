@@ -1,20 +1,48 @@
 export const TYPES = {
-  IClientProgramHealthQuery:Symbol.for("IClientProgramHealthQuery"),
-  IVideoSocketHandler:Symbol.for("IVideoSocketHandler"),
+  IProgramRecoveryActivationService: Symbol.for(
+    "IProgramRecoveryActivationService",
+  ),
+  IProgramRecoveryController: Symbol.for("IProgramRecoveryController"),
+  IProgramRecoveryService: Symbol.for("IProgramRecoveryService"),
+  IProgramRecoveryStripeCheckoutValidationService: Symbol.for(
+    "IProgramRecoveryStripeCheckoutValidationService",
+  ),
+  IProgramRequestService: Symbol.for("IProgramRequestService"),
+  IProgramRecoveryRequestRepository: Symbol.for(
+    "IProgramRecoveryRequestRepository",
+  ),
+  IProgramActivationService: Symbol.for("IProgramActivationService"),
+  IProgramTrackingInitializationService: Symbol.for(
+    "IProgramTrackingInitializationService",
+  ),
+  IProgramDayProgressionService: Symbol.for("IProgramDayProgressionService"),
+  IProgramProgressSyncService: Symbol.for("IProgramProgressSyncService"),
+  IProgramCompletionService: Symbol.for("IProgramCompletionService"),
+
+  IAIProvider: Symbol.for("IAIProvider"),
+  IAIService: Symbol.for("IAIService"),
+
+  IProgramLifecycleService: Symbol.for("IProgramLifecycleService"),
+  IClientProgramHealthQuery: Symbol.for("IClientProgramHealthQuery"),
+  IVideoSocketHandler: Symbol.for("IVideoSocketHandler"),
   ISocketPresenceService: Symbol.for("ISocketPresenceService"),
-  IAdminSubscriptionPlanController:Symbol.for("IAdminSubscriptionPlanController"),
-  IAdminSubscriptionPlanService:Symbol.for("IAdminSubscriptionPlanService"),
-  IAdminSubscriptionPlanRepository:Symbol.for("IAdminSubscriptionPlanRepository"),
-  IStripeEventDispatcher:Symbol.for("IStripeEventDispatcher"),
-  IStripeWebhookVerifier:Symbol.for("IStripeWebhookVerifier"),
-  IStripeCheckoutHandlerRegistry:Symbol.for("IStripeCheckoutHandlerRegistry"),
-  IStripeCheckoutEventHandler:Symbol.for("IStripeCheckoutEventHandler"),
-  IPublicHomepageController:Symbol.for("IPublicHomepageController"),
-  IPublicHomepageService:Symbol.for("IPublicHomepageService"),
-  IPublicHomepageRepository:Symbol.for("IPublicHomepageRepository"),
-  IProgramHealthController:Symbol.for("IProgramHealthController"),
-  IProgramHealthService:Symbol.for("IProgramHealthService"),
-  IProgramHealthRepository:Symbol.for("IProgramHealthRepository"),
+  IAdminSubscriptionPlanController: Symbol.for(
+    "IAdminSubscriptionPlanController",
+  ),
+  IAdminSubscriptionPlanService: Symbol.for("IAdminSubscriptionPlanService"),
+  IAdminSubscriptionPlanRepository: Symbol.for(
+    "IAdminSubscriptionPlanRepository",
+  ),
+  IStripeEventDispatcher: Symbol.for("IStripeEventDispatcher"),
+  IStripeWebhookVerifier: Symbol.for("IStripeWebhookVerifier"),
+  IStripeCheckoutHandlerRegistry: Symbol.for("IStripeCheckoutHandlerRegistry"),
+  IStripeCheckoutEventHandler: Symbol.for("IStripeCheckoutEventHandler"),
+  IPublicHomepageController: Symbol.for("IPublicHomepageController"),
+  IPublicHomepageService: Symbol.for("IPublicHomepageService"),
+  IPublicHomepageRepository: Symbol.for("IPublicHomepageRepository"),
+  IProgramHealthController: Symbol.for("IProgramHealthController"),
+  IProgramHealthService: Symbol.for("IProgramHealthService"),
+  IProgramHealthRepository: Symbol.for("IProgramHealthRepository"),
   IUserSessionService: Symbol.for("IUserSessionService"),
   IUserSessionController: Symbol.for("IUserSessionController"),
   IUserSessionRepository: Symbol.for("IUserSessionRepository"),
@@ -239,7 +267,9 @@ export const TYPES = {
   ISocketService: Symbol.for("ISocketService"),
   IConversationService: Symbol.for("IConversationService"),
   IMessageService: Symbol.for("IMessageService"),
-  IProgramStripeCheckoutHandlerService: Symbol.for("IProgramStripeCheckoutHandlerService"),
+  IProgramStripeCheckoutHandlerService: Symbol.for(
+    "IProgramStripeCheckoutHandlerService",
+  ),
   IPublicSessionService: Symbol.for("IPublicSessionService"),
   ISessionCheckoutService: Symbol.for("ISessionCheckoutService"),
   ISessionRegistrationService: Symbol.for("ISessionRegistrationService"),
@@ -334,8 +364,16 @@ export const TYPES = {
   INutriPlanDayService: Symbol.for("INutriPlanDayService"),
 
   INutriPlanDayController: Symbol.for("INutriPlanDayController"),
-  IStripeCheckoutValidationService:Symbol.for("IStripeCheckoutValidationService"),
-  IStripePaymentCalculationService:Symbol.for("IStripePaymentCalculationService"),
-  IStripeProgramProvisioningService:Symbol.for("IStripeProgramProvisioningService"),
-  IStripeProgramDayCreationService:Symbol.for("IStripeProgramDayCreationService"),
+  IStripeCheckoutValidationService: Symbol.for(
+    "IStripeCheckoutValidationService",
+  ),
+  IStripePaymentCalculationService: Symbol.for(
+    "IStripePaymentCalculationService",
+  ),
+  IStripeProgramProvisioningService: Symbol.for(
+    "IStripeProgramProvisioningService",
+  ),
+  IStripeProgramDayCreationService: Symbol.for(
+    "IStripeProgramDayCreationService",
+  ),
 } as const;

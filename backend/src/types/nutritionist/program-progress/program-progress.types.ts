@@ -1,3 +1,6 @@
+import { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
+import { ActivityValueType } from "../../../constants/user/program/activity-value-type.constants";
+import { ProgramActivityCategory } from "../../../models/userProgramDay.model";
 import type { CursorPaginationResult } from "../../common/cursor-pagination.types"; 
 
 export interface ProgramProgressScope {
@@ -54,21 +57,17 @@ export interface ProgramDaySummary {
 export interface DayActivityResult {
   activityId: string;
   title: string;
-  category: string;
-  valueType: string;
+  category: ProgramActivityCategory;
+  valueType: ActivityValueType;
   targetValue?: number;
   targetUnit?: string;
-  status: string;
-  recordedValue?: number;
-  recordedText?: string;
+  status: ActivityTrackingStatus;
+  value?: boolean | number | string | string[];
   unit?: string;
-  evidence: string[];
   skippedReason?: string;
   notes?: string;
-  nutritionistFeedback?: string;
-  lastUpdatedBy: string;
-  startedAt?: Date | null;
-  completedAt?: Date | null;
+  startedAt: Date | null;
+  completedAt: Date | null;
 }
 
 export type ProgramDaysResponse =
