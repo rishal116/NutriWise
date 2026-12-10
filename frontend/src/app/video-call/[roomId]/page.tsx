@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 
 import VideoCallRoom from "@/components/video-call/VideoCallRoom";
@@ -16,9 +15,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function VideoCallPage({
-  params,
-}: VideoCallPageProps) {
+export default async function VideoCallPage({ params }: VideoCallPageProps) {
   const { roomId } = await params;
 
   return <VideoCallRoom roomId={roomId} />;

@@ -1,0 +1,120 @@
+
+name: Deploy NutriWise Backend to AWS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nutriwise-backend-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Backend
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backend lint
+        run: npm run lint
+
+      - name: Build backend
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Validate backend build
+        run: test -f dist/index.js
+
+      - name: Package backend
+        run: |
+          tar -czf backend-build.tar.gz \
+            dist \
+            package.json \
+            package-lock.json
+
+      - name: Upload backend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nutriwise-backend-build
+          path: backend/backend-build.tar.gz
+          retention-days: 1
+
+  deploy:
+    name: Deploy Backend to AWS EC2
+    runs-on: self-hosted
+    needs: build
+
+    steps:
+      - name: Download backend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nutriwise-backend-build
+          path: ${{ runner.temp }}/nutriwise-backend
+
+      - name: Deploy and restart backend
+        run: |
+          set -euo pipefail
+
+          APP_DIR="$HOME/NutriWise/backend"
+          RELEASE_DIR="$HOME/NutriWise/backend-release"
+          ARTIFACT="$RUNNER_TEMP/nutriwise-backend/backend-build.tar.gz"
+
+          mkdir -p "$RELEASE_DIR"
+
+          # Extract and validate the new build.
+          tar -xzf "$ARTIFACT" -C "$RELEASE_DIR"
+
+          test -f "$RELEASE_DIR/dist/index.js"
+          test -f "$RELEASE_DIR/package.json"
+          test -f "$RELEASE_DIR/package-lock.json"
+
+          # Preserve the existing production environment file.
+          test -f "$APP_DIR/.env"
+
+          # Update application metadata and production dependencies.
+          cp "$RELEASE_DIR/package.json" "$APP_DIR/package.json"
+          cp "$RELEASE_DIR/package-lock.json" "$APP_DIR/package-lock.json"
+
+          cd "$APP_DIR"
+          npm ci --omit=dev
+
+          # Replace the compiled application.
+          rm -rf "$APP_DIR/dist"
+          cp -a "$RELEASE_DIR/dist" "$APP_DIR/dist"
+
+          # Restart the existing PM2 application.
+          pm2 restart nutriwise-backend --update-env
+
+          pm2 save
+
+          # Confirm that the process is online.
+          pm2 describe nutriwise-backend
+
+          rm -rf "$RELEASE_DIR"
+          rm -rf "$RUNNER_TEMP/nutriwise-backend"
