@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
-import ProfileSidebar from "@/components/ui/profile/ProfileSideBar";
+import ProfileSidebar from "@/components/user/layout/ProfileSideBar";
 
 const SIDEBAR_ID = "dashboard-sidebar";
 
