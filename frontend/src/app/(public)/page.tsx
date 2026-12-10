@@ -3,9 +3,16 @@ import type { Metadata } from "next";
 import LandingPage from "@/components/public/landing/LandingPage";
 
 export const metadata: Metadata = {
-  title: "NutriWise | Personalized Nutrition & Wellness",
+  title: "Personalized Nutrition & Wellness Coaching",
   description:
-    "Connect with certified nutritionists, join health communities, and achieve your wellness goals.",
+    "Get personalized nutrition coaching from certified nutritionists, discover healthy meal plans, join wellness communities, and achieve your health goals with NutriWise.",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function Page() {

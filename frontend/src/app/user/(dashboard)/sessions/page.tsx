@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import UserSessionsClient from "@/components/user/session/list/UserSessionsClient";
 
 export const metadata: Metadata = {
-  title: "My Sessions | NutriWise",
+  title: "My Sessions",
   description:
     "View and manage your registered nutrition sessions, track registration status, and stay updated on upcoming sessions.",
   robots: {

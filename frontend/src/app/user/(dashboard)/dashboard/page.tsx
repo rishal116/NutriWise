@@ -4,7 +4,7 @@ import UserDashboardClient from "@/components/user/dashboard/UserDashboardClient
 import DashboardSkeleton from "@/components/user/dashboard/DashboardSkeleton";
 
 export const metadata: Metadata = {
-  title: "My Dashboard | NutriWise",
+  title: "My Dashboard",
   description:
     "Track your nutrition coaching programs, daily activities, consultations, and wellness progress with NutriWise.",
   robots: {

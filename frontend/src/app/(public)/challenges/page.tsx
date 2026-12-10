@@ -1,5 +1,19 @@
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { ChallengeHero } from "@/components/public/challenge/challengeHero";
+
+export const metadata: Metadata = {
+  title: "Health & Fitness Challenges",
+  description:
+    "Join health, fitness, and nutrition challenges on NutriWise. Build healthy habits, improve your lifestyle, and achieve your wellness goals.",
+  alternates: {
+    canonical: "/challenges",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 const ChallengeListing = dynamic(
   () =>
