@@ -1,4 +1,3 @@
-
 import { inject, injectable } from "inversify";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -90,10 +89,7 @@ export class PasswordResetService implements IPasswordResetService {
     );
 
     if (newPassword !== confirmPassword) {
-      throw new CustomError(
-        "Passwords do not match.",
-        StatusCode.BAD_REQUEST,
-      );
+      throw new CustomError("Passwords do not match.", StatusCode.BAD_REQUEST);
     }
 
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");

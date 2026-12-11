@@ -1,6 +1,9 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
+
+import { useAppSelector } from "@/redux/hooks";
 
 import { publicChallengeService } from "@/services/public/publicChallenge.service";
 import type { PublicChallengeDetailsDTO } from "@/dtos/public/challenge/public-challenge-details.dto";
@@ -14,6 +17,8 @@ interface ChallengeDetailsProps {
 }
 
 export function ChallengeDetails({ challengeId }: ChallengeDetailsProps) {
+  const user = useAppSelector((state) => state.auth.user);
+
   const [challenge, setChallenge] =
     useState<PublicChallengeDetailsDTO | null>(null);
 
@@ -80,14 +85,21 @@ export function ChallengeDetails({ challengeId }: ChallengeDetailsProps) {
     );
   }
 
+  const canAccessChallenge =
+    challenge.accessType !== "premium" || user?.isPremium === true;
+
   return (
     <div className="bg-[#F8FAF9]">
-      <ChallengeDetailsHero challenge={challenge} />
+      <ChallengeDetailsHero
+        challenge={challenge}
+        canAccessChallenge={canAccessChallenge}
+      />
 
       <div className="mx-auto max-w-[1600px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <ChallengeDayBrowser
           challengeId={challenge.id}
           days={challenge.days}
+          canAccessChallenge={canAccessChallenge}
         />
       </div>
     </div>

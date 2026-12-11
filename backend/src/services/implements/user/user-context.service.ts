@@ -59,6 +59,7 @@ export class UserContextService implements IUserContextService {
       activeRole: user.activeRole,
       roles: user.roles,
       isProfileCompleted: user.isProfileCompleted,
+      isPremium: user.isPremium ?? false,
       nutritionistStatus: nutritionist?.applicationStatus ?? null,
     };
   }

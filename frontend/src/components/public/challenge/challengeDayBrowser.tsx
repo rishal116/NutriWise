@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, LockKeyhole } from "lucide-react";
 
 import type { PublicChallengeDayDTO } from "@/dtos/public/challenge/public-challenge-details.dto";
 
@@ -10,6 +11,7 @@ import { ChallengeDayCard } from "./challengeDayCard";
 interface ChallengeDayBrowserProps {
   challengeId: string;
   days: PublicChallengeDayDTO[];
+  canAccessChallenge: boolean;
 }
 
 interface ChallengeWeek {
@@ -25,6 +27,7 @@ const PAGE_BUTTON_CLASSES =
 export function ChallengeDayBrowser({
   challengeId,
   days,
+  canAccessChallenge,
 }: ChallengeDayBrowserProps) {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -34,7 +37,6 @@ export function ChallengeDayBrowser({
   );
 
   const totalPages = Math.ceil(sortedDays.length / DAYS_PER_PAGE);
-
   const activePage = Math.min(currentPage, Math.max(totalPages, 1));
 
   const visibleDays = useMemo(() => {
@@ -84,7 +86,6 @@ export function ChallengeDayBrowser({
 
   return (
     <section aria-labelledby="challenge-days-heading">
-      {/* Section heading */}
       <div className="mb-8">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#047857]">
           Your journey
@@ -111,7 +112,26 @@ export function ChallengeDayBrowser({
         </div>
       </div>
 
-      {/* Weekly challenge days */}
+      {!canAccessChallenge && (
+        <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <LockKeyhole
+            className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
+            aria-hidden="true"
+          />
+
+          <div>
+            <h3 className="text-sm font-semibold text-amber-900">
+              Premium challenge
+            </h3>
+
+            <p className="mt-1 text-sm leading-6 text-amber-800">
+              You can explore all the challenge days, but premium access is
+              required to open them and participate.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="space-y-10">
         {weeks.map((week) => (
           <section
@@ -139,6 +159,7 @@ export function ChallengeDayBrowser({
                   key={day.id}
                   challengeId={challengeId}
                   day={day}
+                  isLocked={!canAccessChallenge}
                 />
               ))}
             </div>
@@ -146,7 +167,6 @@ export function ChallengeDayBrowser({
         ))}
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <nav
           aria-label="Challenge days pagination"

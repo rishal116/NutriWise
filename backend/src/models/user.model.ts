@@ -20,6 +20,7 @@ export interface IUser {
   activeRole: UserRole;
   isBlocked: boolean;
   isProfileCompleted: boolean;
+  isPremium: boolean;
   deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -139,6 +140,11 @@ const userSchema = new Schema<IUser>(
     isProfileCompleted: {
       type: Boolean,
       required: true,
+      default: false,
+    },
+
+    isPremium: {
+      type: Boolean,
       default: false,
     },
 

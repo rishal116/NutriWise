@@ -9,5 +9,6 @@ export interface User {
   activeRole: UserRole;
   roles: UserRole[];
   isProfileCompleted: boolean;
+  isPremium: boolean;
   nutritionistStatus: "pending" | "approved" | "rejected" | null;
 }

@@ -9,6 +9,7 @@ import {
   Dumbbell,
   Flame,
   LockKeyhole,
+  Sparkles,
   Target,
   Trophy,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { StartChallengeButton } from "./StartChallengeButton";
 
 interface ChallengeDetailsHeroProps {
   challenge: PublicChallengeDetailsDTO;
+  canAccessChallenge: boolean;
 }
 
 const formatCategory = (category: string): string =>
@@ -31,12 +33,15 @@ const formatDifficulty = (difficulty: string): string =>
 
 export function ChallengeDetailsHero({
   challenge,
+  canAccessChallenge,
 }: ChallengeDetailsHeroProps) {
+  const isPremium = challenge.accessType === "premium";
+  const isLocked = isPremium && !canAccessChallenge;
+
   const { participation } = challenge;
 
   const isActive =
-    participation.status === "active" &&
-    Boolean(participation.userChallengeId);
+    participation.status === "active" && Boolean(participation.userChallengeId);
 
   const isCompleted = participation.status === "completed";
 
@@ -71,6 +76,7 @@ export function ChallengeDetailsHero({
         </Link>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(280px,520px)_1fr] lg:items-center lg:gap-12">
+          {/* Challenge image */}
           <div className="relative mx-auto w-full max-w-[520px] overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-[#D1FAE5]">
             <div className="relative aspect-[3/1]">
               {challenge.coverImageUrl ? (
@@ -80,7 +86,10 @@ export function ChallengeDetailsHero({
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 520px"
-                  className="object-cover"
+                  className={[
+                    "object-cover",
+                    isLocked ? "brightness-75" : "",
+                  ].join(" ")}
                 />
               ) : (
                 <div className="flex h-full items-center justify-center bg-[#ECFDF5] px-8 text-center">
@@ -90,17 +99,35 @@ export function ChallengeDetailsHero({
                 </div>
               )}
 
-              {challenge.accessType === "premium" && (
+              {isPremium && (
                 <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-sm">
-                  <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isLocked ? (
+                    <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                   Premium
+                </div>
+              )}
+
+              {isLocked && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/30 bg-black/50 px-6 py-5 text-center text-white shadow-xl backdrop-blur-sm">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15">
+                      <LockKeyhole className="h-6 w-6" />
+                    </div>
+                    <span className="text-sm font-bold">Premium Challenge</span>
+                    <span className="text-xs text-white/80">
+                      Unlock to participate
+                    </span>
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
+          {/* Challenge information */}
           <div className="max-w-3xl">
-            {/* Category and difficulty */}
             <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
               <span className="rounded-full bg-[#D1FAE5] px-3 py-1.5 text-[#065F46]">
                 {formatCategory(challenge.category)}
@@ -118,7 +145,6 @@ export function ChallengeDetailsHero({
               )}
             </div>
 
-            {/* Challenge information */}
             <h1 className="mt-5 text-3xl font-bold tracking-tight text-[#065F46] sm:text-4xl lg:text-5xl">
               {challenge.title}
             </h1>
@@ -130,22 +156,22 @@ export function ChallengeDetailsHero({
             {/* Duration and type */}
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600">
               <div className="inline-flex items-center gap-2">
-                <Clock3 className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+                <Clock3 className="h-4 w-4 text-[#047857]" />
                 {challenge.durationDays}{" "}
                 {challenge.durationDays === 1 ? "day" : "days"}
               </div>
 
               <div className="inline-flex items-center gap-2">
-                <Dumbbell className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+                <Dumbbell className="h-4 w-4 text-[#047857]" />
                 Guided challenge
               </div>
             </div>
 
-            {/* Challenge goals */}
+            {/* Challenge goals - visible to everyone */}
             {challenge.goals.length > 0 && (
               <div className="mt-7">
                 <div className="mb-3 flex items-center gap-2">
-                  <Target className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+                  <Target className="h-4 w-4 text-[#047857]" />
                   <h2 className="text-sm font-semibold text-[#065F46]">
                     Challenge Goals
                   </h2>
@@ -157,10 +183,7 @@ export function ChallengeDetailsHero({
                       key={`${goal}-${index}`}
                       className="flex items-start gap-2 text-sm text-slate-600"
                     >
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]"
-                        aria-hidden="true"
-                      />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" />
                       <span>{goal}</span>
                     </li>
                   ))}
@@ -174,8 +197,10 @@ export function ChallengeDetailsHero({
                 <div className="grid max-w-md grid-cols-2 gap-3">
                   <div className="rounded-xl border border-[#D1FAE5] bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-600">
-                      <Flame className="h-4 w-4 text-orange-500" aria-hidden="true" />
-                      <span className="text-xs font-medium">Current Streak</span>
+                      <Flame className="h-4 w-4 text-orange-500" />
+                      <span className="text-xs font-medium">
+                        Current Streak
+                      </span>
                     </div>
 
                     <p className="mt-2 text-2xl font-bold text-[#065F46]">
@@ -188,8 +213,10 @@ export function ChallengeDetailsHero({
 
                   <div className="rounded-xl border border-[#D1FAE5] bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-600">
-                      <Trophy className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                      <span className="text-xs font-medium">Longest Streak</span>
+                      <Trophy className="h-4 w-4 text-amber-500" />
+                      <span className="text-xs font-medium">
+                        Longest Streak
+                      </span>
                     </div>
 
                     <p className="mt-2 text-2xl font-bold text-[#065F46]">
@@ -232,7 +259,15 @@ export function ChallengeDetailsHero({
 
             {/* Challenge action */}
             <div className="mt-7">
-              {isActive ? (
+              {isLocked ? (
+                <Link
+                  href="/subscription"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                >
+                  <LockKeyhole className="h-4 w-4" />
+                  Unlock Premium
+                </Link>
+              ) : isActive ? (
                 <Link
                   href={`/user/challenges/${participation.userChallengeId}`}
                   className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#047857] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#065F46] hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ECFDF5]"
@@ -248,7 +283,7 @@ export function ChallengeDetailsHero({
               )}
             </div>
 
-            {/* Instructions */}
+            {/* Instructions - visible to everyone */}
             {challenge.instructions && (
               <div className="mt-8 rounded-2xl border border-[#D1FAE5] bg-white p-5 shadow-sm sm:p-6">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-[#065F46]">
