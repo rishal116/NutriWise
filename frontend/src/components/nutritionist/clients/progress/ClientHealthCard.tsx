@@ -63,7 +63,12 @@ function HealthMetric({
 }
 
 function HealthList({ label, values }: { label: string; values?: string[] }) {
-  const items = values?.filter((value) => value.trim()) ?? [];
+  const items = (values ?? []).filter(
+    (value) =>
+      value.trim() !== "" &&
+      value.trim().toLowerCase() !== "nothing" &&
+      value.trim().toLowerCase() !== "none",
+  );
 
   return (
     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -73,9 +78,9 @@ function HealthList({ label, values }: { label: string; values?: string[] }) {
 
       {items.length > 0 ? (
         <div className="mt-2 flex flex-wrap gap-2">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <span
-              key={item}
+              key={`${item}-${index}`}
               className="rounded-lg border border-emerald-100 bg-white px-2.5 py-1 text-xs font-medium text-emerald-800"
             >
               {item}
@@ -83,7 +88,7 @@ function HealthList({ label, values }: { label: string; values?: string[] }) {
           ))}
         </div>
       ) : (
-        <p className="mt-1 text-sm font-semibold text-slate-800">
+        <p className="mt-1 text-sm font-semibold text-slate-500">
           Not provided
         </p>
       )}
