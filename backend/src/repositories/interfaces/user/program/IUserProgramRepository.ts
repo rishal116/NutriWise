@@ -53,4 +53,10 @@ export interface IUserProgramRepository extends IBaseRepository<IUserProgram> {
   activateUpcomingPrograms(): Promise<UpdateResult>;
 
   completeActivePrograms(): Promise<UpdateResult>;
+
+  findMessagingEligibleProgram(
+    userId: string | Types.ObjectId,
+    nutritionistId: string | Types.ObjectId,
+    session?: ClientSession,
+  ): Promise<IUserProgram | null>;
 }

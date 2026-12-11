@@ -8,7 +8,7 @@ import {
 } from "../../../../models/userProgram.model";
 import type { IUserProgramRepository } from "../../../interfaces/user/program/IUserProgramRepository";
 import type { IUserProgramPopulated } from "../../../../types/userProgram.populated";
-import { BLOCKING_PURCHASE_STATUSES } from "../../../../constants/user/program/program-status.constants";
+import { BLOCKING_PURCHASE_STATUSES, MESSAGING_ELIGIBLE_STATUSES } from "../../../../constants/user/program/program-status.constants";
 
 @injectable()
 export class UserProgramRepository
@@ -172,6 +172,31 @@ export class UserProgramRepository
         userId,
         nutritionistId,
         status: { $in: BLOCKING_PURCHASE_STATUSES },
+      },
+      session,
+    );
+  }
+
+  async findMessagingEligibleProgram(
+    userId: string | Types.ObjectId,
+    nutritionistId: string | Types.ObjectId,
+    session?: ClientSession,
+  ): Promise<IUserProgram | null> {
+    const now = new Date();
+
+    return this.findOne(
+      {
+        userId,
+        nutritionistId,
+        $or: [
+          {
+            status: { $in: MESSAGING_ELIGIBLE_STATUSES },
+          },
+          {
+            status: "active",
+            endDate: { $gt: now },
+          },
+        ],
       },
       session,
     );

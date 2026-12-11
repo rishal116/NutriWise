@@ -18,3 +18,9 @@ export const BLOCKING_PURCHASE_STATUSES = [
 ] as const;
 export type BlockingPurchaseStatuses =
   (typeof BLOCKING_PURCHASE_STATUSES)[number];
+
+export const MESSAGING_ELIGIBLE_STATUSES = [
+  "preparing",
+  "ready",
+  "upcoming",
+] as const;

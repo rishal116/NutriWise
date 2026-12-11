@@ -87,25 +87,27 @@ export class MessageService implements IMessageService {
       );
 
       if (otherMember) {
-        const activePlan1 =
-          await this._userProgramRepository.findActiveByUserAndNutritionist(
+        const eligiblePlan1 =
+          await this._userProgramRepository.findMessagingEligibleProgram(
             senderId,
             otherMember.userId.toString(),
           );
-        const activePlan2 =
-          await this._userProgramRepository.findActiveByUserAndNutritionist(
+
+        const eligiblePlan2 =
+          await this._userProgramRepository.findMessagingEligibleProgram(
             otherMember.userId.toString(),
             senderId,
           );
 
-        if (!activePlan1 && !activePlan2) {
+        if (!eligiblePlan1 && !eligiblePlan2) {
           logger.warn("Expired or missing coaching plan for messaging", {
             conversationId,
             senderId,
             otherUserId: otherMember.userId.toString(),
           });
+
           throw new CustomError(
-            "Your coaching plan has expired. Messaging is unavailable.",
+            "Your coaching plan does not allow messaging.",
             StatusCode.FORBIDDEN,
           );
         }
