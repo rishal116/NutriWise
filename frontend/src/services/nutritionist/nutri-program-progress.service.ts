@@ -1,11 +1,9 @@
 import { clientApi } from "@/lib/axios/clientApi";
 import { NUTRITIONIST_PROGRAM_PROGRESS_ROUTES } from "@/routes/nutritionist/program-progress.routes";
 
-import type {
-  ProgramProgressResponseDTO,
-  ProgramDaySummaryResponseDTO,
-  DayActivityResultResponseDTO,
-} from "@/dtos/nutritionist/program-progress/program-progress-response.dto";
+import type { ProgramProgressResponseDTO } from "@/dtos/nutritionist/program-progress/program-progress-response.dto";
+import type { ProgramDaySummaryResponseDTO } from "@/dtos/nutritionist/program-progress/program-day-summary-response.dto";
+import type { DayActivityResultResponseDTO } from "@/dtos/nutritionist/program-progress/day-activity-result-response.dto";
 import type { GetProgramDaysQueryDTO } from "@/dtos/nutritionist/program-progress/program-progress-request.dto";
 import type { ApiResponseDTO } from "@/dtos/common/api-response.dto";
 import type { InfiniteScrollResponseDTO } from "@/dtos/common/infinite-scroll-response.dto";
@@ -23,11 +21,11 @@ export const nutriProgramProgressService = {
     clientId: string,
     userProgramId: string,
   ): Promise<ProgramProgressResponseDTO> {
-    const res = await clientApi.get<ApiResponseDTO<ProgramProgressResponseDTO>>(
-      NUTRITIONIST_PROGRAM_PROGRESS_ROUTES.OVERVIEW(clientId, userProgramId),
-    );
+    const response = await clientApi.get<
+      ApiResponseDTO<ProgramProgressResponseDTO>
+    >(NUTRITIONIST_PROGRAM_PROGRESS_ROUTES.OVERVIEW(clientId, userProgramId));
 
-    return requireData(res.data);
+    return requireData(response.data);
   },
 
   async getProgramDays(
@@ -35,13 +33,13 @@ export const nutriProgramProgressService = {
     userProgramId: string,
     query: GetProgramDaysQueryDTO,
   ): Promise<InfiniteScrollResponseDTO<ProgramDaySummaryResponseDTO>> {
-    const res = await clientApi.get<
+    const response = await clientApi.get<
       ApiResponseDTO<InfiniteScrollResponseDTO<ProgramDaySummaryResponseDTO>>
     >(NUTRITIONIST_PROGRAM_PROGRESS_ROUTES.DAYS(clientId, userProgramId), {
       params: query,
     });
 
-    return requireData(res.data);
+    return requireData(response.data);
   },
 
   async getDayActivityResults(
@@ -49,7 +47,7 @@ export const nutriProgramProgressService = {
     userProgramId: string,
     dayNumber: number,
   ): Promise<DayActivityResultResponseDTO[]> {
-    const res = await clientApi.get<
+    const response = await clientApi.get<
       ApiResponseDTO<DayActivityResultResponseDTO[]>
     >(
       NUTRITIONIST_PROGRAM_PROGRESS_ROUTES.DAY_ACTIVITIES(
@@ -59,6 +57,6 @@ export const nutriProgramProgressService = {
       ),
     );
 
-    return requireData(res.data);
+    return requireData(response.data);
   },
 };

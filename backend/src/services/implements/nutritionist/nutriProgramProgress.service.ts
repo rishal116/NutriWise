@@ -1,17 +1,12 @@
 import { inject, injectable } from "inversify";
-
 import { TYPES } from "../../../types/types";
-
 import type { INutriProgramProgressRepository } from "../../../repositories/interfaces/nutritionist/INutriProgramProgressRepository";
 import type { INutriProgramProgressService } from "../../interfaces/nutritionist/INutriProgramProgressService";
-
 import type { GetProgramOverviewDTO } from "../../../dtos/nutritionist/program-progress/get-program-overview.dto";
 import type { GetProgramDaysDTO } from "../../../dtos/nutritionist/program-progress/get-program-days.dto";
 import type { GetDayActivityResultsDTO } from "../../../dtos/nutritionist/program-progress/get-day-activity-results.dto";
-
 import { InfiniteScrollResponseDTO } from "../../../dtos/common/infinite-scroll-response.dto";
 import { ProgramProgressMapper } from "../../../mappers/nutritionist/program-progress/program-progress.mapper";
-
 import { CustomError } from "../../../utils/customError";
 import { StatusCode } from "../../../enums/statusCode.enum";
 

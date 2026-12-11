@@ -1,3 +1,4 @@
+
 import {
   CalendarDays,
   ChevronDown,
@@ -5,7 +6,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
-import type { ProgramDaySummaryResponseDTO } from "@/dtos/nutritionist/program-progress/program-progress-response.dto";
+import type { ProgramDaySummaryResponseDTO } from "@/dtos/nutritionist/program-progress/program-day-summary-response.dto";
 
 import { StatusBadge } from "./StatusBadge";
 import { formatDate } from "./progress-formatters";
@@ -86,6 +87,7 @@ export function ProgramDaysPanel({
                 key={day.dayNumber}
                 type="button"
                 onClick={() => onSelectDay(day)}
+                aria-pressed={isSelected}
                 className={`flex w-full items-center gap-3 p-4 text-left transition hover:bg-slate-50 ${
                   isSelected ? "bg-emerald-50/70" : "bg-white"
                 }`}
@@ -114,7 +116,14 @@ export function ProgramDaysPanel({
                     {day.totalActivities} activities
                   </p>
 
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"
+                    role="progressbar"
+                    aria-label={`Day ${day.dayNumber} completion`}
+                    aria-valuenow={completion}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
                     <div
                       className="h-full rounded-full bg-emerald-600"
                       style={{ width: `${completion}%` }}
@@ -133,7 +142,7 @@ export function ProgramDaysPanel({
         <p className="px-5 pt-3 text-sm text-rose-600">{error}</p>
       )}
 
-      {hasMore && (
+      {hasMore && !loading && (
         <div className="border-t border-slate-100 p-4">
           <button
             type="button"

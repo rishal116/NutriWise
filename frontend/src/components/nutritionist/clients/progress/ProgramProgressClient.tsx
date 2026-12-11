@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   CalendarDays,
@@ -15,12 +14,9 @@ import {
 import { nutriProgramProgressService } from "@/services/nutritionist/nutri-program-progress.service";
 import { nutriClientService } from "@/services/nutritionist/nutri-client.service";
 
-import type {
-  ProgramProgressResponseDTO,
-  ProgramDaySummaryResponseDTO,
-  DayActivityResultResponseDTO,
-} from "@/dtos/nutritionist/program-progress/program-progress-response.dto";
-
+import type { ProgramProgressResponseDTO } from "@/dtos/nutritionist/program-progress/program-progress-response.dto";
+import type { ProgramDaySummaryResponseDTO } from "@/dtos/nutritionist/program-progress/program-day-summary-response.dto";
+import type { DayActivityResultResponseDTO } from "@/dtos/nutritionist/program-progress/day-activity-result-response.dto";
 import type { GetProgramDaysQueryDTO } from "@/dtos/nutritionist/program-progress/program-progress-request.dto";
 import type { ClientHealthDetailsDTO } from "@/dtos/nutritionist/client/client-health-details.dto";
 
@@ -42,8 +38,9 @@ export function ProgramProgressClient({
   clientId,
   userProgramId,
 }: ProgramProgressClientProps) {
-  const [overview, setOverview] =
-    useState<ProgramProgressResponseDTO | null>(null);
+  const [overview, setOverview] = useState<ProgramProgressResponseDTO | null>(
+    null,
+  );
 
   const [days, setDays] = useState<ProgramDaySummaryResponseDTO[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -54,8 +51,9 @@ export function ProgramProgressClient({
   const [selectedDay, setSelectedDay] =
     useState<ProgramDaySummaryResponseDTO | null>(null);
 
-  const [activities, setActivities] =
-    useState<DayActivityResultResponseDTO[]>([]);
+  const [activities, setActivities] = useState<DayActivityResultResponseDTO[]>(
+    [],
+  );
 
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [daysLoading, setDaysLoading] = useState(true);
@@ -67,6 +65,10 @@ export function ProgramProgressClient({
   const [daysError, setDaysError] = useState<string | null>(null);
   const [activitiesError, setActivitiesError] = useState<string | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
+
+  const activityRequestIdRef = useRef(0);
+  const daysRequestIdRef = useRef(0);
+  const loadingMoreRef = useRef(false);
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
@@ -91,8 +93,15 @@ export function ProgramProgressClient({
   }, [clientId, userProgramId]);
 
   const loadDays = useCallback(async () => {
+    const requestId = ++daysRequestIdRef.current;
+
     setDaysLoading(true);
     setDaysError(null);
+    setDays([]);
+    setNextCursor(null);
+    setHasMore(false);
+    loadingMoreRef.current = false;
+    setMoreDaysLoading(false);
 
     try {
       const query: GetProgramDaysQueryDTO = {
@@ -105,17 +114,21 @@ export function ProgramProgressClient({
         query,
       );
 
+      if (requestId !== daysRequestIdRef.current) return;
+
       setDays(result.items);
       setNextCursor(result.nextCursor);
       setHasMore(result.hasMore);
     } catch (error) {
+      if (requestId !== daysRequestIdRef.current) return;
+
       setDaysError(
-        error instanceof Error
-          ? error.message
-          : "Failed to load program days.",
+        error instanceof Error ? error.message : "Failed to load program days.",
       );
     } finally {
-      setDaysLoading(false);
+      if (requestId === daysRequestIdRef.current) {
+        setDaysLoading(false);
+      }
     }
   }, [clientId, userProgramId]);
 
@@ -143,6 +156,8 @@ export function ProgramProgressClient({
 
   const loadDayActivities = useCallback(
     async (day: ProgramDaySummaryResponseDTO) => {
+      const requestId = ++activityRequestIdRef.current;
+
       setSelectedDay(day);
       setActivities([]);
       setActivitiesError(null);
@@ -155,25 +170,36 @@ export function ProgramProgressClient({
           day.dayNumber,
         );
 
+        if (requestId !== activityRequestIdRef.current) return;
+
         setActivities(result);
       } catch (error) {
+        if (requestId !== activityRequestIdRef.current) return;
+
         setActivitiesError(
           error instanceof Error
             ? error.message
             : "Failed to load day activities.",
         );
       } finally {
-        setActivitiesLoading(false);
+        if (requestId === activityRequestIdRef.current) {
+          setActivitiesLoading(false);
+        }
       }
     },
     [clientId, userProgramId],
   );
 
-  const loadMoreDays = async () => {
-    if (!hasMore || moreDaysLoading || !nextCursor) return;
+  const loadMoreDays = useCallback(async () => {
+    if (!hasMore || loadingMoreRef.current || !nextCursor || daysLoading) {
+      return;
+    }
 
+    loadingMoreRef.current = true;
     setMoreDaysLoading(true);
     setDaysError(null);
+
+    const requestId = daysRequestIdRef.current;
 
     try {
       const query: GetProgramDaysQueryDTO = {
@@ -187,19 +213,26 @@ export function ProgramProgressClient({
         query,
       );
 
+      if (requestId !== daysRequestIdRef.current) return;
+
       setDays((currentDays) => [...currentDays, ...result.items]);
       setNextCursor(result.nextCursor);
       setHasMore(result.hasMore);
     } catch (error) {
+      if (requestId !== daysRequestIdRef.current) return;
+
       setDaysError(
         error instanceof Error
           ? error.message
           : "Failed to load more program days.",
       );
     } finally {
-      setMoreDaysLoading(false);
+      if (requestId === daysRequestIdRef.current) {
+        loadingMoreRef.current = false;
+        setMoreDaysLoading(false);
+      }
     }
-  };
+  }, [clientId, userProgramId, hasMore, nextCursor, daysLoading]);
 
   const refreshProgress = useCallback(() => {
     void loadOverview();
@@ -209,13 +242,7 @@ export function ProgramProgressClient({
     if (selectedDay) {
       void loadDayActivities(selectedDay);
     }
-  }, [
-    loadOverview,
-    loadDays,
-    loadHealth,
-    loadDayActivities,
-    selectedDay,
-  ]);
+  }, [loadOverview, loadDays, loadHealth, loadDayActivities, selectedDay]);
 
   useEffect(() => {
     void loadOverview();
@@ -246,9 +273,7 @@ export function ProgramProgressClient({
                 Unable to load program progress
               </h2>
 
-              <p className="mt-1 text-sm text-rose-700">
-                {overviewError}
-              </p>
+              <p className="mt-1 text-sm text-rose-700">{overviewError}</p>
 
               <button
                 type="button"
