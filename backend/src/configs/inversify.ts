@@ -643,6 +643,12 @@ import { IProgramRecoveryController } from "../controllers/interfaces/user/progr
 import { ProgramRecoveryController } from "../controllers/implementations/user/program/programRecovery.controller";
 import { IProgramRecoveryActivationService } from "../services/interfaces/user/program/IProgramRecoveryActivationService";
 import { ProgramRecoveryActivationService } from "../services/implements/user/program/programRecoveryActivation.service";
+import { IPublicSubscriptionRepository } from "../repositories/interfaces/public/IPublicSubscriptionRepository";
+import { PublicSubscriptionRepository } from "../repositories/implements/public/publicSubscription.repository";
+import { IPublicSubscriptionService } from "../services/interfaces/public/IPublicSubscriptionService";
+import { PublicSubscriptionService } from "../services/implements/public/publicSubscription.service";
+import { IPublicSubscriptionController } from "../controllers/interfaces/public/IPublicSubscriptionController";
+import { PublicSubscriptionController } from "../controllers/implementations/public/publicSubscription.controller";
 
 const container = new Container();
 
@@ -1653,5 +1659,17 @@ container
     TYPES.IProgramRecoveryActivationService,
   )
   .to(ProgramRecoveryActivationService);
+
+container
+  .bind<IPublicSubscriptionRepository>(TYPES.IPublicSubscriptionRepository)
+  .to(PublicSubscriptionRepository);
+
+container
+  .bind<IPublicSubscriptionService>(TYPES.IPublicSubscriptionService)
+  .to(PublicSubscriptionService);
+
+container
+  .bind<IPublicSubscriptionController>(TYPES.IPublicSubscriptionController)
+  .to(PublicSubscriptionController);
 
 export { container };

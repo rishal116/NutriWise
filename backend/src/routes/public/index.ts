@@ -7,6 +7,7 @@ import challengeRoutes from "./challenge.route";
 import groupRoutes from "./group.route";
 import postRoutes from "./post.route";
 import publicHomepageRoutes from "./public-homepage.route";
+import publicSubscriptionRoutes from "./public-subscription.routes";
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use("/sessions", sessionRegistrationRoutes);
 router.use("/challenges", challengeRoutes);
 router.use("/groups", groupRoutes);
 router.use("/posts", postRoutes);
+router.use("/subscriptions", publicSubscriptionRoutes);
 
 export default router;

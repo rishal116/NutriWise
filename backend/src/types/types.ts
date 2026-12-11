@@ -1,4 +1,7 @@
 export const TYPES = {
+  IPublicSubscriptionController:Symbol.for("IPublicSubscriptionController"),
+  IPublicSubscriptionService:Symbol.for("IPublicSubscriptionService"),
+  IPublicSubscriptionRepository:Symbol.for("IPublicSubscriptionRepository"),
   IProgramRecoveryActivationService: Symbol.for(
     "IProgramRecoveryActivationService",
   ),
