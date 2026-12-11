@@ -10,8 +10,14 @@ const NutritionistTable = dynamic(
 );
 
 export const metadata: Metadata = {
-  title: "Nutritionists | Admin | NutriWise",
-  robots: { index: false, follow: false },
+  title: "Nutritionists | Admin ",
+  description:
+    "Manage nutritionist profiles, verify professional credentials, and control account access on NutriWise.",
+  robots: {
+    index: false,
+    follow: false,
+    noarchive: true,
+  },
 };
 
 export default function NutritionistsPage() {

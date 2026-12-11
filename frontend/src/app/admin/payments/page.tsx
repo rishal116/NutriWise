@@ -1,14 +1,15 @@
-
 import type { Metadata } from "next";
 
 import AdminPayments from "@/components/admin/payments/AdminPayments";
 
 export const metadata: Metadata = {
-  title: "Payments & Wallets | NutriWise Admin",
-  description: "Manage payments, financial statistics, and wallets.",
+  title: "Payments & Wallets | Admin ",
+  description:
+    "Manage NutriWise payments, financial statistics, refunds, and wallet transactions.",
   robots: {
     index: false,
     follow: false,
+    noarchive: true,
   },
 };
 

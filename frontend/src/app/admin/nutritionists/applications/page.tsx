@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 
 import AdminTableSkeleton from "@/components/admin/AdminTableSkeleton";
@@ -7,6 +8,17 @@ import AdminTableSkeleton from "@/components/admin/AdminTableSkeleton";
 const ApplicationTable = dynamic(
   () => import("@/components/admin/nutri-application/ApplicationTable"),
 );
+
+export const metadata: Metadata = {
+  title: "Nutritionist Applications | Admin ",
+  description:
+    "Review and manage incoming nutritionist applications on NutriWise.",
+  robots: {
+    index: false,
+    follow: false,
+    noarchive: true,
+  },
+};
 
 export default function ApplicationsPage() {
   return (
