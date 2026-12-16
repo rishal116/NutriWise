@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import PlanSkeleton from "@/components/nutritionist/plans/list/PlanSkeleton";
 
 export const metadata: Metadata = {
-  title: "My Nutrition Plans | NutriWise",
+  title: "My Nutrition Plans ",
   description: "Create and manage your nutrition plans.",
   robots: { index: false, follow: false },
 };

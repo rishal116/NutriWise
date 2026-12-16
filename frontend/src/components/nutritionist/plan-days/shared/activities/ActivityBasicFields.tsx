@@ -1,3 +1,5 @@
+
+import { useMemo } from "react";
 import {
   Controller,
   type Control,
@@ -16,12 +18,12 @@ import {
 } from "@/constants/user/program/program-activity-category.constants";
 
 import {
-  ACTIVITY_VALUE_TYPES,
   type ActivityValueType,
 } from "@/constants/user/program/activity-value-type.constants";
 
 import {
   CATEGORY_LABELS,
+  CATEGORY_VALUE_TYPE_OPTIONS,
   VALUE_TYPE_LABELS,
   PLAN_DAY_ERROR_CLASS,
   PLAN_DAY_INPUT_CLASS,
@@ -45,11 +47,6 @@ const CATEGORY_OPTIONS = PROGRAM_ACTIVITY_CATEGORIES.map((category) => ({
   label: CATEGORY_LABELS[category],
 }));
 
-const VALUE_TYPE_OPTIONS = ACTIVITY_VALUE_TYPES.map((valueType) => ({
-  value: valueType,
-  label: VALUE_TYPE_LABELS[valueType],
-}));
-
 export default function ActivityBasicFields({
   control,
   register,
@@ -60,6 +57,23 @@ export default function ActivityBasicFields({
   onValueTypeChange,
 }: ActivityBasicFieldsProps) {
   const activityErrors = errors.activities?.[index];
+
+  const selectedCategory = control._getWatch(
+    `activities.${index}.category`,
+  );
+
+  const valueTypeOptions = useMemo(
+    () =>
+      selectedCategory
+        ? CATEGORY_VALUE_TYPE_OPTIONS[selectedCategory].map(
+            (valueType) => ({
+              value: valueType,
+              label: VALUE_TYPE_LABELS[valueType],
+            }),
+          )
+        : [],
+    [selectedCategory],
+  );
 
   return (
     <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
@@ -114,7 +128,9 @@ export default function ActivityBasicFields({
         />
 
         {activityErrors?.title && (
-          <p className={PLAN_DAY_ERROR_CLASS}>{activityErrors.title.message}</p>
+          <p className={PLAN_DAY_ERROR_CLASS}>
+            {activityErrors.title.message}
+          </p>
         )}
       </div>
 
@@ -133,9 +149,13 @@ export default function ActivityBasicFields({
             <ActivitySelect
               id={`activity-${index}-valueType`}
               value={field.value}
-              options={VALUE_TYPE_OPTIONS}
-              disabled={disabled}
-              placeholder="Select response type"
+              options={valueTypeOptions}
+              disabled={disabled || !selectedCategory}
+              placeholder={
+                selectedCategory
+                  ? "Select response type"
+                  : "Select a category first"
+              }
               onChange={(valueType) => {
                 field.onChange(valueType);
                 onValueTypeChange(index, valueType);

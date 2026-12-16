@@ -1,14 +1,22 @@
 "use client";
 
-import { X, RotateCcw, Filter, Check, Star, CheckCircle2, Globe } from "lucide-react";
-import { NutritionistFilterState } from "@/hooks/user/useNutritionistBrowsing";
 import {
-  CoachLevel,
+  X,
+  RotateCcw,
+  Filter,
+  Check,
+  Star,
+  CheckCircle2,
+  Globe,
+} from "lucide-react";
+import { NutritionistFilterState } from "@/hooks/user/useNutritionistBrowsing";
+import { Gender } from "@/enums/user/user.enum";
+import { NutritionistSortBy } from "@/constants/nutritionist/profile/nutri-sort.constants";
+import { CoachLevel } from "@/constants/nutritionist/profile/coach-level.constants";
+import {
   Language,
   LANGUAGES,
-  NutritionistSortBy,
-} from "@/types/nutritionist.types";
-import { Gender } from "@/enums/user/user.enum";
+} from "@/constants/nutritionist/profile/language.constants";
 
 interface FilterDrawerProps {
   isOpen: boolean;
@@ -155,7 +163,9 @@ export default function FilterDrawer({
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
-                    {isSelected && <Check size={12} className="text-emerald-700" />}
+                    {isSelected && (
+                      <Check size={12} className="text-emerald-700" />
+                    )}
                     {lang}
                   </button>
                 );
@@ -246,7 +256,10 @@ export default function FilterDrawer({
                   >
                     <span>{opt.label}</span>
                     {opt.value && (
-                      <Star size={12} className="fill-amber-400 text-amber-400" />
+                      <Star
+                        size={12}
+                        className="fill-amber-400 text-amber-400"
+                      />
                     )}
                   </button>
                 );

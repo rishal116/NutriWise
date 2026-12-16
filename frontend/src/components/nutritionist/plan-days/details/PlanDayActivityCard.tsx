@@ -6,9 +6,11 @@ import {
   ListOrdered,
   MessageSquareText,
   ShieldCheck,
+  Sparkles,
+  ListChecks,
 } from "lucide-react";
 
-import type { NutritionistPlanActivityDetailsDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-details.dto";
+import type { NutritionistPlanActivityDetailsDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-details.dto";
 
 import {
   CATEGORY_LABELS,
@@ -43,6 +45,11 @@ export function PlanDayActivityCard({
             >
               {activity.isRequired ? "Required" : "Optional"}
             </span>
+
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-600">
+              <Sparkles className="h-3 w-3" />
+              {activity.creationMethod === "ai" ? "AI generated" : "Manual"}
+            </span>
           </div>
 
           <h3 className="break-words text-base font-bold text-slate-900">
@@ -73,6 +80,28 @@ export function PlanDayActivityCard({
             <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
               {activity.instructions}
             </p>
+          </div>
+        )}
+
+        {activity.options && activity.options.length > 0 && (
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <ListChecks className="h-4 w-4 text-emerald-600" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Available options
+              </h4>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {activity.options.map((option, index) => (
+                <span
+                  key={`${activity.id}-option-${index}`}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700"
+                >
+                  {option}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 

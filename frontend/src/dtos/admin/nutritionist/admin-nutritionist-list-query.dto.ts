@@ -1,8 +1,6 @@
-import {
-  ApplicationStatus,
-  AvailabilityStatus,
-  CoachLevel,
-} from "@/types/nutritionist.types";
+import { ApplicationStatus } from "@/constants/nutritionist/profile/application.constants";
+import { AvailabilityStatus } from "@/constants/nutritionist/profile/availability.constants";
+import { CoachLevel } from "@/constants/nutritionist/profile/coach-level.constants";
 
 export const ADMIN_NUTRITIONIST_SORT_OPTIONS = ["newest", "oldest"] as const;
 

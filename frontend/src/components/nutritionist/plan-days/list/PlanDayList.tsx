@@ -1,6 +1,6 @@
 import PlanDayCard from "./PlanDayCard";
 
-import type { NutritionistPlanDayListItemDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-list-item.dto";
+import type { NutritionistPlanDayListItemDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-list-item.dto";
 
 interface PlanDayListProps {
   days: NutritionistPlanDayListItemDTO[];

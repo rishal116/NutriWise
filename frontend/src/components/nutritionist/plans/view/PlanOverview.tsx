@@ -1,4 +1,3 @@
-
 import { Tag } from "lucide-react";
 
 import type { PlanDto } from "@/dtos/nutritionist/plan/plan.dto";
@@ -14,6 +13,8 @@ export default function PlanOverview({ plan }: PlanOverviewProps) {
     archived: "border-amber-100 bg-amber-50 text-amber-600",
   } as const;
 
+  const categoryLabel = plan.category?.replace(/_/g, " ") || "Uncategorized";
+
   return (
     <section className="rounded-2xl border border-slate-100 bg-white p-8 shadow-sm md:p-12">
       <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -25,7 +26,7 @@ export default function PlanOverview({ plan }: PlanOverviewProps) {
 
         <span className="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-4 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
           <Tag size={12} className="text-emerald-500" />
-          {plan.specialization.replace(/_/g, " ")}
+          {categoryLabel}
         </span>
       </div>
 

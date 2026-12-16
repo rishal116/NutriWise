@@ -17,7 +17,7 @@ import type {
 
 const INITIAL_FORM: CreatePlanForm = {
   title: "",
-  specialization: "",
+  category: "",
   durationDays: "",
   price: "",
   description: "",
@@ -69,9 +69,9 @@ export default function useEditPlan(planId: string): UseEditPlanReturn {
         if (!isActive) return;
 
         setCategories(
-          metadata.specializations.map((specialization) => ({
-            id: specialization,
-            label: specialization
+          metadata.allowedCategories.map((category) => ({
+            id: category,
+            label: category
               .replace(/_/g, " ")
               .replace(/\b\w/g, (letter) => letter.toUpperCase()),
           })),
@@ -84,7 +84,7 @@ export default function useEditPlan(planId: string): UseEditPlanReturn {
 
         setForm({
           title: plan.title,
-          specialization: plan.specialization,
+          category: plan.category,
           durationDays: String(plan.durationDays),
           price: String(plan.price),
           description: plan.description,
@@ -145,10 +145,8 @@ export default function useEditPlan(planId: string): UseEditPlanReturn {
       return;
     }
 
-    const specialization = form.specialization;
-
-    if (!specialization) {
-      toast.error("Select a specialization");
+    if (!form.category) {
+      toast.error("Select a plan category");
       return;
     }
 
@@ -157,7 +155,7 @@ export default function useEditPlan(planId: string): UseEditPlanReturn {
     try {
       const payload: UpdatePlanDto = {
         title: form.title.trim(),
-        specialization,
+        category: form.category,
         description: form.description.trim(),
         durationDays: Number(form.durationDays),
         price: Number(form.price),

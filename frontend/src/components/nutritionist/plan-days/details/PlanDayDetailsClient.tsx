@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { nutritionistPlanDayService } from "@/services/nutritionist/nutri-plan-day.service";
-import type { NutritionistPlanDayDetailsDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-details.dto";
+import type { NutritionistPlanDayDetailsDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-details.dto";
 
 import { PlanDayDetailsHeader } from "./PlanDayDetailsHeader";
 import { PlanDayInformation } from "./PlanDayInformation";
@@ -58,16 +58,16 @@ export function PlanDayDetailsClient({
     }
   }, [planId, parsedDayNumber, isValidDayNumber]);
 
-  const handleEdit = () => {
-    router.push(`/nutritionist/plans/${planId}/days/${parsedDayNumber}/edit`);
-  };
-
   useEffect(() => {
     void fetchPlanDay();
   }, [fetchPlanDay]);
 
   const handleBack = () => {
     router.push(`/nutritionist/plans/${planId}/days`);
+  };
+
+  const handleEdit = () => {
+    router.push(`/nutritionist/plans/${planId}/days/${parsedDayNumber}/edit`);
   };
 
   if (isLoading) {
@@ -99,14 +99,18 @@ export function PlanDayDetailsClient({
         <PlanDayDetailsHeader
           dayNumber={day.dayNumber}
           activityCount={day.activities.length}
+          status={day.status}
+          creationMethod={day.creationMethod}
           onEdit={handleEdit}
         />
 
         <PlanDayInformation
           title={day.title}
+          objective={day.objective}
           description={day.description}
           createdAt={day.createdAt}
           updatedAt={day.updatedAt}
+          approvedAt={day.approvedAt}
         />
 
         <PlanDayActivityList activities={day.activities} />

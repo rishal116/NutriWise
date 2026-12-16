@@ -1,5 +1,5 @@
 import type { Types } from "mongoose";
-import type { ApplicationStatus } from "../../nutritionist.types";
+import { ApplicationStatus } from "../../../constants/nutritionist/profile/application.constants";
 
 export interface IAdminNutritionistApplicationListProjection {
   _id: Types.ObjectId;

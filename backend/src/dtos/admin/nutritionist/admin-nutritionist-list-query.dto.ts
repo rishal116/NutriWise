@@ -8,11 +8,10 @@ import {
   MaxLength,
   Min,
 } from "class-validator";
-
 import {
   COACH_LEVELS,
-  type CoachLevel,
-} from "../../../types/nutritionist.types";
+  CoachLevel,
+} from "../../../constants/nutritionist/profile/coach-level.constants";
 
 export const ADMIN_NUTRITIONIST_SORT_OPTIONS = ["newest", "oldest"] as const;
 

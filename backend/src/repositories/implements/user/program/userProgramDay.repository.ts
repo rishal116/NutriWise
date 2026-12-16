@@ -7,19 +7,15 @@ import {
   UserProgramDayModel,
 } from "../../../../models/userProgramDay.model";
 import type { IUserProgramDayRepository } from "../../../interfaces/user/program/IUserProgramDayRepository";
-import type {
-  IUserProgramDayDetailsProjection,
-  IUserProgramDayListProjection,
-} from "../../../../types/user/program/user-program-day.projection";
+import type { IUserProgramDayDetailsProjection } from "../../../../types/user/program/user-program-day-details.projection";
 import type { CursorPaginationResult } from "../../../../types/common/cursor-pagination.types";
 import type { UserProgramDayListQueryDTO } from "../../../../dtos/user/program/user-program-day-list-query.dto";
 import { encodeCursor } from "../../../../utils/cursor.util";
 
-import {
-  buildProgramDayDetailsPipeline,
-  buildProgramDayListPipeline,
-} from "../../../builders/user/program/user-program-day.pipeline";
 import { buildProgramDayQueryOptions } from "../../../builders/user/program/user-program-day.query.util";
+import { IUserProgramDayListProjection } from "../../../../types/user/program/user-program-day-list.projection";
+import { buildProgramDayListPipeline } from "../../../builders/user/program/user-program-day-list.pipeline.util";
+import { buildProgramDayDetailsPipeline } from "../../../builders/user/program/user-program-day-details.pipeline.util";
 
 interface ProgramDayCardWithCursor extends IUserProgramDayListProjection {
   cursorId: Types.ObjectId;

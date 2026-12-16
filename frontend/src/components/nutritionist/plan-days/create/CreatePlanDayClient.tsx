@@ -1,17 +1,16 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { nutritionistPlanDayService } from "@/services/nutritionist/nutri-plan-day.service";
-import type { CreateNutritionistPlanDayDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-request.dto";
+import type { CreateNutritionistPlanDayDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-request.dto";
 
 import type { ProgramActivityCategory } from "@/constants/user/program/program-activity-category.constants";
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
-import { useEffect, useState } from "react";
 import type { PlanDto } from "@/dtos/nutritionist/plan/plan.dto";
 
 import {
@@ -74,6 +73,7 @@ export default function CreatePlanDayClient({
     defaultValues: {
       dayNumber: undefined,
       title: "",
+      objective: "",
       description: "",
       activities: [],
     },
@@ -150,6 +150,8 @@ export default function CreatePlanDayClient({
             ? activity.estimatedDurationMinutes
             : undefined,
           scheduledTime: activity.scheduledTime || undefined,
+          options:
+            activity.options?.filter((option) => option.trim()) || undefined,
           isRequired: activity.isRequired,
           order: index,
         };
@@ -157,8 +159,9 @@ export default function CreatePlanDayClient({
 
       const payload: CreateNutritionistPlanDayDTO = {
         dayNumber: values.dayNumber,
-        title: values.title?.trim() || undefined,
-        description: values.description?.trim() || undefined,
+        title: values.title.trim(),
+        objective: values.objective?.trim() || undefined,
+        description: values.description.trim(),
         activities,
       };
 
@@ -182,9 +185,11 @@ export default function CreatePlanDayClient({
     <div className="min-h-screen bg-slate-50 pb-24">
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <CreatePlanDayHeader planId={planId} />
+
         <PlanDayForm
           control={control}
           register={register}
+          setValue={setValue}
           watch={watch}
           errors={errors}
           fieldArray={fieldArray}

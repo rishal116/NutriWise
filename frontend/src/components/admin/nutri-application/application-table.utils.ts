@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from "@/types/nutritionist.types";
+import { ApplicationStatus } from "@/constants/nutritionist/profile/application.constants";
 
 export type SortBy = "newest" | "oldest";
 export type StatusFilter = "all" | ApplicationStatus;

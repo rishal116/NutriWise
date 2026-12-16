@@ -5,9 +5,9 @@ import {
   type Currency,
 } from "../constants/common/currency.constants";
 import {
-  SPECIALIZATIONS,
-  type Specialization,
-} from "../constants/nutritionist/profile/specialization.constants";
+  PLAN_CATEGORIES,
+  PlanCategory,
+} from "../constants/nutritionist/plan/plan-category.constants";
 
 export interface IUserPlan {
   _id: Types.ObjectId;
@@ -19,7 +19,7 @@ export interface IUserPlan {
   planSnapshot: {
     title: string;
     description?: string;
-    specialization: Specialization;
+    category: PlanCategory;
     durationDays: number;
     price: number;
     currency: Currency;
@@ -74,9 +74,9 @@ const UserPlanSchema = new Schema<IUserPlan>(
         trim: true,
       },
 
-      specialization: {
+      category: {
         type: String,
-        enum: SPECIALIZATIONS,
+        enum: PLAN_CATEGORIES,
         required: true,
       },
 

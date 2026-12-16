@@ -1,13 +1,10 @@
 import { injectable } from "inversify";
-import { Types } from "mongoose";
-
+import { Types, type UpdateQuery } from "mongoose";
 import { BaseRepository } from "../common/base.repository";
-
-import { INutritionistProfileRepository } from "../../interfaces/nutritionist/INutriProfileRepository";
-
+import type { INutritionistProfileRepository } from "../../interfaces/nutritionist/INutriProfileRepository";
 import {
   NutritionistProfileModel,
-  INutritionistProfile,
+  type INutritionistProfile,
 } from "../../../models/nutritionistProfile.model";
 
 @injectable()
@@ -19,32 +16,37 @@ export class NutritionistProfileRepository
     super(NutritionistProfileModel);
   }
 
-  async findByUserId(userId: string): Promise<INutritionistProfile | null> {
+  private buildUserFilter(userId: string): {
+    userId: Types.ObjectId;
+  } {
+    return {
+      userId: new Types.ObjectId(userId),
+    };
+  }
+
+  private async updateProfileByUserId(
+    userId: string,
+    update: UpdateQuery<INutritionistProfile>,
+  ): Promise<INutritionistProfile | null> {
     return this._model
-      .findOne({
-        userId: new Types.ObjectId(userId),
+      .findOneAndUpdate(this.buildUserFilter(userId), update, {
+        new: true,
+        runValidators: true,
       })
       .exec();
+  }
+
+  async findByUserId(userId: string): Promise<INutritionistProfile | null> {
+    return this.findOne(this.buildUserFilter(userId));
   }
 
   async updateByUserId(
     userId: string,
     data: Partial<INutritionistProfile>,
   ): Promise<INutritionistProfile | null> {
-    return this._model
-      .findOneAndUpdate(
-        {
-          userId: new Types.ObjectId(userId),
-        },
-        {
-          $set: data,
-        },
-        {
-          new: true,
-          runValidators: true,
-        },
-      )
-      .exec();
+    return this.updateProfileByUserId(userId, {
+      $set: data,
+    });
   }
 
   async updateRatingSummary(
@@ -52,32 +54,19 @@ export class NutritionistProfileRepository
     rating: number,
     totalReviews: number,
   ): Promise<INutritionistProfile | null> {
-    return this._model
-      .findOneAndUpdate(
-        {
-          userId: new Types.ObjectId(userId),
-        },
-        {
-          $set: {
-            rating,
-            totalReviews,
-          },
-        },
-        {
-          new: true,
-          runValidators: true,
-        },
-      )
-      .exec();
+    return this.updateProfileByUserId(userId, {
+      $set: {
+        rating,
+        totalReviews,
+      },
+    });
   }
 
   async findCompleteProfile(
     userId: string,
   ): Promise<INutritionistProfile | null> {
     return this._model
-      .findOne({
-        userId: new Types.ObjectId(userId),
-      })
+      .findOne(this.buildUserFilter(userId))
       .populate("userId")
       .exec();
   }
@@ -85,11 +74,9 @@ export class NutritionistProfileRepository
   async findApprovedByUserId(
     userId: string,
   ): Promise<INutritionistProfile | null> {
-    return this._model
-      .findOne({
-        userId,
-        applicationStatus: "approved",
-      })
-      .exec();
+    return this.findOne({
+      ...this.buildUserFilter(userId),
+      applicationStatus: "approved",
+    });
   }
 }

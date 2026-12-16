@@ -1,10 +1,10 @@
+import type { PlanCategory } from "../../../constants/nutritionist/plan/plan-category.constants";
 import type { PlanStatus } from "../../../constants/nutritionist/plan/plan-status.constants";
-import type { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
 
 export class PlanDTO {
   id!: string;
   title!: string;
-  specialization!: Specialization;
+  category!: PlanCategory;
   description!: string;
   durationDays!: number;
   price!: number;

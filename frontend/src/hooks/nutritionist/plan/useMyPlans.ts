@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -6,21 +5,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nutritionistPlanService } from "@/services/nutritionist/nutri-plan.service";
 
 import type { NutritionistPlanListItemDto } from "@/dtos/nutritionist/plan/nutritionist-plan-list-item.dto";
-import type { Specialization } from "@/types/nutritionist.types";
-import type { PlanSort } from "@/types/plan.types";
 
 import {
   PLAN_PAGE_LIMIT,
+  PlanSort,
+  type PlanCategory,
   type PlanTab,
 } from "@/constants/nutritionist/plan/plan.constants";
 
 export default function useMyPlans() {
   const [plans, setPlans] = useState<NutritionistPlanListItemDto[]>([]);
+  const [allowedCategories, setAllowedCategories] = useState<PlanCategory[]>(
+    [],
+  );
 
   const [activeTab, setActiveTab] = useState<PlanTab>("all");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [specialization, setSpecialization] = useState<Specialization | "">("");
+  const [category, setCategory] = useState<PlanCategory | "">("");
   const [sort, setSort] = useState<PlanSort>("newest");
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -35,15 +37,30 @@ export default function useMyPlans() {
   const loadingMoreRef = useRef(false);
   const requestVersionRef = useRef(0);
 
+  // Fetch nutritionist's allowed plan categories.
+  useEffect(() => {
+    const fetchMetadata = async () => {
+      try {
+        const response = await nutritionistPlanService.getPlanMetadata();
+
+        setAllowedCategories(response.allowedCategories);
+      } catch (err) {
+        console.error("Failed to fetch nutritionist plan metadata:", err);
+      }
+    };
+
+    void fetchMetadata();
+  }, []);
+
   const query = useMemo(
     () => ({
       limit: PLAN_PAGE_LIMIT,
       search: debouncedSearch || undefined,
-      specialization: specialization || undefined,
+      category: category || undefined,
       sort,
       status: activeTab === "all" ? undefined : activeTab,
     }),
-    [activeTab, debouncedSearch, specialization, sort],
+    [activeTab, debouncedSearch, category, sort],
   );
 
   // Debounce search input.
@@ -96,7 +113,6 @@ export default function useMyPlans() {
     void fetchFirstPage();
 
     return () => {
-      // Invalidate requests when filters change or the component unmounts.
       requestVersionRef.current += 1;
     };
   }, [query, reloadKey]);
@@ -154,15 +170,16 @@ export default function useMyPlans() {
     plans,
     activeTab,
     search,
-    specialization,
+    category,
     sort,
+    allowedCategories,
     loading,
     loadingMore,
     hasMore,
     error,
     setActiveTab,
     setSearch,
-    setSpecialization,
+    setCategory,
     setSort,
     loadMore,
     reload,

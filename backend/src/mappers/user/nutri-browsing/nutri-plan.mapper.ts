@@ -1,5 +1,5 @@
-import { NutritionistPlanDTO } from "../../../dtos/user/nutri-browsing/nutri-plan.dto";
-import { INutritionistPlan } from "../../../models/nutritionistPlan.model";
+import type { NutritionistPlanDTO } from "../../../dtos/user/nutri-browsing/nutri-plan.dto";
+import type { INutritionistPlan } from "../../../models/nutritionistPlan.model";
 
 export const toNutritionistPlanDTO = (
   plan: INutritionistPlan,
@@ -9,7 +9,7 @@ export const toNutritionistPlanDTO = (
 
   slug: plan.slug,
   title: plan.title,
-  specialization: plan.specialization,
+  category: plan.category,
   description: plan.description,
 
   durationDays: plan.durationDays,
@@ -20,7 +20,4 @@ export const toNutritionistPlanDTO = (
   features: plan.features,
 
   status: plan.status,
-
-  createdAt: plan.createdAt,
-  updatedAt: plan.updatedAt,
 });

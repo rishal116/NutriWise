@@ -10,6 +10,7 @@ interface PlanCardProps {
 export default function PlanCard({ plan }: PlanCardProps) {
   const isPublished = plan.status === "published";
   const isComplete = plan.configuredDays >= plan.durationDays;
+
   const progress =
     plan.durationDays > 0
       ? Math.min(
@@ -24,12 +25,18 @@ export default function PlanCard({ plan }: PlanCardProps) {
     maximumFractionDigits: 0,
   }).format(plan.price);
 
+  const categoryLabel = plan.category
+    ? plan.category
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    : "Uncategorized";
+
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md">
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="truncate text-xs font-semibold uppercase tracking-wide text-emerald-700">
-            {plan.specialization.replace(/_/g, " ")}
+            {categoryLabel}
           </span>
 
           <span

@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import { container } from "../../configs/inversify";
@@ -26,9 +25,14 @@ router.put("/:planId", planController.updatePlan);
 router.patch("/:planId/status", planController.updatePlanStatus);
 
 // Plan day routes
+// Plan day routes
 router.post("/:planId/days", planDayController.createPlanDay);
 router.get("/:planId/days", planDayController.browsePlanDays);
 router.get("/:planId/days/:dayNumber", planDayController.getPlanDayDetails);
 router.put("/:planId/days/:dayNumber", planDayController.updatePlanDay);
+router.patch(
+  "/:planId/days/:dayNumber/publish",
+  planDayController.publishPlanDay,
+);
 
 export default router;

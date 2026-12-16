@@ -1,8 +1,11 @@
 import { ListChecks } from "lucide-react";
 
-import type { UserProgramDayActivityResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
+import type {
+  UserProgramDayActivityResponseDTO,
+  UserProgramDayDetailsResponseDTO,
+} from "@/dtos/user/program-day/user-program-day-details.dto";
+
 import type { ActivityAction } from "./program-day.types";
-import type { UserProgramDayDetailsResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
 
 import ActivityCard from "./ActivityCard";
 

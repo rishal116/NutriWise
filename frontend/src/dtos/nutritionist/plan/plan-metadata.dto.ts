@@ -1,5 +1,5 @@
-
-import type { CoachLevel, Specialization } from "@/types/nutritionist.types";
+import type { PlanCategory } from "@/constants/nutritionist/plan/plan.constants";
+import { CoachLevel } from "@/constants/nutritionist/profile/coach-level.constants";
 
 export interface NutritionistPricingDto {
   coachLevel: CoachLevel;
@@ -9,5 +9,5 @@ export interface NutritionistPricingDto {
 
 export interface PlanMetadataDto {
   pricing: NutritionistPricingDto;
-  specializations: Specialization[];
+  allowedCategories: PlanCategory[];
 }

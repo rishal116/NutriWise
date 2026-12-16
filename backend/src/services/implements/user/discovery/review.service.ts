@@ -218,13 +218,6 @@ export class ReviewService implements IReviewService {
         summary.totalReviews,
       );
 
-    console.log("SYNC updatedProfile:", {
-      id: updatedProfile?._id,
-      userId: updatedProfile?.userId,
-      rating: updatedProfile?.rating,
-      totalReviews: updatedProfile?.totalReviews,
-    });
-
     if (!updatedProfile) {
       throw new CustomError(
         "Nutritionist profile not found.",

@@ -23,29 +23,42 @@ const requiredValueType = z
     "Select a response type",
   );
 
-const optionalPositiveNumber = z.preprocess((value: unknown) => {
-  if (value === "" || value === undefined || value === null) {
-    return undefined;
-  }
+const optionalPositiveNumber = z.preprocess(
+  (value: unknown) => {
+    if (value === "" || value === undefined || value === null) {
+      return undefined;
+    }
 
-  return Number(value);
-}, z.number().positive("Must be greater than zero").optional());
+    return Number(value);
+  },
+  z.number().positive("Must be greater than zero").optional(),
+);
 
-const optionalPositiveInteger = z.preprocess((value: unknown) => {
-  if (value === "" || value === undefined || value === null) {
-    return undefined;
-  }
+const optionalPositiveInteger = z.preprocess(
+  (value: unknown) => {
+    if (value === "" || value === undefined || value === null) {
+      return undefined;
+    }
 
-  return Number(value);
-}, z.number().int("Must be a whole number").positive("Must be greater than zero").optional());
+    return Number(value);
+  },
+  z
+    .number()
+    .int("Must be a whole number")
+    .positive("Must be greater than zero")
+    .optional(),
+);
 
-const optionalTime = z.preprocess((value: unknown) => {
-  if (value === "" || value === undefined || value === null) {
-    return undefined;
-  }
+const optionalTime = z.preprocess(
+  (value: unknown) => {
+    if (value === "" || value === undefined || value === null) {
+      return undefined;
+    }
 
-  return value;
-}, z.string().regex(TIME_REGEX, "Use HH:mm format").optional());
+    return value;
+  },
+  z.string().regex(TIME_REGEX, "Use HH:mm format").optional(),
+);
 
 export const planActivitySchema = z.object({
   category: requiredCategory,
@@ -57,6 +70,9 @@ export const planActivitySchema = z.object({
   unit: z.string().trim().max(30).optional(),
   estimatedDurationMinutes: optionalPositiveInteger,
   scheduledTime: optionalTime,
+  options: z
+    .array(z.string().trim().min(1, "Option cannot be empty").max(100))
+    .optional(),
   isRequired: z.boolean(),
   order: z.number().int().min(0),
 });
@@ -66,16 +82,25 @@ export const createPlanDaySchema = z.object({
     .number()
     .int("Day number must be a whole number")
     .min(1, "Day number must be at least 1"),
+
   title: z
     .string()
     .trim()
-    .max(120, "Title cannot exceed 120 characters")
+    .min(1, "Day title is required")
+    .max(120, "Title cannot exceed 120 characters"),
+
+  objective: z
+    .string()
+    .trim()
+    .max(500, "Objective cannot exceed 500 characters")
     .optional(),
+
   description: z
     .string()
     .trim()
-    .max(1000, "Description cannot exceed 1000 characters")
-    .optional(),
+    .min(1, "Day description is required")
+    .max(1000, "Description cannot exceed 1000 characters"),
+
   activities: z
     .array(planActivitySchema)
     .min(1, "Add at least one activity for this day"),

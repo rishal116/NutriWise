@@ -25,6 +25,13 @@ export const ACTIVITY_VALUE_TYPES = [
 
 export type ActivityValueType = (typeof ACTIVITY_VALUE_TYPES)[number];
 
+
+export type ActivityTrackingValue =
+  | boolean
+  | number
+  | string
+  | string[];
+
 export enum UserActivityTrackingStatus {
   NOT_STARTED = "not_started",
   IN_PROGRESS = "in_progress",

@@ -1,7 +1,9 @@
-import { Language, Specialization } from "@/types/nutritionist.types";
+import type { Language } from "@/constants/nutritionist/profile/language.constants";
+import type { Specialization } from "@/constants/nutritionist/profile/specialization.constants";
 
 export interface QualificationDto {
   degree: string;
+  fieldOfStudy?: string;
   institution: string;
   year: number;
 }
@@ -9,13 +11,17 @@ export interface QualificationDto {
 export interface ExperienceDto {
   role: string;
   organization: string;
-  durationYears: number;
+  startDate: Date;
+  endDate?: Date;
+  isCurrent: boolean;
 }
 
 export interface CertificationDto {
   name: string;
   issuedBy: string;
-  certificateUrl?: string;
+  certificateUrl: string;
+  issuedAt?: Date;
+  expiresAt?: Date;
 }
 
 export interface NutritionistApplicationDetailsDto {

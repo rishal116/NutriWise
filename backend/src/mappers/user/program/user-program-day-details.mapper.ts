@@ -1,4 +1,4 @@
-import type { IUserProgramDayDetailsProjection } from "../../../types/user/program/user-program-day.projection";
+import type { IUserProgramDayDetailsProjection } from "../../../types/user/program/user-program-day-details.projection";
 import type {
   UserProgramDayActivityResponseDTO,
   UserProgramDayDetailsResponseDTO,
@@ -22,7 +22,13 @@ export class UserProgramDayDetailsMapper {
             completedActivities: projection.tracking.completedActivities,
             skippedActivities: projection.tracking.skippedActivities,
             overallCompletionPercentage:
-              projection.tracking.overallCompletionPercentage,
+              projection.tracking.totalActivities > 0
+                ? Math.round(
+                    (projection.tracking.completedActivities /
+                      projection.tracking.totalActivities) *
+                      100,
+                  )
+                : 0,
             startedAt: projection.tracking.startedAt,
             completedAt: projection.tracking.completedAt,
             lastActivityAt: projection.tracking.lastActivityAt,
@@ -48,11 +54,9 @@ export class UserProgramDayDetailsMapper {
 
           tracking: {
             status: activity.tracking.status,
-            recordedValue: activity.tracking.recordedValue,
-            evidence: activity.tracking.evidence,
+            value: activity.tracking.value,
             skippedReason: activity.tracking.skippedReason,
             notes: activity.tracking.notes,
-            nutritionistFeedback: activity.tracking.nutritionistFeedback,
             startedAt: activity.tracking.startedAt,
             completedAt: activity.tracking.completedAt,
           },

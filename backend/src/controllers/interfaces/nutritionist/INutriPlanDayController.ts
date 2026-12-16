@@ -1,4 +1,3 @@
-
 import type { RequestHandler } from "express";
 
 export interface INutritionistPlanDayController {
@@ -6,4 +5,5 @@ export interface INutritionistPlanDayController {
   updatePlanDay: RequestHandler;
   browsePlanDays: RequestHandler;
   getPlanDayDetails: RequestHandler;
+  publishPlanDay: RequestHandler;
 }

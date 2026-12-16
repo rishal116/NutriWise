@@ -12,12 +12,13 @@ import { AdminNutritionistListQueryDto } from "../../../dtos/admin/nutritionist/
 import type { AdminNutritionistListItemDto } from "../../../dtos/admin/nutritionist/admin-nutritionist-list-item.dto";
 import type { AdminNutritionistDetailsDto } from "../../../dtos/admin/nutritionist/admin-nutritionist-details.dto";
 import { InfiniteScrollResponseDTO } from "../../../dtos/common/infinite-scroll-response.dto";
-import { NutritionistMapper } from "../../../mappers/admin/nutritionist/nutritionist.mapper";
 import {
   CoachLevel,
   COACH_LEVELS,
 } from "../../../constants/nutritionist/profile/coach-level.constants";
 import { validateDto } from "../../../middlewares/validateDto.middleware";
+import { AdminNutritionistListMapper } from "../../../mappers/admin/nutritionist/admin-nutri-list.mapper";
+import { AdminNutritionistDetailsMapper } from "../../../mappers/admin/nutritionist/admin-nutri-details.mapper";
 
 @injectable()
 export class AdminNutritionistService implements IAdminNutritionistService {
@@ -42,9 +43,7 @@ export class AdminNutritionistService implements IAdminNutritionistService {
     const result =
       await this._nutritionistRepository.getNutritionists(validatedDto);
 
-    const items = NutritionistMapper.toAdminNutritionistListItemDtos(
-      result.items,
-    );
+    const items = AdminNutritionistListMapper.toDtos(result.items);
 
     return new InfiniteScrollResponseDTO(
       items,
@@ -69,7 +68,7 @@ export class AdminNutritionistService implements IAdminNutritionistService {
       throw new CustomError("Nutritionist not found", StatusCode.NOT_FOUND);
     }
 
-    return NutritionistMapper.toAdminNutritionistDetailsDto(nutritionist);
+    return AdminNutritionistDetailsMapper.toDto(nutritionist);
   }
 
   async updateCoachLevel(

@@ -10,7 +10,7 @@ import { validateDto } from "../../../middlewares/validateDto.middleware";
 import {
   toNutritionistPlanModel,
   toNutritionistPlanUpdateModel,
-} from "../../../mappers/nutritionist/plan/nutritionist-plan.mapper";
+} from "../../../mappers/nutritionist/plan/nutri-plan.mapper";
 import { CreatePlanDTO } from "../../../dtos/nutritionist/plan/create-plan.dto";
 import { PlanDTO } from "../../../dtos/nutritionist/plan/plan.dto";
 import { UpdatePlanDTO } from "../../../dtos/nutritionist/plan/update-plan.dto";
@@ -22,10 +22,10 @@ import { GetPlansDTO } from "../../../dtos/nutritionist/plan/get-plans.dto";
 import { generateUniquePlanSlug } from "../../../utils/plan-slug.util";
 import { NutritionistPlanListItemDTO } from "../../../dtos/nutritionist/plan/nutritionist-plan-list-item.dto";
 import { INutritionistPlanDayRepository } from "../../../repositories/interfaces/nutritionist/INutriPlanDayRepository";
-import { toPlanDTO } from "../../../mappers/nutritionist/plan/nutritionist-plan-details.mapper";
+import { toPlanDTO } from "../../../mappers/nutritionist/plan/nutri-plan-details.mapper";
 import { Types } from "mongoose";
 import { UpdatePlanStatusDTO } from "../../../dtos/nutritionist/plan/update-plan-status.dto";
-import { toNutritionistPlanListItemDTO } from "../../../mappers/nutritionist/plan/nutritionist-plan-list.mapper";
+import { toNutritionistPlanListItemDTO } from "../../../mappers/nutritionist/plan/nutri-plan-list.mapper";
 
 @injectable()
 export class NutritionistPlanService implements INutritionistPlanService {
@@ -144,14 +144,17 @@ export class NutritionistPlanService implements INutritionistPlanService {
 
   async getPlanMetadata(nutritionistId: string): Promise<PlanMetadataDTO> {
     logger.info(`Fetching plan metadata for nutritionist ${nutritionistId}`);
+
     const profile =
       await this._nutritionistProfileRepository.findByUserId(nutritionistId);
+
     if (!profile) {
       throw new CustomError(
         "Nutritionist profile not found",
         StatusCode.NOT_FOUND,
       );
     }
+
     return toPlanMetadataDTO(profile);
   }
 

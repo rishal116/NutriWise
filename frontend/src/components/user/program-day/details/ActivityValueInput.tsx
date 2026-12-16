@@ -1,8 +1,11 @@
+
 import { Camera, X } from "lucide-react";
 import type { UserProgramDayActivityResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
 
 export interface ActivityValueInputProps {
   activity: UserProgramDayActivityResponseDTO;
+  booleanDraft: boolean | undefined;
+  onBooleanChange: (value: boolean) => void;
   numberDraft: number | undefined;
   onNumberChange: (value: number | undefined) => void;
   durationDraft: number | undefined;
@@ -16,6 +19,8 @@ export interface ActivityValueInputProps {
 
 export default function ActivityValueInput({
   activity,
+  booleanDraft,
+  onBooleanChange,
   numberDraft,
   onNumberChange,
   durationDraft,
@@ -29,9 +34,39 @@ export default function ActivityValueInput({
   switch (activity.valueType) {
     case "boolean":
       return (
-        <p className="text-xs font-medium text-slate-500">
-          {" Mark this activity complete when you're done."}
-        </p>
+        <div>
+          <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Did you complete this activity?
+          </label>
+
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => onBooleanChange(true)}
+              aria-pressed={booleanDraft === true}
+              className={`rounded-xl border px-4 py-3 text-xs font-semibold transition-colors ${
+                booleanDraft === true
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300"
+              }`}
+            >
+              Yes
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onBooleanChange(false)}
+              aria-pressed={booleanDraft === false}
+              className={`rounded-xl border px-4 py-3 text-xs font-semibold transition-colors ${
+                booleanDraft === false
+                  ? "border-rose-400 bg-rose-50 text-rose-700"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-rose-300"
+              }`}
+            >
+              No
+            </button>
+          </div>
+        </div>
       );
 
     case "number":

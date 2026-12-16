@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import { nutritionistPlanService } from "@/services/nutritionist/nutri-plan.service";
 import type { PlanDto } from "@/dtos/nutritionist/plan/plan.dto";
-import type { PlanStatus } from "@/types/plan.types";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 
 import PlanOverview from "./PlanOverview";
@@ -16,6 +15,7 @@ import PlanStatusActions from "./PlanStatusActions";
 import PlanLoadingState from "./PlanLoadingState";
 import PlanNotFoundState from "./PlanNotFoundState";
 import PlanDaysPreview from "./PlanDaysPreview";
+import { PlanStatus } from "@/constants/nutritionist/plan/plan.constants";
 
 interface ViewPlanClientProps {
   planId: string;

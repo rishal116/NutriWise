@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { Container } from "inversify";
 
-// USER MODULE
+// USER MODULEF
 
 // ---------- Controllers ----------
 
@@ -168,7 +168,7 @@ import { AdminUserService } from "../services/implements/admin/adminUser.service
 // ---------- Repositories ----------
 
 import { AdminNutritionistApplicationRepository } from "../repositories/implements/admin/adminNutritionistApplication.repository";
-import { AdminNutritionistRepository } from "../repositories/implements/admin/adminNutritionist.repository";
+import { AdminNutritionistRepository } from "../repositories/implements/admin/nutritionist/adminNutritionist.repository";
 import { AdminUserRepository } from "../repositories/implements/admin/adminUser.repository";
 
 // ---------- Interfaces ----------
@@ -221,7 +221,7 @@ import { NutriSessionService } from "../services/implements/nutritionist/nutriSe
 
 import { NutriClientRepository } from "../repositories/implements/nutritionist/client/nutri-client.repository";
 import { NutriMeetingRepository } from "../repositories/implements/nutritionist/nutriMeeting.repository";
-import { NutritionistPlanRepository } from "../repositories/implements/nutritionist/nutriPlan.repository";
+import { NutritionistPlanRepository } from "../repositories/implements/nutritionist/plan/nutriPlan.repository";
 import { NutritionistProfileRepository } from "../repositories/implements/nutritionist/nutriProfile.repository";
 import { NutriProgramRepository } from "../repositories/implements/nutritionist/program/nutriProgram.repository";
 import { NutriProgramDayRepository } from "../repositories/implements/nutritionist/program/nutriProgramDay.repository";
@@ -574,7 +574,7 @@ import { ICloudinaryService } from "../services/interfaces/common/ICloudinarySer
 import { CloudinaryService } from "../services/implements/common/cloudinary.service";
 import { AdminChallengeDayService } from "../services/implements/admin/adminChallengeDAy.service";
 import { INutritionistPlanDayRepository } from "../repositories/interfaces/nutritionist/INutriPlanDayRepository";
-import { NutritionistPlanDayRepository } from "../repositories/implements/nutritionist/nutriPlanDay.repository";
+import { NutritionistPlanDayRepository } from "../repositories/implements/nutritionist/plan-day/nutriPlanDay.repository";
 import { INutritionistPlanDayService } from "../services/interfaces/nutritionist/INutriPlanDayService";
 import { NutritionistPlanDayService } from "../services/implements/nutritionist/nutriPlanDay.service";
 import { INutritionistPlanDayController } from "../controllers/interfaces/nutritionist/INutriPlanDayController";
@@ -594,8 +594,8 @@ import { IProgramHealthRepository } from "../repositories/interfaces/user/progra
 import { ProgramHealthRepository } from "../repositories/implements/user/program/programHealth.repository";
 import { IProgramHealthService } from "../services/interfaces/user/program/IProgramHealthService";
 import { ProgramHealthService } from "../services/implements/user/program/programHealth.service";
-import { IPublicHomepageRepository } from "../repositories/interfaces/public/IPublicHomepageRepository";
-import { PublicHomepageRepository } from "../repositories/implements/public/publicHomepage.repository";
+import { IPublicHomepageRepository } from "../repositories/interfaces/public/home/IPublicHomepageRepository";
+import { PublicHomepageRepository } from "../repositories/implements/public/home/publicHomepage.repository";
 import { IPublicHomepageService } from "../services/interfaces/public/IPublicHomepageService";
 import { PublicHomepageService } from "../services/implements/public/publicHomepage.service";
 import { IPublicHomepageController } from "../controllers/interfaces/public/IPublicHomepageController";
@@ -649,6 +649,20 @@ import { IPublicSubscriptionService } from "../services/interfaces/public/IPubli
 import { PublicSubscriptionService } from "../services/implements/public/publicSubscription.service";
 import { IPublicSubscriptionController } from "../controllers/interfaces/public/IPublicSubscriptionController";
 import { PublicSubscriptionController } from "../controllers/implementations/public/publicSubscription.controller";
+import { IFeaturedNutritionistsRepository } from "../repositories/interfaces/public/home/IFeaturedNutritionistsRepository";
+import { FeaturedNutritionistsRepository } from "../repositories/implements/public/home/featuredNutritionists.repository";
+import { IPopularChallengesRepository } from "../repositories/interfaces/public/home/IPopularChallengesRepository";
+import { PopularChallengesRepository } from "../repositories/implements/public/home/popularChallenges.repository";
+import { IPublicCommunityGroupsRepository } from "../repositories/interfaces/public/home/IPublicCommunityGroupsRepository";
+import { PublicCommunityGroupsRepository } from "../repositories/implements/public/home/publicCommunityGroups.repository";
+import { IUpcomingSessionsRepository } from "../repositories/interfaces/public/home/IUpcomingSessionsRepository";
+import { UpcomingSessionsRepository } from "../repositories/implements/public/home/upcomingSessions.repository";
+import { ILatestCommunityPostsRepository } from "../repositories/interfaces/public/home/ILatestCommunityPostsRepository";
+import { LatestCommunityPostsRepository } from "../repositories/implements/public/home/latestCommunityPosts.repository";
+import { ILatestResourcesRepository } from "../repositories/interfaces/public/home/ILatestResourcesRepository";
+import { LatestResourcesRepository } from "../repositories/implements/public/home/latestResources.repository";
+import { ILatestTestimonialsRepository } from "../repositories/interfaces/public/home/ILatestTestimonialsRepository";
+import { LatestTestimonialsRepository } from "../repositories/implements/public/home/latestTestimonials.repository";
 
 const container = new Container();
 
@@ -1671,5 +1685,37 @@ container
 container
   .bind<IPublicSubscriptionController>(TYPES.IPublicSubscriptionController)
   .to(PublicSubscriptionController);
+
+container
+  .bind<IFeaturedNutritionistsRepository>(
+    TYPES.IFeaturedNutritionistsRepository,
+  )
+  .to(FeaturedNutritionistsRepository);
+
+container
+  .bind<IPopularChallengesRepository>(TYPES.IPopularChallengesRepository)
+  .to(PopularChallengesRepository);
+
+container
+  .bind<IPublicCommunityGroupsRepository>(
+    TYPES.IPublicCommunityGroupsRepository,
+  )
+  .to(PublicCommunityGroupsRepository);
+
+container
+  .bind<IUpcomingSessionsRepository>(TYPES.IUpcomingSessionsRepository)
+  .to(UpcomingSessionsRepository);
+
+container
+  .bind<ILatestCommunityPostsRepository>(TYPES.ILatestCommunityPostsRepository)
+  .to(LatestCommunityPostsRepository);
+
+container
+  .bind<ILatestResourcesRepository>(TYPES.ILatestResourcesRepository)
+  .to(LatestResourcesRepository);
+
+container
+  .bind<ILatestTestimonialsRepository>(TYPES.ILatestTestimonialsRepository)
+  .to(LatestTestimonialsRepository);
 
 export { container };

@@ -5,8 +5,7 @@ import { AdminNutritionistListQueryDto } from "../../../dtos/admin/nutritionist/
 import { AdminNutritionistListItemDto } from "../../../dtos/admin/nutritionist/admin-nutritionist-list-item.dto";
 
 import { AdminNutritionistDetailsDto } from "../../../dtos/admin/nutritionist/admin-nutritionist-details.dto";
-
-import { CoachLevel } from "../../../types/nutritionist.types";
+import { CoachLevel } from "../../../constants/nutritionist/profile/coach-level.constants";
 
 export interface IAdminNutritionistService {
   getNutritionists(

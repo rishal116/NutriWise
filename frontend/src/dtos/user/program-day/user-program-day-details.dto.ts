@@ -22,7 +22,6 @@ export interface UserProgramDayActivityResponseDTO {
   tracking: {
     status: UserActivityTrackingStatus;
     value?: boolean | number | string | string[];
-    unit?: string;
     skippedReason?: string;
     notes?: string;
     startedAt: string | null;

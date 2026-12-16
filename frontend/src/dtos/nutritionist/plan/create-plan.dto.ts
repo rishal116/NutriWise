@@ -1,8 +1,8 @@
-import type { Specialization } from "@/types/nutritionist.types";
+import type { PlanCategory } from "@/constants/nutritionist/plan/plan.constants";
 
 export interface CreatePlanDto {
   title: string;
-  specialization: Specialization;
+  category: PlanCategory;
   description: string;
   durationDays: number;
   price: number;

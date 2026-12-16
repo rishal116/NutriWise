@@ -7,17 +7,16 @@ import { Types } from "mongoose";
 import { uploadToCloudinary } from "../../../utils/cloudinaryUploads.util";
 import { INotificationRepository } from "../../../repositories/interfaces/common/INotificationRepository";
 import { CustomError } from "../../../utils/customError";
-import { NutritionistApplicationDetailsDto } from "../../../dtos/nutritionist/form/nutritionist-details.dto";
+import { NutritionistApplicationDetailsDto } from "../../../dtos/nutritionist/form/nutri-details.dto";
 import { NutritionistMapper } from "../../../mappers/nutritionist/form/nutritionist.mapper";
 import {
   SubmitNutritionistApplicationDto,
   NutritionistFormDto,
-} from "../../../dtos/nutritionist/form/nutritionist-form.dto";
-import { NutritionistApplicationStatusDto } from "../../../dtos/nutritionist/form/nutritionist-status.dto";
+} from "../../../dtos/nutritionist/form/nutri-form.dto";
+import { NutritionistApplicationStatusDto } from "../../../dtos/nutritionist/form/nutri-status.dto";
 import { validateDto } from "../../../middlewares/validateDto.middleware";
 import { StatusCode } from "../../../enums/statusCode.enum";
 import { ICertification } from "../../../models/nutritionistProfile.model";
-import { UserRole } from "../../../enums/user.enum";
 import { NotificationType } from "../../../models/notification.model";
 
 @injectable()
@@ -47,18 +46,27 @@ export class NutritionistApplicationService implements INutritionistApplicationS
   async submitApplication(
     dto: SubmitNutritionistApplicationDto,
   ): Promise<void> {
-    console.log(dto);
     const { userId, body, files } = dto;
 
-    const parsedBody: NutritionistFormDto = {
-      qualifications: JSON.parse(body.qualifications),
-      experiences: JSON.parse(body.experiences),
-      specializations: JSON.parse(body.specializations),
-      languages: JSON.parse(body.languages),
-      certifications: JSON.parse(body.certificationMeta ?? "[]"),
-      bio: body.bio,
-    };
-    await validateDto(NutritionistFormDto, parsedBody);
+    let parsedBody: NutritionistFormDto;
+
+    try {
+      parsedBody = {
+        qualifications: JSON.parse(body.qualifications),
+        experiences: JSON.parse(body.experiences),
+        specializations: JSON.parse(body.specializations),
+        languages: JSON.parse(body.languages),
+        certifications: JSON.parse(body.certificationMeta ?? "[]"),
+        bio: body.bio,
+      };
+    } catch {
+      throw new CustomError(
+        "Invalid application form data.",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    const validatedDto = await validateDto(NutritionistFormDto, parsedBody);
 
     const {
       qualifications,
@@ -67,57 +75,113 @@ export class NutritionistApplicationService implements INutritionistApplicationS
       languages,
       bio,
       certifications,
-    } = parsedBody;
+    } = validatedDto;
 
-    const totalExperienceYears = experiences.reduce(
-      (sum, experience) => sum + experience.durationYears,
-      0,
-    );
     const existingProfile =
       await this._nutritionistProfileRepository.findByUserId(userId);
 
     let resumeUrl = existingProfile?.resumeUrl ?? "";
 
-    if (files?.resume?.length) {
+    if (files?.resume?.[0]) {
       const uploadRes = await uploadToCloudinary(
         files.resume[0],
         "nutritionist/resume",
       );
+
       resumeUrl = uploadRes.secureUrl;
-    } else if (!resumeUrl) {
-      throw new CustomError("Resume is required", StatusCode.BAD_REQUEST);
     }
 
-    let uploadIndex = 0;
+    if (!resumeUrl) {
+      throw new CustomError("Resume is required.", StatusCode.BAD_REQUEST);
+    }
 
-    const mappedCertifications: ICertification[] = [];
+    const existingCertificates = existingProfile?.certifications ?? [];
+    const certificationFiles = files?.certifications ?? [];
+
+    const usedFileIndexes = new Set<number>();
 
     for (const certificate of certifications) {
-      let certificateUrl = certificate.fileUrl ?? "";
+      const hasExistingUrl = Boolean(certificate.certificateUrl?.trim());
+      const hasFileIndex = certificate.fileIndex !== undefined;
 
-      if (files?.certifications?.[uploadIndex]) {
-        const uploadRes = await uploadToCloudinary(
-          files.certifications[uploadIndex],
-          "nutritionist/certifications",
-        );
-        certificateUrl = uploadRes.secureUrl;
-
-        uploadIndex++;
-      }
-
-      if (!certificateUrl) {
+      // Exactly one source must be provided.
+      if (hasExistingUrl === hasFileIndex) {
         throw new CustomError(
-          "Certificate file is required",
+          `Provide either an existing certificate or a new file for ${certificate.name}.`,
           StatusCode.BAD_REQUEST,
         );
       }
 
-      mappedCertifications.push({
-        name: certificate.name,
-        issuedBy: certificate.issuedBy,
-        certificateUrl,
-      });
+      if (hasExistingUrl) {
+        const existingCertificate = existingCertificates.find(
+          (existing) => existing.certificateUrl === certificate.certificateUrl,
+        );
+
+        if (!existingCertificate) {
+          throw new CustomError(
+            `Invalid existing certificate for ${certificate.name}.`,
+            StatusCode.BAD_REQUEST,
+          );
+        }
+      }
+
+      if (hasFileIndex) {
+        const fileIndex = certificate.fileIndex!;
+
+        if (
+          fileIndex < 0 ||
+          fileIndex >= certificationFiles.length ||
+          usedFileIndexes.has(fileIndex)
+        ) {
+          throw new CustomError(
+            `Invalid certificate file for ${certificate.name}.`,
+            StatusCode.BAD_REQUEST,
+          );
+        }
+
+        usedFileIndexes.add(fileIndex);
+      }
     }
+
+
+    if (usedFileIndexes.size !== certificationFiles.length) {
+      throw new CustomError(
+        "Some uploaded certificate files are not assigned to a certification.",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    const mappedCertifications: ICertification[] = await Promise.all(
+      certifications.map(async (certificate) => {
+        let certificateUrl: string;
+
+        if (certificate.fileIndex !== undefined) {
+          const certificateFile = certificationFiles[certificate.fileIndex];
+
+          const uploadRes = await uploadToCloudinary(
+            certificateFile,
+            "nutritionist/certifications",
+          );
+
+          certificateUrl = uploadRes.secureUrl;
+        } else {
+          certificateUrl = certificate.certificateUrl!;
+        }
+
+        return {
+          name: certificate.name,
+          issuedBy: certificate.issuedBy,
+          certificateUrl,
+          ...(certificate.issuedAt && {
+            issuedAt: certificate.issuedAt,
+          }),
+          ...(certificate.expiresAt && {
+            expiresAt: certificate.expiresAt,
+          }),
+        };
+      }),
+    );
+
     const profile = {
       qualifications,
       specializations,
@@ -126,9 +190,10 @@ export class NutritionistApplicationService implements INutritionistApplicationS
       bio,
       resumeUrl,
       certifications: mappedCertifications,
-      totalExperienceYears,
     };
-    const isReapplication = !!existingProfile;
+
+    const isReapplication = Boolean(existingProfile);
+
     if (existingProfile) {
       await this._nutritionistProfileRepository.updateByUserId(userId, {
         ...profile,
@@ -143,19 +208,24 @@ export class NutritionistApplicationService implements INutritionistApplicationS
         rejectionReason: "",
       });
     }
+
     const nutritionist = await this._userRepository.findById(userId);
+
     if (!nutritionist) {
       throw new CustomError("Nutritionist not found");
     }
 
-    const admin = await this._userRepository.findOne({
-      activeRole: UserRole.ADMIN,
-    });
-    if (!admin) {
-      throw new CustomError("Admin not found");
+    const adminId = process.env.ADMIN_ID;
+
+    if (!adminId || !Types.ObjectId.isValid(adminId)) {
+      throw new CustomError(
+        "Admin configuration is invalid.",
+        StatusCode.INTERNAL_SERVER_ERROR,
+      );
     }
+
     await this._notificationRepository.create({
-      recipientId: admin._id,
+      recipientId: new Types.ObjectId(adminId),
       senderId: nutritionist._id,
       type: NotificationType.INFO,
       title: isReapplication

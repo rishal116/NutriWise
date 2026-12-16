@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type {
   UserProgramDayActivityResponseDTO,
@@ -32,6 +33,8 @@ export function useProgramDay({ params }: UseProgramDayParams) {
   );
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const isMountedRef = useRef(false);
+
   const loadDay = useCallback(async (id: string, number: number) => {
     const response = await userProgramDayService.getDayDetails(id, number);
 
@@ -44,6 +47,7 @@ export function useProgramDay({ params }: UseProgramDayParams) {
 
   useEffect(() => {
     let active = true;
+    isMountedRef.current = true;
 
     async function initialize() {
       try {
@@ -85,6 +89,7 @@ export function useProgramDay({ params }: UseProgramDayParams) {
 
     return () => {
       active = false;
+      isMountedRef.current = false;
     };
   }, [params]);
 
@@ -98,7 +103,8 @@ export function useProgramDay({ params }: UseProgramDayParams) {
         !day.tracking ||
         day.tracking.isLocked ||
         pendingActivityId !== null ||
-        activity.tracking.status === UserActivityTrackingStatus.COMPLETED
+        (activity.tracking.status === UserActivityTrackingStatus.COMPLETED &&
+          action.type !== "start")
       ) {
         return;
       }
@@ -116,7 +122,7 @@ export function useProgramDay({ params }: UseProgramDayParams) {
             ? UserActivityTrackingStatus.COMPLETED
             : UserActivityTrackingStatus.SKIPPED;
 
-      setDay({
+      const optimisticDay: UserProgramDayDetailsResponseDTO = {
         ...previousDay,
         activities: previousDay.activities.map((item) => {
           if (item._id !== activity._id) {
@@ -151,7 +157,9 @@ export function useProgramDay({ params }: UseProgramDayParams) {
             },
           };
         }),
-      });
+      };
+
+      setDay(optimisticDay);
 
       try {
         if (action.type === "start") {
@@ -183,17 +191,32 @@ export function useProgramDay({ params }: UseProgramDayParams) {
           );
         }
 
-        await loadDay(programId, dayNumber);
+        const response = await userProgramDayService.getDayDetails(
+          programId,
+          dayNumber,
+        );
+
+        if (!response.data) {
+          throw new Error("Program day response did not contain data");
+        }
+
+        if (isMountedRef.current) {
+          setDay(response.data);
+        }
       } catch (err) {
         console.error("Failed to update activity:", err);
 
-        setDay(previousDay);
-        setActionError("Couldn't save that update. Please try again.");
+        if (isMountedRef.current) {
+          setDay(previousDay);
+          setActionError("Couldn't save that update. Please try again.");
+        }
       } finally {
-        setPendingActivityId(null);
+        if (isMountedRef.current) {
+          setPendingActivityId(null);
+        }
       }
     },
-    [day, programId, dayNumber, pendingActivityId, loadDay],
+    [day, programId, dayNumber, pendingActivityId],
   );
 
   return {

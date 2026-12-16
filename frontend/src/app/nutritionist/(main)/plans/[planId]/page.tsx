@@ -9,7 +9,7 @@ interface ViewPlanPageProps {
 }
 
 export const metadata: Metadata = {
-  title: "Plan Details | NutriWise",
+  title: "Plan Details ",
   description: "View and manage your nutrition coaching plan.",
   robots: {
     index: false,

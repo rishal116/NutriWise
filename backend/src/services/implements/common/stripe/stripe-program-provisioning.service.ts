@@ -62,7 +62,7 @@ export class StripeProgramProvisioningService implements IStripeProgramProvision
         planSnapshot: {
           title: plan.title,
           description: plan.description,
-          specialization: plan.specialization,
+          category: plan.category,
           durationDays: plan.durationDays,
           price: plan.price,
           currency: CURRENCY,

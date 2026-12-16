@@ -13,4 +13,7 @@ export const NUTRITIONIST_PLAN_ROUTES = {
 
   DAY_BY_NUMBER: (planId: string, dayNumber: number) =>
     `${NUTRITIONIST_BASE}/plans/${planId}/days/${dayNumber}`,
+
+  PUBLISH_DAY: (planId: string, dayNumber: number) =>
+    `${NUTRITIONIST_BASE}/plans/${planId}/days/${dayNumber}/publish`,
 } as const;

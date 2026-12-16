@@ -4,9 +4,9 @@ import dynamic from "next/dynamic";
 
 import AdminTableSkeleton from "@/components/admin/AdminTableSkeleton";
 
-// Code-split: the table JS loads after the page shell is already visible.
+
 const NutritionistTable = dynamic(
-  () => import("@/components/admin/nutritionist/NutritionistTable"),
+  () => import("@/components/admin/nutritionist/list/NutritionistTable"),
 );
 
 export const metadata: Metadata = {

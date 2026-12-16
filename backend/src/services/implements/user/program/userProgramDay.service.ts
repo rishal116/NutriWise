@@ -120,14 +120,21 @@ export class UserProgramDayService implements IUserProgramDayService {
 
     const isCompleted = day.tracking.status === UserDayTrackingStatus.COMPLETED;
 
-    if (day.tracking.isLocked && !isCompleted) {
+    const isSkipped = day.tracking.status === UserDayTrackingStatus.SKIPPED;
+
+    const isReadOnly = isCompleted || isSkipped;
+
+    if (day.tracking.isLocked && !isReadOnly) {
       throw new CustomError(
         "This program day is currently locked.",
         StatusCode.FORBIDDEN,
       );
     }
+    const canInitializeActivities =
+      day.tracking.status === UserDayTrackingStatus.NOT_STARTED ||
+      day.tracking.status === UserDayTrackingStatus.IN_PROGRESS;
 
-    if (!isCompleted && day.activities.length > 0) {
+    if (canInitializeActivities && day.activities.length > 0) {
       const activityTrackingData: CreateUserActivityTrackingDTO[] =
         day.activities.map((activity) => ({
           userId,

@@ -1,14 +1,28 @@
+
 import type { ProgramActivityCategory } from "@/constants/user/program/program-activity-category.constants";
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
 
 export const NEEDS_TARGET_AND_UNIT: ActivityValueType[] = [
   "number",
   "duration",
+  "scale",
 ];
 
 export const NEEDS_ESTIMATED_DURATION: ActivityValueType[] = [
   "boolean",
   "duration",
+  "single_choice",
+  "multiple_choice",
+  "scale",
+  "text",
+  "photo",
+  "time",
+  "date",
+];
+
+export const NEEDS_OPTIONS: ActivityValueType[] = [
+  "single_choice",
+  "multiple_choice",
 ];
 
 export const CATEGORY_DEFAULT_VALUE_TYPE: Record<
@@ -16,15 +30,27 @@ export const CATEGORY_DEFAULT_VALUE_TYPE: Record<
   ActivityValueType
 > = {
   meal: "boolean",
+  food_logging: "photo",
+  meal_preparation: "boolean",
+
   exercise: "duration",
+  recovery: "boolean",
+
+  measurement: "number",
+  health_monitoring: "boolean",
+  symptom_tracking: "text",
+  menstrual_tracking: "text",
+
   habit: "boolean",
   water: "number",
-  supplement: "boolean",
-  meditation: "duration",
   sleep: "duration",
-  reading: "boolean",
+  meditation: "duration",
+
+  supplement: "boolean",
+  medication: "boolean",
   appointment: "boolean",
-  measurement: "number",
+
+  reading: "boolean",
   task: "boolean",
 };
 
@@ -32,30 +58,54 @@ export const CATEGORY_VALUE_TYPE_OPTIONS: Record<
   ProgramActivityCategory,
   ActivityValueType[]
 > = {
-  meal: ["boolean", "text", "photo"],
-  exercise: ["boolean", "duration", "number", "photo"],
-  habit: ["boolean", "text"],
-  water: ["number"],
-  supplement: ["boolean", "number", "photo"],
-  meditation: ["boolean", "duration"],
-  sleep: ["duration", "number"],
-  reading: ["boolean", "duration", "text", "photo"],
-  appointment: ["boolean", "text"],
+  meal: ["boolean", "text", "photo", "single_choice", "multiple_choice"],
+  food_logging: ["photo", "text", "number"],
+  meal_preparation: ["boolean", "text", "photo"],
+
+  exercise: ["boolean", "duration", "number", "photo", "text"],
+  recovery: ["boolean", "duration", "text"],
+
   measurement: ["number", "photo"],
-  task: ["boolean", "text", "photo"],
+  health_monitoring: ["boolean", "number", "text", "photo"],
+  symptom_tracking: ["boolean", "text", "single_choice", "multiple_choice"],
+  menstrual_tracking: ["boolean", "text", "date"],
+
+  habit: ["boolean", "text", "single_choice", "multiple_choice"],
+  water: ["number"],
+  sleep: ["duration", "number", "time"],
+  meditation: ["boolean", "duration"],
+
+  supplement: ["boolean", "number", "photo", "text"],
+  medication: ["boolean", "number", "text", "time"],
+  appointment: ["boolean", "text", "date", "time"],
+
+  reading: ["boolean", "duration", "text", "photo"],
+  task: ["boolean", "text", "photo", "single_choice", "multiple_choice"],
 };
 
 export const CATEGORY_LABELS: Record<ProgramActivityCategory, string> = {
   meal: "Meal",
+  food_logging: "Food Logging",
+  meal_preparation: "Meal Preparation",
+
   exercise: "Exercise",
+  recovery: "Recovery",
+
+  measurement: "Measurement",
+  health_monitoring: "Health Monitoring",
+  symptom_tracking: "Symptom Tracking",
+  menstrual_tracking: "Menstrual Tracking",
+
   habit: "Habit",
   water: "Water",
-  supplement: "Supplement",
-  meditation: "Meditation",
   sleep: "Sleep",
-  reading: "Reading",
+  meditation: "Meditation",
+
+  supplement: "Supplement",
+  medication: "Medication",
   appointment: "Appointment",
-  measurement: "Measurement",
+
+  reading: "Reading",
   task: "Task",
 };
 
@@ -65,6 +115,11 @@ export const VALUE_TYPE_LABELS: Record<ActivityValueType, string> = {
   duration: "Duration",
   photo: "Photo",
   text: "Text",
+  single_choice: "Single Choice",
+  multiple_choice: "Multiple Choice",
+  scale: "Scale",
+  time: "Time",
+  date: "Date",
 };
 
 export const PLAN_DAY_INPUT_CLASS =

@@ -1,11 +1,14 @@
-import type { PlanCurrency, PlanStatus } from "@/types/plan.types";
-import type { Specialization } from "@/types/nutritionist.types";
+import type {
+  PlanCategory,
+  PlanCurrency,
+  PlanStatus,
+} from "@/constants/nutritionist/plan/plan.constants";
 
 export interface NutritionistPlanListItemDto {
   id: string;
   slug: string;
   title: string;
-  specialization: Specialization;
+  category: PlanCategory;
   description: string;
   durationDays: number;
   price: number;
@@ -13,6 +16,4 @@ export interface NutritionistPlanListItemDto {
   features: string[];
   status: PlanStatus;
   configuredDays: number;
-  createdAt: string;
-  updatedAt: string;
 }

@@ -1,5 +1,10 @@
 import { GripVertical } from "lucide-react";
-import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
+import type {
+  Control,
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+} from "react-hook-form";
 
 import type {
   CreatePlanDayFormInput,
@@ -22,6 +27,7 @@ import ActivityActions from "./ActivityActions";
 interface ActivityCardProps {
   control: Control<CreatePlanDayFormInput, unknown, CreatePlanDayFormValues>;
   register: UseFormRegister<CreatePlanDayFormInput>;
+  setValue: UseFormSetValue<CreatePlanDayFormInput>;
   errors: FieldErrors<CreatePlanDayFormInput>;
   index: number;
   total: number;
@@ -37,6 +43,7 @@ interface ActivityCardProps {
 export default function ActivityCard({
   control,
   register,
+  setValue,
   errors,
   index,
   total,
@@ -59,6 +66,7 @@ export default function ActivityCard({
       <div className="flex items-start gap-3">
         <div className="flex shrink-0 flex-col items-center gap-1 pt-2 text-slate-300">
           <GripVertical size={16} />
+
           <span className="text-[10px] font-bold text-slate-400">
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -98,7 +106,9 @@ export default function ActivityCard({
       </div>
 
       <ActivityAdditionalFields
+        control={control}
         register={register}
+        setValue={setValue}
         errors={errors}
         index={index}
         disabled={disabled}

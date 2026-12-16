@@ -7,7 +7,7 @@ interface EditPlanPageProps {
 }
 
 export const metadata: Metadata = {
-  title: "Edit Nutrition Plan | NutriWise",
+  title: "Edit Nutrition Plan ",
   description: "Update your nutrition coaching plan.",
   robots: {
     index: false,

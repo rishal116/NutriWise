@@ -1,7 +1,7 @@
-import { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
-import { ActivityValueType } from "../../../constants/user/program/activity-value-type.constants";
-import { DayTrackingStatus } from "../../../constants/user/program/day-tracking-status.constants";
-import { ProgramActivityCategory } from "../../../constants/user/program/program-activity-category.constants";
+import type { ActivityTrackingStatus } from "../../../constants/user/program/activity-tracking-status.constants";
+import type { ActivityValueType } from "../../../constants/user/program/activity-value-type.constants";
+import type { DayTrackingStatus } from "../../../constants/user/program/day-tracking-status.constants";
+import type { ProgramActivityCategory } from "../../../constants/user/program/program-activity-category.constants";
 
 export interface UserProgramDayActivityResponseDTO {
   _id: string;
@@ -18,11 +18,9 @@ export interface UserProgramDayActivityResponseDTO {
   order: number;
   tracking: {
     status: ActivityTrackingStatus;
-    recordedValue?: number;
-    evidence: string[];
+    value?: boolean | number | string | string[];
     skippedReason?: string;
     notes?: string;
-    nutritionistFeedback?: string;
     startedAt: Date | null;
     completedAt: Date | null;
   };

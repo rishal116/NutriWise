@@ -10,6 +10,23 @@ import {
   type ActivityValueType,
 } from "../constants/user/program/activity-value-type.constants";
 
+import {
+  CREATION_METHODS,
+  type CreationMethod,
+} from "../constants/shared/creation-method.constants";
+
+import {
+  PLAN_DAY_STATUSES,
+  type PlanDayStatus,
+} from "../constants/nutritionist/plan/plan-day-status.constants";
+
+export type CreateNutritionistPlanDay = Omit<
+  INutritionistPlanDay,
+  "_id" | "createdAt" | "updatedAt" | "activities"
+> & {
+  activities: Omit<IProgramActivity, "_id">[];
+};
+
 export interface IProgramActivity {
   _id: Types.ObjectId;
   category: ProgramActivityCategory;
@@ -21,8 +38,10 @@ export interface IProgramActivity {
   unit?: string;
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
+  options?: string[];
   isRequired: boolean;
   order: number;
+  creationMethod: CreationMethod;
 }
 
 export const ProgramActivitySchema = new Schema<IProgramActivity>({
@@ -83,6 +102,18 @@ export const ProgramActivitySchema = new Schema<IProgramActivity>({
     match: /^([01]\d|2[0-3]):([0-5]\d)$/,
   },
 
+  options: {
+    type: [String],
+    default: undefined,
+    validate: {
+      validator: (options: string[]) =>
+        options.every((option) => option.trim().length > 0) &&
+        new Set(options.map((option) => option.trim().toLowerCase())).size ===
+          options.length,
+      message: "Options must be non-empty and unique.",
+    },
+  },
+
   isRequired: {
     type: Boolean,
     required: true,
@@ -99,15 +130,26 @@ export const ProgramActivitySchema = new Schema<IProgramActivity>({
       message: "Activity order must be a whole number.",
     },
   },
+
+  creationMethod: {
+    type: String,
+    enum: CREATION_METHODS,
+    default: "manual",
+    required: true,
+  },
 });
 
 export interface INutritionistPlanDay {
   _id: Types.ObjectId;
   planId: Types.ObjectId;
   dayNumber: number;
-  title?: string;
-  description?: string;
+  title: string;
+  objective?: string;
+  description: string;
   activities: IProgramActivity[];
+  creationMethod: CreationMethod;
+  status: PlanDayStatus;
+  approvedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -132,12 +174,20 @@ const NutritionistPlanDaySchema = new Schema<INutritionistPlanDay>(
 
     title: {
       type: String,
+      required: true,
       trim: true,
       maxlength: 120,
     },
 
+    objective: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+
     description: {
       type: String,
+      required: true,
       trim: true,
       maxlength: 1000,
     },
@@ -145,10 +195,24 @@ const NutritionistPlanDaySchema = new Schema<INutritionistPlanDay>(
     activities: {
       type: [ProgramActivitySchema],
       default: [],
-      validate: {
-        validator: (activities: IProgramActivity[]) => activities.length > 0,
-        message: "Each plan day must contain at least one activity.",
-      },
+    },
+
+    creationMethod: {
+      type: String,
+      enum: CREATION_METHODS,
+      default: "manual",
+      required: true,
+    },
+
+    status: {
+      type: String,
+      enum: PLAN_DAY_STATUSES,
+      default: "draft",
+      required: true,
+    },
+
+    approvedAt: {
+      type: Date,
     },
   },
   {

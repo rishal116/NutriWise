@@ -6,13 +6,13 @@ import {
 } from "../constants/common/currency.constants";
 
 import {
-  SPECIALIZATIONS,
-  type Specialization,
-} from "../constants/nutritionist/profile/specialization.constants";
+  PLAN_CATEGORIES,
+  type PlanCategory,
+} from "../constants/nutritionist/plan/plan-category.constants";
 
 import {
   PLAN_STATUSES,
-  PlanStatus,
+  type PlanStatus,
 } from "../constants/nutritionist/plan/plan-status.constants";
 
 export interface INutritionistPlan {
@@ -20,7 +20,7 @@ export interface INutritionistPlan {
   nutritionistId: Types.ObjectId;
   slug: string;
   title: string;
-  specialization: Specialization;
+  category: PlanCategory;
   description: string;
   durationDays: number;
   price: number;
@@ -54,9 +54,9 @@ const NutritionistPlanSchema = new Schema<INutritionistPlan>(
       maxlength: 120,
     },
 
-    specialization: {
+    category: {
       type: String,
-      enum: SPECIALIZATIONS,
+      enum: PLAN_CATEGORIES,
       required: true,
     },
 
@@ -83,18 +83,30 @@ const NutritionistPlanSchema = new Schema<INutritionistPlan>(
     currency: {
       type: String,
       enum: [CURRENCY],
+      required: true,
       default: CURRENCY,
     },
 
     features: {
-      type: [String],
+      type: [
+        {
+          type: String,
+          trim: true,
+          maxlength: 150,
+        },
+      ],
       default: [],
+      validate: {
+        validator: (features: string[]) => features.length <= 20,
+        message: "A plan cannot have more than 20 features.",
+      },
     },
 
     status: {
       type: String,
       enum: PLAN_STATUSES,
       default: "draft",
+      required: true,
       index: true,
     },
   },
@@ -109,7 +121,7 @@ NutritionistPlanSchema.index({
 });
 
 NutritionistPlanSchema.index({
-  specialization: 1,
+  category: 1,
   status: 1,
 });
 

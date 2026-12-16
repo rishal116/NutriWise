@@ -3,7 +3,7 @@ import { inject, injectable } from "inversify";
 import { TYPES } from "../../../types/types";
 
 import type { IPublicHomepageService } from "../../interfaces/public/IPublicHomepageService";
-import type { IPublicHomepageRepository } from "../../../repositories/interfaces/public/IPublicHomepageRepository";
+import type { IPublicHomepageRepository } from "../../../repositories/interfaces/public/home/IPublicHomepageRepository";
 
 import logger from "../../../utils/logger";
 

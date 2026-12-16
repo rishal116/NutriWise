@@ -1,9 +1,8 @@
-
-import type { Specialization } from "@/types/nutritionist.types";
+import type { PlanCategory } from "@/constants/nutritionist/plan/plan.constants";
 
 export interface CreatePlanForm {
   title: string;
-  specialization: Specialization | "";
+  category: PlanCategory | "";
   durationDays: string;
   price: string;
   description: string;

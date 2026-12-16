@@ -1,4 +1,4 @@
-import type { PlanStatus } from "@/types/plan.types";
+import { PlanStatus } from "@/constants/nutritionist/plan/plan.constants";
 
 export interface UpdatePlanStatusDto {
   status: PlanStatus;

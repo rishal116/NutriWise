@@ -1,17 +1,14 @@
 import { Types } from "mongoose";
 
 import {
-  AvailabilityStatus,
-  CoachLevel,
-  Language,
-  Specialization,
-} from "../../nutritionist.types";
-
-import {
   ICertification,
   IExperience,
   IQualification,
 } from "../../../models/nutritionistProfile.model";
+import { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
+import { Language } from "../../../constants/nutritionist/profile/language.constants";
+import { AvailabilityStatus } from "../../../constants/nutritionist/profile/availability.constants";
+import { CoachLevel } from "../../../constants/nutritionist/profile/coach-level.constants";
 
 export interface NutritionistDetailUser {
   _id: Types.ObjectId;

@@ -13,17 +13,17 @@ import {
 } from "class-validator";
 
 import {
-  SPECIALIZATIONS,
-  type Specialization,
-} from "../../../constants/nutritionist/profile/specialization.constants";
+  PLAN_CATEGORIES,
+  type PlanCategory,
+} from "../../../constants/nutritionist/plan/plan-category.constants";
 
 export class CreatePlanDTO {
   @IsString()
   @Length(5, 120)
   title!: string;
 
-  @IsEnum(SPECIALIZATIONS)
-  specialization!: Specialization;
+  @IsEnum(PLAN_CATEGORIES)
+  category!: PlanCategory;
 
   @IsString()
   @Length(10, 5000)

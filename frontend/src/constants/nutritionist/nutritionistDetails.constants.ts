@@ -1,4 +1,3 @@
-
 export const LANGUAGE_OPTIONS = [
   "English",
   "Hindi",
@@ -29,7 +28,7 @@ export const LANGUAGE_OPTIONS = [
   "Persian (Farsi)",
   "Thai",
   "Greek",
-  "Other"
+  "Other",
 ];
 
 export const NUTRITIONIST_SPECIALIZATIONS = [
@@ -57,12 +56,10 @@ export const NUTRITIONIST_SPECIALIZATIONS = [
 
   // ⭐ OPTIONAL STRATEGIC
   "Functional & Integrative Nutrition",
-  "Corporate Wellness"
+  "Corporate Wellness",
 ];
 
-
 export const GENDERS = ["Male", "Female", "Other"];
-
 
 export const ALLOWED_FILE_TYPES = [
   "application/pdf",
