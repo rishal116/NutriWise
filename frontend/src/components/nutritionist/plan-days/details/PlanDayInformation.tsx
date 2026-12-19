@@ -1,13 +1,19 @@
-import { CalendarClock, FileText } from "lucide-react";
+
+import { CalendarClock, FileText, Target } from "lucide-react";
 
 interface PlanDayInformationProps {
-  title?: string;
-  description?: string;
+  title: string;
+  objective?: string;
+  description: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
-function formatDate(value: Date): string {
+function formatDate(value?: Date): string {
+  if (!value) {
+    return "Not available";
+  }
+
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
@@ -23,6 +29,7 @@ function formatDate(value: Date): string {
 
 export function PlanDayInformation({
   title,
+  objective,
   description,
   createdAt,
   updatedAt,
@@ -41,19 +48,31 @@ export function PlanDayInformation({
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Title
           </p>
-
           <p className="mt-1 text-base font-semibold text-slate-800">
-            {title?.trim() || "Untitled day"}
+            {title.trim() || "Untitled day"}
           </p>
         </div>
+
+        {objective?.trim() && (
+          <div>
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-emerald-600" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Objective
+              </p>
+            </div>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              {objective}
+            </p>
+          </div>
+        )}
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Description
           </p>
-
           <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-            {description?.trim() || "No description provided."}
+            {description.trim() || "No description provided."}
           </p>
         </div>
 
@@ -61,9 +80,7 @@ export function PlanDayInformation({
           <div className="flex items-start gap-3">
             <CalendarClock className="mt-0.5 h-4 w-4 text-slate-400" />
             <div>
-              <p className="text-xs font-medium text-slate-400">
-                Created
-              </p>
+              <p className="text-xs font-medium text-slate-400">Created</p>
               <p className="mt-1 text-sm font-semibold text-slate-700">
                 {formatDate(createdAt)}
               </p>

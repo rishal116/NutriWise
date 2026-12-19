@@ -8,9 +8,8 @@ import { AdminNutritionistApplicationListQueryDto } from "@/dtos/admin/nutrition
 
 import { AdminNutritionistApplicationListItemDto } from "@/dtos/admin/nutritionistApplication/admin-nutritionist-application-list-item.dto";
 
-import { ApplicationStatus } from "@/types/nutritionist.types";
-
 import { ApiResponseDTO } from "@/dtos/common/api-response.dto";
+import { ApplicationStatus } from "@/constants/nutritionist/profile/application.constants";
 
 export const adminNutritionistApplicationService = {
   async getApplications(

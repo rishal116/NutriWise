@@ -1,5 +1,7 @@
 import { Type } from "class-transformer";
 import {
+  ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -12,14 +14,42 @@ import {
   Min,
   ValidateNested,
 } from "class-validator";
+
 import {
   PROGRAM_ACTIVITY_CATEGORIES,
-  ProgramActivityCategory,
+  type ProgramActivityCategory,
 } from "../../../constants/user/program/program-activity-category.constants";
+
 import {
   ACTIVITY_VALUE_TYPES,
-  ActivityValueType,
+  type ActivityValueType,
 } from "../../../constants/user/program/activity-value-type.constants";
+
+export class NutriProgramActivityScaleLabelDTO {
+  @Type(() => Number)
+  @IsInt()
+  value!: number;
+
+  @IsString()
+  @MaxLength(50)
+  label!: string;
+}
+
+export class NutriProgramActivityScaleConfigDTO {
+  @Type(() => Number)
+  @IsInt()
+  min!: number;
+
+  @Type(() => Number)
+  @IsInt()
+  max!: number;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => NutriProgramActivityScaleLabelDTO)
+  labels?: NutriProgramActivityScaleLabelDTO[];
+}
 
 export class NutriProgramActivityDTO {
   @IsEnum(PROGRAM_ACTIVITY_CATEGORIES)
@@ -53,7 +83,8 @@ export class NutriProgramActivityDTO {
   unit?: string;
 
   @IsOptional()
-  @IsNumber()
+  @Type(() => Number)
+  @IsInt()
   @Min(0)
   estimatedDurationMinutes?: number;
 
@@ -61,6 +92,19 @@ export class NutriProgramActivityDTO {
   @IsString()
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/)
   scheduledTime?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @MaxLength(150, { each: true })
+  options?: string[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => NutriProgramActivityScaleConfigDTO)
+  scaleConfig?: NutriProgramActivityScaleConfigDTO;
 
   @IsOptional()
   @IsBoolean()
@@ -72,19 +116,22 @@ export class NutriProgramActivityDTO {
   order!: number;
 }
 
-export class CreateProgramDayDTO {
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  dayNumber!: number;
-
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => NutriProgramActivityDTO)
-  activities!: NutriProgramActivityDTO[];
-}
-
 export class UpdateProgramDayDTO {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  objective?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  description?: string;
+
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })

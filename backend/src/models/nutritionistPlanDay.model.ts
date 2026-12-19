@@ -10,6 +10,70 @@ import {
   type ActivityValueType,
 } from "../constants/user/program/activity-value-type.constants";
 
+export interface IActivityScaleLabel {
+  value: number;
+  label: string;
+}
+
+export interface IActivityScaleConfig {
+  min: number;
+  max: number;
+  labels?: IActivityScaleLabel[];
+}
+
+const ActivityScaleLabelSchema = new Schema<IActivityScaleLabel>(
+  {
+    value: {
+      type: Number,
+      required: true,
+      validate: {
+        validator: Number.isInteger,
+        message: "Scale label value must be a whole number.",
+      },
+    },
+
+    label: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 50,
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
+const ActivityScaleConfigSchema = new Schema<IActivityScaleConfig>(
+  {
+    min: {
+      type: Number,
+      required: true,
+      validate: {
+        validator: Number.isInteger,
+        message: "Scale minimum must be a whole number.",
+      },
+    },
+
+    max: {
+      type: Number,
+      required: true,
+      validate: {
+        validator: Number.isInteger,
+        message: "Scale maximum must be a whole number.",
+      },
+    },
+
+    labels: {
+      type: [ActivityScaleLabelSchema],
+      default: undefined,
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
 export interface IProgramActivity {
   _id: Types.ObjectId;
   category: ProgramActivityCategory;
@@ -21,9 +85,13 @@ export interface IProgramActivity {
   unit?: string;
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
+  options?: string[];
+  scaleConfig?: IActivityScaleConfig;
   isRequired: boolean;
   order: number;
 }
+
+export type CreateProgramActivity = Omit<IProgramActivity, "_id">;
 
 export const ProgramActivitySchema = new Schema<IProgramActivity>({
   category: {
@@ -83,6 +151,28 @@ export const ProgramActivitySchema = new Schema<IProgramActivity>({
     match: /^([01]\d|2[0-3]):([0-5]\d)$/,
   },
 
+  options: {
+    type: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    default: undefined,
+    validate: {
+      validator: (options: string[]) =>
+        options.every((option) => option.length > 0) &&
+        new Set(options.map((option) => option.toLowerCase())).size ===
+          options.length,
+      message: "Options must be non-empty and unique.",
+    },
+  },
+
+  scaleConfig: {
+    type: ActivityScaleConfigSchema,
+    default: undefined,
+  },
+
   isRequired: {
     type: Boolean,
     required: true,
@@ -101,16 +191,82 @@ export const ProgramActivitySchema = new Schema<IProgramActivity>({
   },
 });
 
+ProgramActivitySchema.pre("validate", function () {
+  if (this.valueType === "scale") {
+    const scaleConfig = this.scaleConfig;
+
+    if (!scaleConfig) {
+      this.invalidate(
+        "scaleConfig",
+        "Scale configuration is required for scale activities.",
+      );
+      return;
+    }
+
+    if (scaleConfig.min >= scaleConfig.max) {
+      this.invalidate(
+        "scaleConfig.max",
+        "Scale maximum must be greater than its minimum.",
+      );
+    }
+
+    const labels = scaleConfig.labels ?? [];
+    const labelValues = labels.map((item) => item.value);
+
+    if (
+      labels.some(
+        (item) => item.value < scaleConfig.min || item.value > scaleConfig.max,
+      )
+    ) {
+      this.invalidate(
+        "scaleConfig.labels",
+        "Scale label values must be within the configured range.",
+      );
+    }
+
+    if (new Set(labelValues).size !== labelValues.length) {
+      this.invalidate(
+        "scaleConfig.labels",
+        "Each scale value can have only one label.",
+      );
+    }
+  } else if (this.scaleConfig) {
+    this.invalidate(
+      "scaleConfig",
+      "Scale configuration is only allowed for scale activities.",
+    );
+  }
+
+  if (
+    (this.valueType === "single_choice" ||
+      this.valueType === "multiple_choice") &&
+    (!this.options || this.options.length === 0)
+  ) {
+    this.invalidate(
+      "options",
+      "At least one option is required for choice activities.",
+    );
+  }
+});
+
 export interface INutritionistPlanDay {
   _id: Types.ObjectId;
   planId: Types.ObjectId;
   dayNumber: number;
-  title?: string;
-  description?: string;
+  title: string;
+  objective?: string;
+  description: string;
   activities: IProgramActivity[];
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type CreateNutritionistPlanDay = Omit<
+  INutritionistPlanDay,
+  "_id" | "createdAt" | "updatedAt" | "activities"
+> & {
+  activities: CreateProgramActivity[];
+};
 
 const NutritionistPlanDaySchema = new Schema<INutritionistPlanDay>(
   {
@@ -132,12 +288,20 @@ const NutritionistPlanDaySchema = new Schema<INutritionistPlanDay>(
 
     title: {
       type: String,
+      required: true,
       trim: true,
       maxlength: 120,
     },
 
+    objective: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+
     description: {
       type: String,
+      required: true,
       trim: true,
       maxlength: 1000,
     },
@@ -145,10 +309,6 @@ const NutritionistPlanDaySchema = new Schema<INutritionistPlanDay>(
     activities: {
       type: [ProgramActivitySchema],
       default: [],
-      validate: {
-        validator: (activities: IProgramActivity[]) => activities.length > 0,
-        message: "Each plan day must contain at least one activity.",
-      },
     },
   },
   {

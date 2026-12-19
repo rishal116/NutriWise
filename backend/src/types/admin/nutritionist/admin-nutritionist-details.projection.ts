@@ -1,12 +1,5 @@
 import { Types } from "mongoose";
 
-import type {
-  ApplicationStatus,
-  AvailabilityStatus,
-  CoachLevel,
-  Language,
-  Specialization,
-} from "../../../types/nutritionist.types";
 import type { Gender, UserRole } from "../../../enums/user.enum";
 
 import type {
@@ -14,6 +7,11 @@ import type {
   ExperienceDto,
   CertificationDto,
 } from "../../../dtos/admin/nutritionist/admin-nutritionist-details.dto";
+import { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
+import { Language } from "../../../constants/nutritionist/profile/language.constants";
+import { AvailabilityStatus } from "../../../constants/nutritionist/profile/availability.constants";
+import { ApplicationStatus } from "../../../constants/nutritionist/profile/application.constants";
+import { CoachLevel } from "../../../constants/nutritionist/profile/coach-level.constants";
 
 export interface IAdminNutritionistDetailsProjection {
   _id: Types.ObjectId;
@@ -28,7 +26,6 @@ export interface IAdminNutritionistDetailsProjection {
   roles: UserRole[];
   activeRole: UserRole;
   isBlocked: boolean;
-  isProfileCompleted: boolean;
 
   qualifications: QualificationDto[];
   experiences: ExperienceDto[];

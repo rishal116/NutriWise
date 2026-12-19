@@ -4,8 +4,8 @@ import type { ChangeEvent } from "react";
 import { Input, SectionCard, Select, Textarea } from "./FormFields";
 
 import { PLAN_DURATION_SUGGESTIONS } from "@/constants/nutritionist/plan/create-plan.constants";
+import type { PlanCategory } from "@/constants/nutritionist/plan/plan.constants";
 
-import type { Specialization } from "@/types/nutritionist.types";
 import type {
   CreatePlanForm,
   CreatePlanFormErrors,
@@ -42,14 +42,12 @@ export default function PlanCoreDetails({
         />
 
         <Select
-          label="Specialization"
-          value={form.specialization}
+          label="Plan Category"
+          value={form.category}
           options={categories}
           disabled={loadingCategories}
-          error={errors.specialization}
-          onChange={(value) =>
-            onChange("specialization", value as Specialization)
-          }
+          error={errors.category}
+          onChange={(value) => onChange("category", value as PlanCategory)}
         />
 
         <div>

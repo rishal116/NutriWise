@@ -1,41 +1,26 @@
-export const PROGRAM_ACTIVITY_CATEGORIES = [
-  "meal",
-  "exercise",
-  "habit",
-  "water",
-  "supplement",
-  "meditation",
-  "sleep",
-  "reading",
-  "appointment",
-  "measurement",
-  "task",
-] as const;
-
-export type NutriProgramActivityCategory =
-  (typeof PROGRAM_ACTIVITY_CATEGORIES)[number];
-
-export const ACTIVITY_VALUE_TYPES = [
-  "boolean",
-  "number",
-  "duration",
-  "photo",
-  "text",
-] as const;
-
-export type NutriActivityValueType = (typeof ACTIVITY_VALUE_TYPES)[number];
+import { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
+import { ProgramActivityCategory } from "@/constants/user/program/program-activity-category.constants";
 
 export interface NutriProgramActivityResponseDTO {
   _id: string;
-  category: NutriProgramActivityCategory;
+  category: ProgramActivityCategory;
   title: string;
   description?: string;
   instructions?: string;
-  valueType: NutriActivityValueType;
+  valueType: ActivityValueType;
   targetValue?: number;
   unit?: string;
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
+  options?: string[];
+  scaleConfig?: {
+    min: number;
+    max: number;
+    labels?: {
+      value: number;
+      label: string;
+    }[];
+  };
   isRequired: boolean;
   order: number;
 }
@@ -44,5 +29,8 @@ export interface NutriProgramDayResponseDTO {
   userProgramDayId: string;
   userProgramId: string;
   dayNumber: number;
+  title?: string;
+  objective?: string;
+  description?: string;
   activities: NutriProgramActivityResponseDTO[];
 }

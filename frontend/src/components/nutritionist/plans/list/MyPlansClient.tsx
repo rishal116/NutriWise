@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import Link from "next/link";
-import {  Plus } from "lucide-react";
 
 import useMyPlans from "@/hooks/nutritionist/plan/useMyPlans";
 import PlanFilters from "@/components/nutritionist/plans/list/PlanFilters";
@@ -18,22 +17,21 @@ export default function MyPlansClient() {
     plans,
     activeTab,
     search,
-    specialization,
+    category,
     sort,
+    allowedCategories,
     loading,
     loadingMore,
     hasMore,
     error,
     setActiveTab,
     setSearch,
-    setSpecialization,
+    setCategory,
     setSort,
     loadMore,
     reload,
   } = useMyPlans();
 
-  // plans.length re-attaches the observer after each page, so it fires again
-  // if the sentinel is still in view (short pages / tall screens).
   useEffect(() => {
     const node = sentinelRef.current;
 
@@ -54,7 +52,7 @@ export default function MyPlansClient() {
   }, [hasMore, loadMore, plans.length]);
 
   const hasFilters =
-    search.trim().length > 0 || specialization !== "" || sort !== "newest";
+    search.trim().length > 0 || category !== "" || sort !== "newest";
 
   const showInitialError = !loading && Boolean(error) && plans.length === 0;
   const showEmpty = !loading && !error && plans.length === 0;
@@ -74,12 +72,13 @@ export default function MyPlansClient() {
       <PlanFilters
         activeTab={activeTab}
         search={search}
-        specialization={specialization}
+        category={category}
         sort={sort}
         planCount={plans.length}
+        allowedCategories={allowedCategories}
         onTabChange={setActiveTab}
         onSearchChange={setSearch}
-        onSpecializationChange={setSpecialization}
+        onCategoryChange={setCategory}
         onSortChange={setSort}
       />
 

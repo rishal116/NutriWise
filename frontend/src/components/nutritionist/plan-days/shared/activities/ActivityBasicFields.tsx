@@ -63,6 +63,7 @@ export default function ActivityBasicFields({
 
   return (
     <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Category */}
       <div>
         <label
           className={PLAN_DAY_LABEL_CLASS}
@@ -96,6 +97,7 @@ export default function ActivityBasicFields({
         )}
       </div>
 
+      {/* Activity title */}
       <div>
         <label
           className={PLAN_DAY_LABEL_CLASS}
@@ -114,10 +116,13 @@ export default function ActivityBasicFields({
         />
 
         {activityErrors?.title && (
-          <p className={PLAN_DAY_ERROR_CLASS}>{activityErrors.title.message}</p>
+          <p className={PLAN_DAY_ERROR_CLASS}>
+            {activityErrors.title.message}
+          </p>
         )}
       </div>
 
+      {/* Response type */}
       <div>
         <label
           className={PLAN_DAY_LABEL_CLASS}

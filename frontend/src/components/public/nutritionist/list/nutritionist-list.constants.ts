@@ -1,4 +1,4 @@
-import type { NutritionistSortBy } from "@/types/nutritionist.types";
+import { NutritionistSortBy } from "@/constants/nutritionist/profile/nutri-sort.constants";
 
 export const SORT_OPTIONS: {
   value: NutritionistSortBy;

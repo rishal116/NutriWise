@@ -3,6 +3,7 @@ import { container } from "../../configs/inversify";
 import { TYPES } from "../../types/types";
 import { IUserActivityTrackingController } from "../../controllers/interfaces/user/IUserActivityTrackingController";
 import { authMiddleware } from "../../middlewares/auth.middleware";
+import { upload } from "../../middlewares/multer.middleware";
 
 const router = express.Router({ mergeParams: true });
 
@@ -21,6 +22,12 @@ router.post(
 router.patch(
   "/:dayId/activities/:activityId",
   userActivityTrackingController.updateActivity,
+);
+
+router.post(
+  "/:dayId/activities/:activityId/upload-photo",
+  upload.single("photo"),
+  userActivityTrackingController.uploadActivityPhoto,
 );
 
 router.patch(

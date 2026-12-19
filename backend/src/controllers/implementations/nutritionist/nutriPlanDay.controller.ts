@@ -1,21 +1,16 @@
 import type { Request, Response } from "express";
 import { inject, injectable } from "inversify";
 import { plainToInstance } from "class-transformer";
-
 import { TYPES } from "../../../types/types";
 import { StatusCode } from "../../../enums/statusCode.enum";
-
 import { NUTRITIONIST_PLAN_DAY_MESSAGES } from "../../../constants/nutritionist/plan-day/nutritionist-plan-day-messages.constants";
-
 import type { INutritionistPlanDayController } from "../../interfaces/nutritionist/INutriPlanDayController";
-import type { INutritionistPlanDayService } from "../../../services/interfaces/nutritionist/INutriPlanDayService";
-
+import type { INutritionistPlanDayService } from "../../../services/interfaces/nutritionist/plan-day/INutriPlanDayService";
 import {
   CreateNutritionistPlanDayDTO,
   UpdateNutritionistPlanDayDTO,
-} from "../../../dtos/nutritionist/plan-day/nutritionist-plan-day-request.dto";
-import { NutritionistPlanDayListQueryDTO } from "../../../dtos/nutritionist/plan-day/nutritionist-plan-day-list-query.dto";
-
+} from "../../../dtos/nutritionist/plan-day/nutri-plan-day-request.dto";
+import { NutritionistPlanDayListQueryDTO } from "../../../dtos/nutritionist/plan-day/nutri-plan-day-list-query.dto";
 import { asyncHandler } from "../../../utils/asyncHandler";
 import { sendResponse } from "../../../utils/responseHandler";
 

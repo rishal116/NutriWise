@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -18,10 +17,7 @@ interface FilterBarProps {
   setFilters: Dispatch<SetStateAction<FilterState>>;
 }
 
-export default function FilterBar({
-  filters,
-  setFilters,
-}: FilterBarProps) {
+export default function FilterBar({ filters, setFilters }: FilterBarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleSearchChange = (value: string): void => {
@@ -110,10 +106,7 @@ export default function FilterBar({
               <X size={24} />
             </button>
 
-            <h2
-              id="filter-title"
-              className="text-xl font-bold mb-6 text-black"
-            >
+            <h2 id="filter-title" className="text-xl font-bold mb-6 text-black">
               Filter Options
             </h2>
 
@@ -144,9 +137,7 @@ export default function FilterBar({
             <div className="space-y-4">
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <p className="text-gray-500 text-sm">
-                    Minimum Rating
-                  </p>
+                  <p className="text-gray-500 text-sm">Minimum Rating</p>
 
                   <span className="text-sm font-semibold text-black">
                     {filters.rating.toFixed(1)}+

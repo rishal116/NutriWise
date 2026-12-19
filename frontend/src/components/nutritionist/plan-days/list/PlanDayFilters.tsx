@@ -1,6 +1,6 @@
 import { ArrowUpDown, RotateCcw, Search } from "lucide-react";
 
-import { NutritionistPlanDaySort } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-list-query.dto";
+import { NutritionistPlanDaySort } from "@/dtos/nutritionist/plan-day/nutri-plan-day-list-query.dto";
 
 interface PlanDayFiltersProps {
   search: string;

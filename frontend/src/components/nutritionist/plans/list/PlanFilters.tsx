@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Layers, Search } from "lucide-react";
@@ -6,34 +5,39 @@ import { Layers, Search } from "lucide-react";
 import {
   PLAN_TABS,
   SORT_LABELS,
-  SPECIALIZATIONS,
   type PlanTab,
 } from "@/constants/nutritionist/plan/plan.constants";
 
-import type { Specialization } from "@/types/nutritionist.types";
-import { PLAN_SORT, type PlanSort } from "@/types/plan.types";
+import { type PlanCategory } from "@/constants/nutritionist/plan/plan.constants";
+
+import {
+  PLAN_SORT,
+  type PlanSort,
+} from "@/constants/nutritionist/plan/plan.constants";
 
 interface PlanFiltersProps {
   activeTab: PlanTab;
   search: string;
-  specialization: Specialization | "";
+  category: PlanCategory | "";
   sort: PlanSort;
   planCount: number;
+  allowedCategories: PlanCategory[];
   onTabChange: (tab: PlanTab) => void;
   onSearchChange: (value: string) => void;
-  onSpecializationChange: (value: Specialization | "") => void;
+  onCategoryChange: (value: PlanCategory | "") => void;
   onSortChange: (value: PlanSort) => void;
 }
 
 export default function PlanFilters({
   activeTab,
   search,
-  specialization,
+  category,
   sort,
   planCount,
+  allowedCategories,
   onTabChange,
   onSearchChange,
-  onSpecializationChange,
+  onCategoryChange,
   onSortChange,
 }: PlanFiltersProps) {
   return (
@@ -74,18 +78,16 @@ export default function PlanFilters({
         </div>
 
         <select
-          value={specialization}
+          value={category}
           onChange={(event) =>
-            onSpecializationChange(
-              event.target.value as Specialization | "",
-            )
+            onCategoryChange(event.target.value as PlanCategory | "")
           }
-          aria-label="Filter by specialization"
+          aria-label="Filter by category"
           className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
         >
-          <option value="">All Specializations</option>
+          <option value="">All Categories</option>
 
-          {SPECIALIZATIONS.map((item) => (
+          {allowedCategories.map((item) => (
             <option key={item} value={item}>
               {item.replace(/_/g, " ")}
             </option>
@@ -94,9 +96,7 @@ export default function PlanFilters({
 
         <select
           value={sort}
-          onChange={(event) =>
-            onSortChange(event.target.value as PlanSort)
-          }
+          onChange={(event) => onSortChange(event.target.value as PlanSort)}
           aria-label="Sort plans"
           className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
         >

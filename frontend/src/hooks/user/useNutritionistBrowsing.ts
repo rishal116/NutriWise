@@ -6,13 +6,11 @@ import { nutritionistBrowsingService } from "@/services/user/nutriBrowsing.servi
 import { useDebounce } from "@/hooks/common/debounce.hooks";
 import { NutritionistCardDTO } from "@/dtos/user/nutri-browsing/nutri-card.dto";
 import { NutritionistStatsDTO } from "@/dtos/user/nutri-browsing/nutri-stats.dto";
-import {
-  CoachLevel,
-  Language,
-  NutritionistSortBy,
-  Specialization,
-} from "@/types/nutritionist.types";
 import { Gender } from "@/enums/user/user.enum";
+import { Specialization } from "@/constants/nutritionist/profile/specialization.constants";
+import { Language } from "@/constants/nutritionist/profile/language.constants";
+import { CoachLevel } from "@/constants/nutritionist/profile/coach-level.constants";
+import { NutritionistSortBy } from "@/constants/nutritionist/profile/nutri-sort.constants";
 
 export interface NutritionistFilterState {
   specialization?: Specialization;

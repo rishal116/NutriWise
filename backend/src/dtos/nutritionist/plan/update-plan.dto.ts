@@ -14,9 +14,9 @@ import {
 } from "class-validator";
 
 import {
-  SPECIALIZATIONS,
-  type Specialization,
-} from "../../../constants/nutritionist/profile/specialization.constants";
+  PLAN_CATEGORIES,
+  type PlanCategory,
+} from "../../../constants/nutritionist/plan/plan-category.constants";
 
 export class UpdatePlanDTO {
   @IsOptional()
@@ -25,8 +25,8 @@ export class UpdatePlanDTO {
   title?: string;
 
   @IsOptional()
-  @IsEnum(SPECIALIZATIONS)
-  specialization?: Specialization;
+  @IsEnum(PLAN_CATEGORIES)
+  category?: PlanCategory;
 
   @IsOptional()
   @IsString()

@@ -1,4 +1,4 @@
-import type { CoachLevel } from "../../../types/nutritionist.types";
+import { CoachLevel } from "../../../constants/nutritionist/profile/coach-level.constants";
 
 export interface AdminNutritionistListItemDto {
   id: string;
@@ -8,8 +8,6 @@ export interface AdminNutritionistListItemDto {
   username: string;
   profileImage?: string;
   coachLevel: CoachLevel;
-  rating: number;
-  totalReviews: number;
   isBlocked: boolean;
   createdAt: Date;
 }

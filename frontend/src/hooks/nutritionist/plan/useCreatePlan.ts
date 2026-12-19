@@ -18,7 +18,7 @@ import type {
 
 const INITIAL_FORM: CreatePlanForm = {
   title: "",
-  specialization: "",
+  category: "",
   durationDays: "",
   price: "",
   description: "",
@@ -47,9 +47,9 @@ export default function useCreatePlan() {
         if (!isMounted) return;
 
         setCategories(
-          metadata.specializations.map((specialization) => ({
-            id: specialization,
-            label: specialization
+          metadata.allowedCategories.map((category) => ({
+            id: category,
+            label: category
               .replace(/_/g, " ")
               .replace(/\b\w/g, (letter) => letter.toUpperCase()),
           })),
@@ -169,7 +169,7 @@ export default function useCreatePlan() {
       return;
     }
 
-    if (!form.specialization) {
+    if (!form.category) {
       return;
     }
 
@@ -177,7 +177,7 @@ export default function useCreatePlan() {
 
     const payload: CreatePlanDto = {
       title: form.title.trim(),
-      specialization: form.specialization,
+      category: form.category,
       description: form.description.trim(),
       durationDays: Number(form.durationDays),
       price: Number(form.price),

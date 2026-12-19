@@ -17,7 +17,7 @@ export const createCreatePlanSchema = (priceLimits: PlanPriceLimits | null) =>
         .min(1, "Plan title is required.")
         .min(5, "Plan title must be at least 5 characters."),
 
-      specialization: z.string().min(1, "Select a specialization."),
+      category: z.string().min(1, "Select a plan category."),
 
       durationDays: z
         .string()

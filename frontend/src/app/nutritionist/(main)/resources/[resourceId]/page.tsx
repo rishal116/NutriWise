@@ -15,9 +15,6 @@ import {
   Pencil,
   X,
   Loader2,
-  Eye,
-  Heart,
-  MessageSquare,
   Send,
   Archive,
   ExternalLink,
@@ -712,28 +709,6 @@ function EditForm({
 // ---------------------------------------------------------------------------
 // Reusable components
 // ---------------------------------------------------------------------------
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Eye;
-  label: string;
-  value: number;
-}) {
-  return (
-    <div className="rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-3">
-      <div className="mb-1 flex items-center gap-1.5 text-slate-400">
-        <Icon size={13} />
-        <span className="text-[10px] font-semibold uppercase tracking-wide">
-          {label}
-        </span>
-      </div>
-      <p className="text-lg font-bold text-slate-800">{value}</p>
-    </div>
-  );
-}
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (

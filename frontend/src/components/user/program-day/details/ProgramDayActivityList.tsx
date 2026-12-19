@@ -1,12 +1,17 @@
 import { ListChecks } from "lucide-react";
 
-import type { UserProgramDayActivityResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
+import type {
+  UserProgramDayActivityResponseDTO,
+  UserProgramDayDetailsResponseDTO,
+} from "@/dtos/user/program-day/user-program-day-details.dto";
+
 import type { ActivityAction } from "./program-day.types";
-import type { UserProgramDayDetailsResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
 
 import ActivityCard from "./ActivityCard";
 
 interface ProgramDayActivityListProps {
+  programId: string;
+  dayId: string;
   activities: UserProgramDayActivityResponseDTO[];
   tracking: UserProgramDayDetailsResponseDTO["tracking"];
   pendingActivityId: string | null;
@@ -17,6 +22,8 @@ interface ProgramDayActivityListProps {
 }
 
 export default function ProgramDayActivityList({
+  programId,
+  dayId,
   activities,
   tracking,
   pendingActivityId,
@@ -47,6 +54,8 @@ export default function ProgramDayActivityList({
           {sortedActivities.map((activity) => (
             <ActivityCard
               key={activity._id}
+              programId={programId}
+              dayId={dayId}
               activity={activity}
               isDayLocked={!tracking || tracking.isLocked}
               isPending={pendingActivityId === activity._id}

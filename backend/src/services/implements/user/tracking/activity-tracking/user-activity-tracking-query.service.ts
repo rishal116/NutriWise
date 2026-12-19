@@ -1,13 +1,8 @@
 import { inject, injectable } from "inversify";
-
 import type { IUserActivityTrackingRepository } from "../../../../../repositories/interfaces/user/tracking/IUserActivityTrackingRepository";
-
 import type { UserActivityTrackingResponseDTO } from "../../../../../dtos/user/tracking/user-activity-tracking-response.dto";
-
 import { UserActivityTrackingMapper } from "../../../../../mappers/user/tracking/user-activity-tracking.mapper";
-
 import { toObjectId } from "../../../../../utils/object-id.util";
-
 import { TYPES } from "../../../../../types/types";
 
 @injectable()

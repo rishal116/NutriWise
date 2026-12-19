@@ -1,4 +1,4 @@
-import { NutritionistPlanDaySort } from "../../../dtos/nutritionist/plan-day/nutritionist-plan-day-list-query.dto";
+import { NutritionistPlanDaySort } from "../../../dtos/nutritionist/plan-day/nutri-plan-day-list-query.dto";
 
 export type NutritionistPlanDaySortField = "dayNumber" | "createdAt";
 

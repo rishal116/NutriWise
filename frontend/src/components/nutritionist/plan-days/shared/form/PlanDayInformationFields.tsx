@@ -30,7 +30,7 @@ export default function PlanDayInformationFields({
       <div>
         <h2 className="text-base font-bold text-slate-900">Day Information</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Provide a title and description for this day.
+          Provide the title, objective, and description for this day.
         </p>
       </div>
 
@@ -47,28 +47,20 @@ export default function PlanDayInformationFields({
             max={hasDuration ? durationDays : undefined}
             step={1}
             disabled={disabled || !hasDuration}
-            {...register("dayNumber", { valueAsNumber: true })}
+            {...register("dayNumber", {
+              setValueAs: (value: unknown) => {
+                if (value === "" || value == null) {
+                  return undefined;
+                }
+
+                const numberValue = Number(value);
+
+                return Number.isFinite(numberValue) ? numberValue : undefined;
+              },
+            })}
             onKeyDown={(event) => {
               if (["e", "E", "+", "-", "."].includes(event.key)) {
                 event.preventDefault();
-              }
-            }}
-            onChange={(event) => {
-              const value = event.target.value;
-
-              if (value === "") {
-                event.target.value = "";
-                return;
-              }
-
-              const number = Number(value);
-
-              if (
-                !Number.isInteger(number) ||
-                number < 1 ||
-                (hasDuration && number > durationDays)
-              ) {
-                event.target.value = "";
               }
             }}
             className={PLAN_DAY_INPUT_CLASS}
@@ -93,7 +85,7 @@ export default function PlanDayInformationFields({
 
       <div>
         <label htmlFor="dayTitle" className={PLAN_DAY_LABEL_CLASS}>
-          Day title (optional)
+          Day title
         </label>
 
         <input
@@ -112,8 +104,29 @@ export default function PlanDayInformationFields({
       </div>
 
       <div>
+        <label htmlFor="dayObjective" className={PLAN_DAY_LABEL_CLASS}>
+          Objective{" "}
+          <span className="font-normal text-slate-400">(optional)</span>
+        </label>
+
+        <textarea
+          id="dayObjective"
+          rows={2}
+          maxLength={500}
+          disabled={disabled}
+          {...register("objective")}
+          className={PLAN_DAY_INPUT_CLASS}
+          placeholder="What should the user achieve by the end of this day?"
+        />
+
+        {errors.objective && (
+          <p className={PLAN_DAY_ERROR_CLASS}>{errors.objective.message}</p>
+        )}
+      </div>
+
+      <div>
         <label htmlFor="dayDescription" className={PLAN_DAY_LABEL_CLASS}>
-          Day description (optional)
+          Day description
         </label>
 
         <textarea
@@ -123,7 +136,7 @@ export default function PlanDayInformationFields({
           disabled={disabled}
           {...register("description")}
           className={PLAN_DAY_INPUT_CLASS}
-          placeholder="Describe the focus and goals for this day."
+          placeholder="Describe the focus and activities planned for this day."
         />
 
         {errors.description && (

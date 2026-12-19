@@ -7,7 +7,7 @@ import type { AdminNutritionistListItemDto } from "@/dtos/admin/nutritionist/adm
 import { adminNutritionistService } from "@/services/admin/admin-nutri.service";
 import { adminUserService } from "@/services/admin/admin-user.service";
 
-import type { CoachLevelFilter } from "@/components/admin/nutritionist/nutritionist-table.types";
+import type { CoachLevelFilter } from "@/components/admin/nutritionist/list/nutritionist-table.types";
 import {
   PAGE_SIZE,
   type SortBy,

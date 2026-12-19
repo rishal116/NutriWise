@@ -263,7 +263,7 @@ export class AdminPlanRepository
       },
 
       title: plan.title,
-      specialization: plan.specialization,
+      specialization: plan.category,
       durationDays: plan.durationDays,
       price: plan.price,
       currency: plan.currency,

@@ -1,6 +1,5 @@
-import { INutritionistProfile } from "../../../models/nutritionistProfile.model";
-
-import { IBaseRepository } from "../common/IBaseRepository";
+import type { INutritionistProfile } from "../../../models/nutritionistProfile.model";
+import type { IBaseRepository } from "../common/IBaseRepository";
 
 export interface INutritionistProfileRepository extends IBaseRepository<INutritionistProfile> {
   findByUserId(userId: string): Promise<INutritionistProfile | null>;
@@ -17,5 +16,6 @@ export interface INutritionistProfileRepository extends IBaseRepository<INutriti
   ): Promise<INutritionistProfile | null>;
 
   findCompleteProfile(userId: string): Promise<INutritionistProfile | null>;
+
   findApprovedByUserId(userId: string): Promise<INutritionistProfile | null>;
 }

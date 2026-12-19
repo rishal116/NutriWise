@@ -7,8 +7,8 @@ import { CalendarDays, ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { nutritionistPlanDayService } from "@/services/nutritionist/nutri-plan-day.service";
-import type { NutritionistPlanDayListItemDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-list-item.dto";
-import { NutritionistPlanDaySort } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-list-query.dto";
+import type { NutritionistPlanDayListItemDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-list-item.dto";
+import { NutritionistPlanDaySort } from "@/dtos/nutritionist/plan-day/nutri-plan-day-list-query.dto";
 
 interface PlanDaysPreviewProps {
   planId: string;

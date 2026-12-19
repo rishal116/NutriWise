@@ -1,5 +1,8 @@
-import { Specialization } from "@/types/nutritionist.types";
-import { PlanCurrency, PlanStatus } from "@/types/plan.types";
+import {
+  PlanCategory,
+  PlanCurrency,
+  PlanStatus,
+} from "@/constants/nutritionist/plan/plan.constants";
 
 export interface NutritionistPlanDTO {
   id: string;
@@ -7,7 +10,7 @@ export interface NutritionistPlanDTO {
 
   slug: string;
   title: string;
-  specialization: Specialization;
+  category: PlanCategory;
   description: string;
 
   durationDays: number;

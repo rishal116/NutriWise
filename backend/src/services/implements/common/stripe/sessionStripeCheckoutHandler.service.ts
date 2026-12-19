@@ -67,7 +67,7 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
     try {
       dbSession.startTransaction();
 
-      // Recheck idempotency inside the transaction.
+    
       const paymentAlreadyProcessed =
         await this._paymentRepository.existsByCheckoutSessionId(
           stripeSession.id,
@@ -103,7 +103,7 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
 
       this.validateExistingRegistration(existingRegistration);
 
-      // Check capacity for both new and cancelled registrations.
+    
       const participantCount =
         await this._sessionRegistrationRepository.countActiveRegistrations(
           sessionObjectId,
@@ -133,7 +133,7 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
         );
       }
 
-      // Save the full payment. Nutritionist payout happens later.
+
       await this._paymentRepository.create(
         {
           buyerId: userObjectId,

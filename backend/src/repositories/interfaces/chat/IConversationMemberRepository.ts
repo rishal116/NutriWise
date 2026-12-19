@@ -1,5 +1,3 @@
-import { ClientSession } from "mongoose";
-
 import { IConversationMember } from "../../../models/conversationMember.model";
 
 import { IBaseRepository } from "../common/IBaseRepository";

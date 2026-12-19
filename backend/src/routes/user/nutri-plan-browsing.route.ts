@@ -4,7 +4,7 @@ import { container } from "../../configs/inversify";
 
 import { TYPES } from "../../types/types";
 
-import { INutritionistPlanBrowsingController } from "../../controllers/interfaces/user/INutritionistPlanBrowsingController";
+import { INutritionistPlanBrowsingController } from "../../controllers/interfaces/public/INutriPlanBrowsingController";
 
 const router = Router();
 

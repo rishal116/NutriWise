@@ -1,6 +1,6 @@
-import { NutritionistApplicationDetailsDto } from "../../../dtos/nutritionist/form/nutritionist-details.dto";
-import { SubmitNutritionistApplicationDto } from "../../../dtos/nutritionist/form/nutritionist-form.dto";
-import { NutritionistApplicationStatusDto } from "../../../dtos/nutritionist/form/nutritionist-status.dto";
+import { NutritionistApplicationDetailsDto } from "../../../dtos/nutritionist/form/nutri-details.dto";
+import { SubmitNutritionistApplicationDto } from "../../../dtos/nutritionist/form/nutri-form.dto";
+import { NutritionistApplicationStatusDto } from "../../../dtos/nutritionist/form/nutri-status.dto";
 
 export interface INutritionistApplicationService {
   getApplicationDetails(

@@ -1,26 +1,20 @@
-
 import { inject, injectable } from "inversify";
-
 import type { IUserActivityTrackingRepository } from "../../../../../repositories/interfaces/user/tracking/IUserActivityTrackingRepository";
 import type { IUserDayTrackingRepository } from "../../../../../repositories/interfaces/user/tracking/IUserDayTrackingRepository";
-
 import type { CreateUserActivityTrackingDTO } from "../../../../../dtos/user/tracking/create-user-activity-tracking.dto";
 import type { UpdateActivityTrackingDTO } from "../../../../../dtos/user/tracking/update-activity-tracking.dto";
 import type { UserActivityTrackingResponseDTO } from "../../../../../dtos/user/tracking/user-activity-tracking-response.dto";
-
 import type { IUserActivityTracking } from "../../../../../models/userActivityTracking.model";
-
 import { UserActivityTrackingMapper } from "../../../../../mappers/user/tracking/user-activity-tracking.mapper";
-
 import { ActivityTrackingValidation } from "./activity-tracking.validation";
 import { UserDayTrackingSyncService } from "./user-day-tracking-sync.service";
-
 import { UserDayTrackingStatus } from "../../../../../constants/user/program/day-tracking-status.constants";
-
 import { TYPES } from "../../../../../types/types";
 import { CustomError } from "../../../../../utils/customError";
 import { StatusCode } from "../../../../../enums/statusCode.enum";
 import { toObjectId } from "../../../../../utils/object-id.util";
+import type { ICloudinaryService } from "../../../../interfaces/common/ICloudinaryService";
+import type { CloudinaryUploadResult } from "../../../../../utils/cloudinaryUploads.util";
 
 @injectable()
 export class UserActivityTrackingCommandService {
@@ -32,6 +26,9 @@ export class UserActivityTrackingCommandService {
     private readonly _dayRepository: IUserDayTrackingRepository,
 
     private readonly _daySyncService: UserDayTrackingSyncService,
+
+    @inject(TYPES.ICloudinaryService)
+    private readonly _cloudinaryService: ICloudinaryService,
   ) {}
 
   async initializeForDay(
@@ -44,10 +41,7 @@ export class UserActivityTrackingCommandService {
     const first = activities[0];
 
     const userId = toObjectId(first.userId, "User ID");
-    const userProgramId = toObjectId(
-      first.userProgramId,
-      "User program ID",
-    );
+    const userProgramId = toObjectId(first.userProgramId, "User program ID");
     const userProgramDayId = toObjectId(
       first.userProgramDayId,
       "Program day ID",
@@ -223,6 +217,37 @@ export class UserActivityTrackingCommandService {
     return UserActivityTrackingMapper.toDTO(updated);
   }
 
+  async uploadActivityPhoto(
+    userId: string,
+    userProgramId: string,
+    userProgramDayId: string,
+    activityId: string,
+    file: Express.Multer.File,
+  ): Promise<CloudinaryUploadResult> {
+    const tracking = await this.findOwnedActivity(
+      userId,
+      userProgramId,
+      userProgramDayId,
+      activityId,
+    );
+
+    if (tracking.valueType !== "photo") {
+      throw new CustomError(
+        "Photos can only be uploaded for photo activities",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    if (!file.mimetype.startsWith("image/")) {
+      throw new CustomError(
+        "Only image files are allowed",
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    return this._cloudinaryService.upload(file, "nutriwise/activity-evidence");
+  }
+
   async skipActivity(
     userId: string,
     userProgramId: string,
@@ -284,14 +309,8 @@ export class UserActivityTrackingCommandService {
     activityId: string,
   ): Promise<IUserActivityTracking> {
     const userObjectId = toObjectId(userId, "User ID");
-    const programObjectId = toObjectId(
-      userProgramId,
-      "User program ID",
-    );
-    const programDayObjectId = toObjectId(
-      userProgramDayId,
-      "Program day ID",
-    );
+    const programObjectId = toObjectId(userProgramId, "User program ID");
+    const programDayObjectId = toObjectId(userProgramDayId, "Program day ID");
     const activityObjectId = toObjectId(activityId, "Activity ID");
 
     const dayTracking = await this._dayRepository.findOne({
@@ -323,9 +342,7 @@ export class UserActivityTrackingCommandService {
     return tracking;
   }
 
-  private validateDayCanAcceptActivity(
-    status: string,
-  ): void {
+  private validateDayCanAcceptActivity(status: string): void {
     if (
       status === UserDayTrackingStatus.COMPLETED ||
       status === UserDayTrackingStatus.SKIPPED

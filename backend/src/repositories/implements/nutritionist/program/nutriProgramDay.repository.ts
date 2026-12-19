@@ -1,23 +1,19 @@
 import { injectable } from "inversify";
 import { Types } from "mongoose";
 import type { PipelineStage } from "mongoose";
-
 import { BaseRepository } from "../../common/base.repository";
 import {
   UserProgramDayModel,
   type IUserProgramDay,
 } from "../../../../models/userProgramDay.model";
-
 import type { INutriProgramDayRepository } from "../../../interfaces/nutritionist/INutriProgramDayRepository";
 import {
   ProgramDaySortBy,
   type ProgramDayListQueryDTO,
 } from "../../../../dtos/nutritionist/program-day/nutri-program-day-list-query.dto";
-
 import type { INutriProgramDayProjection } from "../../../../types/nutritionist/program/nutri-program-day.projection";
 import type { INutriProgramDayCardProjection } from "../../../../types/nutritionist/program/nutri-program-day-card.projection";
 import type { CursorPaginationResult } from "../../../../types/common/cursor-pagination.types";
-
 import { decodeCursor, encodeCursor } from "../../../../utils/cursor.util";
 
 interface ProgramDayProjectionWithCursor extends INutriProgramDayCardProjection {
@@ -156,7 +152,9 @@ export class NutriProgramDayRepository
 
     return this._model
       .findById(id)
-      .select("_id userProgramId dayNumber activities")
+      .select(
+        "_id userProgramId dayNumber title objective description activities",
+      )
       .lean<INutriProgramDayProjection>()
       .exec();
   }

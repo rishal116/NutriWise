@@ -4,6 +4,7 @@ import type {
   FieldErrors,
   UseFieldArrayReturn,
   UseFormRegister,
+  UseFormSetValue,
   UseFormWatch,
 } from "react-hook-form";
 
@@ -21,6 +22,7 @@ import ActivityList from "../activities/ActivityList";
 interface PlanDayFormProps {
   control: Control<CreatePlanDayFormInput, unknown, CreatePlanDayFormValues>;
   register: UseFormRegister<CreatePlanDayFormInput>;
+  setValue: UseFormSetValue<CreatePlanDayFormInput>;
   watch: UseFormWatch<CreatePlanDayFormInput>;
   errors: FieldErrors<CreatePlanDayFormInput>;
   fieldArray: UseFieldArrayReturn<CreatePlanDayFormInput, "activities">;
@@ -36,6 +38,7 @@ interface PlanDayFormProps {
 export default function PlanDayForm({
   control,
   register,
+  setValue,
   watch,
   errors,
   fieldArray,
@@ -60,6 +63,7 @@ export default function PlanDayForm({
       <ActivityList
         control={control}
         register={register}
+        setValue={setValue}
         watch={watch}
         errors={errors}
         fieldArray={fieldArray}

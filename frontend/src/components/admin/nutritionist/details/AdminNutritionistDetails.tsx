@@ -1,0 +1,87 @@
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+
+import ApplicationActions from "./ApplicationActions";
+import ApplicationStatusBanner from "./ApplicationStatusBanner";
+import NutritionistAboutSection from "./NutritionistAboutSection";
+import NutritionistDetailsError from "./NutritionistDetailsError";
+import NutritionistDetailsSkeleton from "./NutritionistDetailsSkeleton";
+import NutritionistDocumentsSection from "./NutritionistDocumentsSection";
+import NutritionistExperienceSection from "./NutritionistExperienceSection";
+import NutritionistProfileCard from "./NutritionistProfileCard";
+
+import { useAdminNutritionistDetails } from "@/hooks/admin/useAdminNutritionistDetails.hooks";
+import { useNutritionistActions } from "@/hooks/admin/useNutritionistActions.hooks";
+
+export default function AdminNutritionistDetails() {
+  const router = useRouter();
+  const { id: userId } = useParams<{ id: string }>();
+
+  const { details, error, isLoading, retry, refresh } =
+    useAdminNutritionistDetails(userId);
+
+  const {
+    isUpdatingLevel,
+    isActionLoading,
+    updateCoachLevel,
+    approve,
+    reject,
+  } = useNutritionistActions(userId, refresh);
+
+  if (isLoading) {
+    return <NutritionistDetailsSkeleton />;
+  }
+
+  if (error || !details) {
+    return <NutritionistDetailsError error={error} onRetry={retry} />;
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="group inline-flex items-center gap-1.5 self-start rounded-lg text-sm font-semibold text-admin-muted transition-colors hover:text-admin-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-accent/60"
+        >
+          <ChevronLeft
+            size={16}
+            className="transition-transform group-hover:-translate-x-0.5"
+          />
+          Back
+        </button>
+
+        <ApplicationActions
+          status={details.applicationStatus}
+          rejectionReason={details.rejectionReason}
+          isLoading={isActionLoading}
+          onApprove={approve}
+          onReject={reject}
+        />
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <NutritionistProfileCard
+          details={details}
+          isUpdatingLevel={isUpdatingLevel}
+          onCoachLevelChange={updateCoachLevel}
+        />
+
+        <div className="min-w-0 space-y-6">
+          <ApplicationStatusBanner
+            status={details.applicationStatus}
+            rejectionReason={details.rejectionReason}
+          />
+
+          <NutritionistAboutSection details={details} />
+
+          <NutritionistExperienceSection experiences={details.experiences} />
+
+          <NutritionistDocumentsSection details={details} />
+        </div>
+      </div>
+    </div>
+  );
+}

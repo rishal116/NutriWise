@@ -1,16 +1,13 @@
 import { inject, injectable } from "inversify";
-
 import type { IUserActivityTrackingService } from "../../../interfaces/user/tracking/IUserActivityTrackingService";
-
 import type { IUserActivityTrackingRepository } from "../../../../repositories/interfaces/user/tracking/IUserActivityTrackingRepository";
 import type { IUserDayTrackingRepository } from "../../../../repositories/interfaces/user/tracking/IUserDayTrackingRepository";
-
+import type { ICloudinaryService } from "../../../interfaces/common/ICloudinaryService"; 
+import type { CloudinaryUploadResult } from "../../../../utils/cloudinaryUploads.util";
 import type { CreateUserActivityTrackingDTO } from "../../../../dtos/user/tracking/create-user-activity-tracking.dto";
 import type { UpdateActivityTrackingDTO } from "../../../../dtos/user/tracking/update-activity-tracking.dto";
 import type { UserActivityTrackingResponseDTO } from "../../../../dtos/user/tracking/user-activity-tracking-response.dto";
-
 import { TYPES } from "../../../../types/types";
-
 import { UserActivityTrackingCommandService } from "./activity-tracking/user-activity-tracking-command.service";
 import { UserActivityTrackingQueryService } from "./activity-tracking/user-activity-tracking-query.service";
 import { UserDayTrackingSyncService } from "./activity-tracking/user-day-tracking-sync.service";
@@ -26,6 +23,9 @@ export class UserActivityTrackingService implements IUserActivityTrackingService
 
     @inject(TYPES.IUserDayTrackingRepository)
     dayRepository: IUserDayTrackingRepository,
+
+    @inject(TYPES.ICloudinaryService)
+    cloudinaryService: ICloudinaryService,
   ) {
     const daySyncService = new UserDayTrackingSyncService(
       activityRepository,
@@ -36,6 +36,7 @@ export class UserActivityTrackingService implements IUserActivityTrackingService
       activityRepository,
       dayRepository,
       daySyncService,
+      cloudinaryService,
     );
 
     this._queryService = new UserActivityTrackingQueryService(
@@ -76,6 +77,22 @@ export class UserActivityTrackingService implements IUserActivityTrackingService
       userProgramDayId,
       activityId,
       data,
+    );
+  }
+
+  uploadActivityPhoto(
+    userId: string,
+    userProgramId: string,
+    userProgramDayId: string,
+    activityId: string,
+    file: Express.Multer.File,
+  ): Promise<CloudinaryUploadResult> {
+    return this._commandService.uploadActivityPhoto(
+      userId,
+      userProgramId,
+      userProgramDayId,
+      activityId,
+      file,
     );
   }
 

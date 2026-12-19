@@ -1,4 +1,4 @@
-import type { NutritionistPlanActivityDetailsDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-details.dto";
+import type { NutritionistPlanActivityDetailsDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-details.dto";
 
 import { PlanDayActivityCard } from "./PlanDayActivityCard";
 

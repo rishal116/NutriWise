@@ -6,9 +6,11 @@ import {
   ListOrdered,
   MessageSquareText,
   ShieldCheck,
+  SlidersHorizontal,
+  ListChecks,
 } from "lucide-react";
 
-import type { NutritionistPlanActivityDetailsDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-details.dto";
+import type { NutritionistPlanActivityDetailsDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-details.dto";
 
 import {
   CATEGORY_LABELS,
@@ -19,9 +21,7 @@ interface PlanDayActivityCardProps {
   activity: NutritionistPlanActivityDetailsDTO;
 }
 
-export function PlanDayActivityCard({
-  activity,
-}: PlanDayActivityCardProps) {
+export function PlanDayActivityCard({ activity }: PlanDayActivityCardProps) {
   const categoryLabel = CATEGORY_LABELS[activity.category];
   const valueTypeLabel = VALUE_TYPE_LABELS[activity.valueType];
 
@@ -73,6 +73,63 @@ export function PlanDayActivityCard({
             <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
               {activity.instructions}
             </p>
+          </div>
+        )}
+
+        {activity.options && activity.options.length > 0 && (
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <ListChecks className="h-4 w-4 text-emerald-600" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Available options
+              </h4>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {activity.options.map((option, index) => (
+                <span
+                  key={`${activity.id}-option-${index}`}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700"
+                >
+                  {option}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activity.scaleConfig && (
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-emerald-600" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Scale configuration
+              </h4>
+            </div>
+
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+              <p className="text-sm font-semibold text-slate-800">
+                Range: {activity.scaleConfig.min} – {activity.scaleConfig.max}
+              </p>
+
+              {activity.scaleConfig.labels &&
+                activity.scaleConfig.labels.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {activity.scaleConfig.labels.map((label) => (
+                      <span
+                        key={`${activity.id}-scale-${label.value}`}
+                        className="rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm text-slate-700"
+                      >
+                        <span className="font-bold text-emerald-700">
+                          {label.value}
+                        </span>
+                        {" — "}
+                        {label.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+            </div>
           </div>
         )}
 

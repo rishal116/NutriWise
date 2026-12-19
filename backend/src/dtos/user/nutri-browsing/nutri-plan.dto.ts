@@ -1,9 +1,6 @@
-
-import { Currency } from "../../../constants/common/currency.constants";
-import { PlanStatus } from "../../../constants/nutritionist/plan/plan-status.constants";
-import { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
-
-
+import type { Currency } from "../../../constants/common/currency.constants";
+import type { PlanStatus } from "../../../constants/nutritionist/plan/plan-status.constants";
+import type { PlanCategory } from "../../../constants/nutritionist/plan/plan-category.constants";
 
 export interface NutritionistPlanDTO {
   id: string;
@@ -11,7 +8,7 @@ export interface NutritionistPlanDTO {
 
   slug: string;
   title: string;
-  specialization: Specialization;
+  category: PlanCategory;
   description: string;
 
   durationDays: number;
@@ -22,7 +19,4 @@ export interface NutritionistPlanDTO {
   features: string[];
 
   status: PlanStatus;
-
-  createdAt: Date;
-  updatedAt: Date;
 }

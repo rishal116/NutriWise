@@ -8,11 +8,8 @@ import { toast } from "sonner";
 
 import { nutritionistPlanDayService } from "@/services/nutritionist/nutri-plan-day.service";
 
-import type {
-  UpdateNutritionistPlanDayDTO,
-} from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-request.dto";
-
-import type { NutritionistPlanDayDetailsDTO } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-details.dto"; 
+import type { UpdateNutritionistPlanDayDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-request.dto";
+import type { NutritionistPlanDayDetailsDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-details.dto";
 
 import type { ProgramActivityCategory } from "@/constants/user/program/program-activity-category.constants";
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
@@ -24,8 +21,8 @@ import {
 } from "@/schemas/nutritionist/plan-day/nutritionist-plan-day.schema";
 
 import {
-  NEEDS_ESTIMATED_DURATION,
   NEEDS_TARGET_AND_UNIT,
+  SUPPORTS_ESTIMATED_DURATION,
 } from "@/constants/nutritionist/plan-day/plan-day-form.constants";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
@@ -44,8 +41,9 @@ function mapDetailsToForm(
 ): CreatePlanDayFormInput {
   return {
     dayNumber: day.dayNumber,
-    title: day.title ?? "",
-    description: day.description ?? "",
+    title: day.title,
+    objective: day.objective ?? "",
+    description: day.description,
     activities: day.activities.map((activity) => ({
       category: activity.category,
       title: activity.title,
@@ -56,6 +54,8 @@ function mapDetailsToForm(
       unit: activity.unit ?? "",
       estimatedDurationMinutes: activity.estimatedDurationMinutes,
       scheduledTime: activity.scheduledTime ?? "",
+      options: activity.options ?? [],
+      scaleConfig: activity.scaleConfig,
       isRequired: activity.isRequired,
       order: activity.order,
     })),
@@ -88,6 +88,7 @@ export function EditPlanDayClient({
     defaultValues: {
       dayNumber: parsedDayNumber,
       title: "",
+      objective: "",
       description: "",
       activities: [],
     },
@@ -99,56 +100,49 @@ export function EditPlanDayClient({
   });
 
   const goBack = useCallback(() => {
-    router.push(
-      `/nutritionist/plans/${planId}/days/${parsedDayNumber}`,
-    );
+    router.push(`/nutritionist/plans/${planId}/days/${parsedDayNumber}`);
   }, [planId, parsedDayNumber, router]);
 
-  useEffect(() => {
+  const fetchPlanDay = useCallback(async () => {
     if (!planId || !isValidDayNumber) {
+      setLoadError(true);
       setLoading(false);
       return;
     }
 
-    let isActive = true;
+    try {
+      setLoading(true);
+      setLoadError(false);
 
-    const fetchPlanDay = async () => {
-      try {
-        setLoading(true);
-        setLoadError(false);
+      const day = await nutritionistPlanDayService.getPlanDayDetails(
+        planId,
+        parsedDayNumber,
+      );
 
-        const day = await nutritionistPlanDayService.getPlanDayDetails(
-          planId,
-          parsedDayNumber,
-        );
-
-        if (isActive) {
-          reset(mapDetailsToForm(day));
-        }
-      } catch (error: unknown) {
-        if (isActive) {
-          setLoadError(true);
-          toast.error(
-            getErrorMessage(error) || "Couldn't load this plan day.",
-          );
-        }
-      } finally {
-        if (isActive) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void fetchPlanDay();
-
-    return () => {
-      isActive = false;
-    };
+      reset(mapDetailsToForm(day));
+    } catch (error: unknown) {
+      setLoadError(true);
+      toast.error(getErrorMessage(error) || "Couldn't load this plan day.");
+    } finally {
+      setLoading(false);
+    }
   }, [planId, parsedDayNumber, isValidDayNumber, reset]);
+
+  useEffect(() => {
+    void fetchPlanDay();
+  }, [fetchPlanDay]);
 
   const applyValueTypeChange = useCallback(
     (index: number, valueType: ActivityValueType) => {
-      if (!NEEDS_TARGET_AND_UNIT.includes(valueType)) {
+      const requiresTargetAndUnit = NEEDS_TARGET_AND_UNIT.some(
+        (type) => type === valueType,
+      );
+
+      const supportsEstimatedDuration = SUPPORTS_ESTIMATED_DURATION.some(
+        (type) => type === valueType,
+      );
+
+      if (!requiresTargetAndUnit) {
         setValue(`activities.${index}.targetValue`, undefined, {
           shouldDirty: true,
         });
@@ -158,12 +152,17 @@ export function EditPlanDayClient({
         });
       }
 
-      if (!NEEDS_ESTIMATED_DURATION.includes(valueType)) {
-        setValue(
-          `activities.${index}.estimatedDurationMinutes`,
-          undefined,
-          { shouldDirty: true },
-        );
+      if (!supportsEstimatedDuration) {
+        setValue(`activities.${index}.estimatedDurationMinutes`, undefined, {
+          shouldDirty: true,
+        });
+      }
+
+      if (valueType !== "scale") {
+        setValue(`activities.${index}.scaleConfig`, undefined, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
       }
     },
     [setValue],
@@ -188,13 +187,17 @@ export function EditPlanDayClient({
           );
         }
 
-        const showTargetAndUnit = NEEDS_TARGET_AND_UNIT.includes(
-          activity.valueType,
+        const showTargetAndUnit = NEEDS_TARGET_AND_UNIT.some(
+          (type) => type === activity.valueType,
         );
 
-        const showEstimatedDuration = NEEDS_ESTIMATED_DURATION.includes(
-          activity.valueType,
+        const showEstimatedDuration = SUPPORTS_ESTIMATED_DURATION.some(
+          (type) => type === activity.valueType,
         );
+
+        const options = activity.options
+          ?.map((option) => option.trim())
+          .filter((option) => option.length > 0);
 
         return {
           category: activity.category,
@@ -202,24 +205,28 @@ export function EditPlanDayClient({
           description: activity.description?.trim() || undefined,
           instructions: activity.instructions?.trim() || undefined,
           valueType: activity.valueType,
-          targetValue: showTargetAndUnit
-            ? activity.targetValue
-            : undefined,
+          targetValue: showTargetAndUnit ? activity.targetValue : undefined,
           unit: showTargetAndUnit
             ? activity.unit?.trim() || undefined
             : undefined,
           estimatedDurationMinutes: showEstimatedDuration
             ? activity.estimatedDurationMinutes
             : undefined,
-          scheduledTime: activity.scheduledTime || undefined,
+          scheduledTime: activity.scheduledTime?.trim() || undefined,
+          options: options?.length ? options : undefined,
+          scaleConfig:
+            activity.valueType === "scale"
+              ? activity.scaleConfig
+              : undefined,
           isRequired: activity.isRequired,
           order: index,
         };
       });
 
       const payload: UpdateNutritionistPlanDayDTO = {
-        title: values.title?.trim() || undefined,
-        description: values.description?.trim() || undefined,
+        title: values.title.trim(),
+        objective: values.objective?.trim() || undefined,
+        description: values.description.trim(),
         activities,
       };
 
@@ -252,9 +259,11 @@ export function EditPlanDayClient({
           <h2 className="text-xl font-bold text-slate-900">
             Invalid plan day
           </h2>
+
           <p className="mt-2 text-sm text-slate-500">
             The requested plan day is invalid.
           </p>
+
           <button
             type="button"
             onClick={() => router.push(`/nutritionist/plans/${planId}/days`)}
@@ -284,9 +293,10 @@ export function EditPlanDayClient({
             <p className="text-sm font-medium text-rose-600">
               Unable to load this plan day.
             </p>
+
             <button
               type="button"
-              onClick={() => router.refresh()}
+              onClick={() => void fetchPlanDay()}
               className="mt-4 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               Try again
@@ -296,6 +306,7 @@ export function EditPlanDayClient({
           <PlanDayForm
             control={control}
             register={register}
+            setValue={setValue}
             watch={watch}
             errors={errors}
             fieldArray={fieldArray}

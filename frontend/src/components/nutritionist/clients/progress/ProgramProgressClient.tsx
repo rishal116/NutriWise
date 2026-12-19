@@ -26,6 +26,7 @@ import { ProgressStatCard } from "./ProgressStatCard";
 import { ProgramDaysPanel } from "./ProgramDaysPanel";
 import { DayActivitiesPanel } from "./DayActivitiesPanel";
 import ClientHealthCard from "./ClientHealthCard";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const PAGE_SIZE = 10;
 
@@ -145,9 +146,7 @@ export function ProgramProgressClient({
       setHealth(result);
     } catch (error) {
       setHealthError(
-        error instanceof Error
-          ? error.message
-          : "Failed to load client health information.",
+        getErrorMessage(error),
       );
     } finally {
       setHealthLoading(false);

@@ -7,7 +7,8 @@ import challengeRoutes from "./challenge.route";
 import groupRoutes from "./group.route";
 import postRoutes from "./post.route";
 import publicHomepageRoutes from "./public-homepage.route";
-import publicSubscriptionRoutes from "./public-subscription.routes";
+import publicSubscriptionRoutes from "./public-subscription.route";
+import publicNutritionistReviewRoutes from "./nutri-review.route";
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use("/challenges", challengeRoutes);
 router.use("/groups", groupRoutes);
 router.use("/posts", postRoutes);
 router.use("/subscriptions", publicSubscriptionRoutes);
+router.use("/nutritionist-reviews", publicNutritionistReviewRoutes);
 
 export default router;

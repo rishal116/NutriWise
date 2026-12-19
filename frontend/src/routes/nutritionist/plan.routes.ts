@@ -11,6 +11,12 @@ export const NUTRITIONIST_PLAN_ROUTES = {
 
   DAYS: (planId: string) => `${NUTRITIONIST_BASE}/plans/${planId}/days`,
 
+  GENERATE_DAY: (planId: string) =>
+    `${NUTRITIONIST_BASE}/plans/${planId}/days/generate`,
+
   DAY_BY_NUMBER: (planId: string, dayNumber: number) =>
     `${NUTRITIONIST_BASE}/plans/${planId}/days/${dayNumber}`,
+
+  PUBLISH_DAY: (planId: string, dayNumber: number) =>
+    `${NUTRITIONIST_BASE}/plans/${planId}/days/${dayNumber}/publish`,
 } as const;

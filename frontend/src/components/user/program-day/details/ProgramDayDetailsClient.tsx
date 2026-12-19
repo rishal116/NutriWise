@@ -57,12 +57,11 @@ export default function ProgramDayDetailsClient({
         </div>
       )}
 
-      <ProgramDayHeader
-        dayNumber={day.dayNumber}
-        tracking={day.tracking}
-      />
+      <ProgramDayHeader dayNumber={day.dayNumber} tracking={day.tracking} />
 
       <ProgramDayActivityList
+        programId={programId}
+        dayId={day._id}
         activities={day.activities}
         tracking={day.tracking}
         pendingActivityId={pendingActivityId}

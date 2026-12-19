@@ -1,5 +1,5 @@
-
-
+import { AvailabilityStatus } from "../../../constants/nutritionist/profile/availability.constants";
+import { CoachLevel } from "../../../constants/nutritionist/profile/coach-level.constants";
 import { Language } from "../../../constants/nutritionist/profile/language.constants";
 import { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
 import {
@@ -7,10 +7,9 @@ import {
   IExperience,
   IQualification,
 } from "../../../models/nutritionistProfile.model";
-import { AvailabilityStatus, CoachLevel } from "../../../types/nutritionist.types";
 
 export interface NutritionistUserDTO {
-  id:string;
+  id: string;
   username: string;
   fullName: string;
   profileImage?: string;

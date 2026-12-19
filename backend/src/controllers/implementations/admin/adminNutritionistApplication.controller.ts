@@ -7,7 +7,7 @@ import { ADMIN_NUTRITIONIST_MESSAGES } from "../../../constants";
 import type { IAdminNutritionistApplicationController } from "../../interfaces/admin/IAdminNutritionistApplicationController";
 import type { IAdminNutritionistApplicationService } from "../../../services/interfaces/admin/IAdminNutritionistApplicationService";
 import type { AdminNutritionistApplicationListQueryDto } from "../../../dtos/admin/nutritionistApplication/admin-nutritionist-application-list-query.dto";
-import type { ApplicationStatus } from "../../../types/nutritionist.types";
+import { ApplicationStatus } from "../../../constants/nutritionist/profile/application.constants";
 
 @injectable()
 export class AdminNutritionistApplicationController implements IAdminNutritionistApplicationController {

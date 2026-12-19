@@ -1,16 +1,15 @@
 import type { Request, Response } from "express";
 import { inject, injectable } from "inversify";
-
 import { TYPES } from "../../../../types/types";
 import { asyncHandler } from "../../../../utils/asyncHandler";
 import { StatusCode } from "../../../../enums/statusCode.enum";
+import { sendResponse } from "../../../../utils/responseHandler";
 import type { INutriProgramProgressController } from "../../../interfaces/nutritionist/INutriProgramProgressController";
 import type { INutriProgramProgressService } from "../../../../services/interfaces/nutritionist/INutriProgramProgressService";
-
 import type { GetProgramOverviewDTO } from "../../../../dtos/nutritionist/program-progress/get-program-overview.dto";
 import type { GetProgramDaysDTO } from "../../../../dtos/nutritionist/program-progress/get-program-days.dto";
 import type { GetDayActivityResultsDTO } from "../../../../dtos/nutritionist/program-progress/get-day-activity-results.dto";
-import { sendResponse } from "../../../../utils/responseHandler";
+import { NUTRI_PROGRAM_PROGRESS_MESSAGES } from "../../../../constants/nutritionist/program/nutri-program-progress.messages";
 
 @injectable()
 export class NutriProgramProgressController implements INutriProgramProgressController {
@@ -32,11 +31,12 @@ export class NutriProgramProgressController implements INutriProgramProgressCont
       query,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Program progress overview retrieved successfully",
-      data: overview,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_PROGRAM_PROGRESS_MESSAGES.PROGRAM_OVERVIEW_RETRIEVED,
+      overview,
+    );
   });
 
   getProgramDays = asyncHandler(async (req: Request, res: Response) => {
@@ -55,11 +55,12 @@ export class NutriProgramProgressController implements INutriProgramProgressCont
       query,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Program days retrieved successfully",
-      data: days,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_PROGRAM_PROGRESS_MESSAGES.PROGRAM_DAYS_RETRIEVED,
+      days,
+    );
   });
 
   getDayActivityResults = asyncHandler(async (req: Request, res: Response) => {
@@ -77,10 +78,11 @@ export class NutriProgramProgressController implements INutriProgramProgressCont
         query,
       );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Day activity results retrieved successfully",
-      data: activities,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRI_PROGRAM_PROGRESS_MESSAGES.DAY_ACTIVITY_RESULTS_RETRIEVED,
+      activities,
+    );
   });
 }

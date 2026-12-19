@@ -10,7 +10,7 @@ import type { NutritionistCredentialsDTO } from "../../../dtos/nutritionist/prof
 import type { IUserRepository } from "../../../repositories/interfaces/user/account/IUserRepository";
 import type { INutritionistProfileRepository } from "../../../repositories/interfaces/nutritionist/INutriProfileRepository";
 
-import { NutritionistCredentialsMapper } from "../../../mappers/nutritionist/profile/nutritionist-credentials.mapper";
+import { NutritionistCredentialsMapper } from "../../../mappers/nutritionist/profile/nutri-credentials.mapper";
 
 @injectable()
 export class NutritionistCredentialsService {

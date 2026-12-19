@@ -1,7 +1,25 @@
 export const TYPES = {
-  IPublicSubscriptionController:Symbol.for("IPublicSubscriptionController"),
-  IPublicSubscriptionService:Symbol.for("IPublicSubscriptionService"),
-  IPublicSubscriptionRepository:Symbol.for("IPublicSubscriptionRepository"),
+  IPublicNutritionistReviewController:Symbol.for("IPublicNutritionistReviewController"),
+  INutritionistPlanDayGenerationController:Symbol.for("INutritionistPlanDayGenerationController"),
+  INutritionistPlanDayGenerationService: Symbol.for(
+    "INutritionistPlanDayGenerationService",
+  ),
+  IFeaturedNutritionistsRepository: Symbol.for(
+    "IFeaturedNutritionistsRepository",
+  ),
+  IPopularChallengesRepository: Symbol.for("IPopularChallengesRepository"),
+  IPublicCommunityGroupsRepository: Symbol.for(
+    "IPublicCommunityGroupsRepository",
+  ),
+  IUpcomingSessionsRepository: Symbol.for("IUpcomingSessionsRepository"),
+  ILatestCommunityPostsRepository: Symbol.for(
+    "ILatestCommunityPostsRepository",
+  ),
+  ILatestResourcesRepository: Symbol.for("ILatestResourcesRepository"),
+  ILatestTestimonialsRepository: Symbol.for("ILatestTestimonialsRepository"),
+  IPublicSubscriptionController: Symbol.for("IPublicSubscriptionController"),
+  IPublicSubscriptionService: Symbol.for("IPublicSubscriptionService"),
+  IPublicSubscriptionRepository: Symbol.for("IPublicSubscriptionRepository"),
   IProgramRecoveryActivationService: Symbol.for(
     "IProgramRecoveryActivationService",
   ),

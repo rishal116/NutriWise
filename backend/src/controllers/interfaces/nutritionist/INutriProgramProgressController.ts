@@ -1,21 +1,9 @@
-import type { Request, Response, NextFunction } from "express";
+import type { RequestHandler } from "express";
 
 export interface INutriProgramProgressController {
-  getProgramOverview(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): void;
+  getProgramOverview: RequestHandler;
 
-  getProgramDays(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): void;
+  getProgramDays: RequestHandler;
 
-  getDayActivityResults(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): void;
+  getDayActivityResults: RequestHandler;
 }

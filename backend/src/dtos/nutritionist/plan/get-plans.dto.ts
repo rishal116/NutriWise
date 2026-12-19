@@ -8,10 +8,12 @@ import {
   Min,
   MaxLength,
 } from "class-validator";
+
 import {
-  SPECIALIZATIONS,
-  type Specialization,
-} from "../../../constants/nutritionist/profile/specialization.constants";
+  PLAN_CATEGORIES,
+  type PlanCategory,
+} from "../../../constants/nutritionist/plan/plan-category.constants";
+
 import {
   PLAN_SORT,
   type PlanSort,
@@ -35,8 +37,8 @@ export class GetPlansDTO {
   search?: string;
 
   @IsOptional()
-  @IsEnum(SPECIALIZATIONS)
-  specialization?: Specialization;
+  @IsEnum(PLAN_CATEGORIES)
+  category?: PlanCategory;
 
   @IsOptional()
   @Type(() => Number)

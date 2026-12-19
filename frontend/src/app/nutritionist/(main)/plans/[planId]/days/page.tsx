@@ -9,7 +9,7 @@ interface PlanDaysPageProps {
 }
 
 export const metadata: Metadata = {
-  title: "Plan Days | NutriWise",
+  title: "Plan Days ",
   description: "View and manage your nutrition coaching plan days.",
   robots: {
     index: false,

@@ -1,3 +1,4 @@
+
 import { Plus } from "lucide-react";
 
 import type {
@@ -5,6 +6,7 @@ import type {
   FieldErrors,
   UseFieldArrayReturn,
   UseFormRegister,
+  UseFormSetValue,
   UseFormWatch,
 } from "react-hook-form";
 
@@ -25,6 +27,7 @@ import PlanDayEmptyActivities from "../ui/PlanDayEmptyActivities";
 interface ActivityListProps {
   control: Control<CreatePlanDayFormInput, unknown, CreatePlanDayFormValues>;
   register: UseFormRegister<CreatePlanDayFormInput>;
+  setValue: UseFormSetValue<CreatePlanDayFormInput>;
   watch: UseFormWatch<CreatePlanDayFormInput>;
   errors: FieldErrors<CreatePlanDayFormInput>;
   fieldArray: UseFieldArrayReturn<CreatePlanDayFormInput, "activities">;
@@ -36,6 +39,7 @@ interface ActivityListProps {
 export default function ActivityList({
   control,
   register,
+  setValue,
   watch,
   errors,
   fieldArray,
@@ -57,7 +61,9 @@ export default function ActivityList({
     <section className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Activities</h2>
+          <h2 className="text-base font-bold text-slate-900">
+            Activities
+          </h2>
 
           <p className="mt-1 text-xs text-slate-500">
             Add and arrange the activities scheduled for this day.
@@ -76,15 +82,22 @@ export default function ActivityList({
       </div>
 
       {errors.activities?.root?.message && (
-        <p className={PLAN_DAY_ERROR_CLASS}>{errors.activities.root.message}</p>
+        <p className={PLAN_DAY_ERROR_CLASS}>
+          {errors.activities.root.message}
+        </p>
       )}
 
       {typeof errors.activities?.message === "string" && (
-        <p className={PLAN_DAY_ERROR_CLASS}>{errors.activities.message}</p>
+        <p className={PLAN_DAY_ERROR_CLASS}>
+          {errors.activities.message}
+        </p>
       )}
 
       {fields.length === 0 ? (
-        <PlanDayEmptyActivities disabled={disabled} onAdd={addActivity} />
+        <PlanDayEmptyActivities
+          disabled={disabled}
+          onAdd={addActivity}
+        />
       ) : (
         <div className="space-y-4">
           {fields.map((field, index) => (
@@ -92,6 +105,7 @@ export default function ActivityList({
               key={field.id}
               control={control}
               register={register}
+              setValue={setValue}
               errors={errors}
               index={index}
               total={fields.length}

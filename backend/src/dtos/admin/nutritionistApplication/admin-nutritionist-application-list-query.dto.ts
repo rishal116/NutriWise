@@ -1,16 +1,8 @@
-import {
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from "class-validator";
-
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
 import {
   APPLICATION_STATUSES,
   ApplicationStatus,
-} from "../../../types/nutritionist.types";
+} from "../../../constants/nutritionist/profile/application.constants";
 
 export const ADMIN_NUTRITIONIST_APPLICATION_SORT_OPTIONS = [
   "newest",

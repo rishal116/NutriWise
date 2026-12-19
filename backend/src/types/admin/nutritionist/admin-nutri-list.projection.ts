@@ -1,6 +1,5 @@
-import { Types } from "mongoose";
-
-import type { CoachLevel } from "../../nutritionist.types";
+import type { Types } from "mongoose";
+import type { CoachLevel } from "../../../constants/nutritionist/profile/coach-level.constants";
 
 export interface IAdminNutritionistListProjection {
   _id: Types.ObjectId;
@@ -9,9 +8,7 @@ export interface IAdminNutritionistListProjection {
   email: string;
   username: string;
   profileImage?: string;
-  coachLevel: CoachLevel;
-  rating: number;
-  totalReviews: number;
   isBlocked: boolean;
+  coachLevel: CoachLevel;
   createdAt: Date;
 }

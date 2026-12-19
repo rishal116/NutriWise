@@ -1,9 +1,7 @@
-
 "use client";
 
+import { PlanStatus } from "@/constants/nutritionist/plan/plan.constants";
 import { Archive, Globe, Loader2, X } from "lucide-react";
-
-import type { PlanStatus } from "@/types/plan.types";
 
 interface PlanStatusConfirmDialogProps {
   status: PlanStatus;

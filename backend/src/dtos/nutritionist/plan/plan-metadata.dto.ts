@@ -1,7 +1,7 @@
 import { NutritionistPricingDTO } from "./nutritionist-pricing.dto";
-import { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
+import { PlanCategory } from "../../../constants/nutritionist/plan/plan-category.constants";
 
 export class PlanMetadataDTO {
   pricing!: NutritionistPricingDTO;
-  specializations!: Specialization[];
+  allowedCategories!: PlanCategory[];
 }

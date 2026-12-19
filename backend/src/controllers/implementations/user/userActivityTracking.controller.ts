@@ -7,6 +7,9 @@ import { StatusCode } from "../../../enums/statusCode.enum";
 import type { IUserActivityTrackingController } from "../../interfaces/user/IUserActivityTrackingController";
 import type { IUserActivityTrackingService } from "../../../services/interfaces/user/tracking/IUserActivityTrackingService";
 import type { UpdateActivityTrackingDTO } from "../../../dtos/user/tracking/update-activity-tracking.dto";
+import { sendResponse } from "../../../utils/responseHandler";
+import { ACTIVITY_TRACKING_MESSAGES } from "../../../constants/user/tracking/activity-tracking-messages.constants";
+import { CustomError } from "../../../utils/customError";
 
 @injectable()
 export class UserActivityTrackingController implements IUserActivityTrackingController {
@@ -26,11 +29,12 @@ export class UserActivityTrackingController implements IUserActivityTrackingCont
       activityId,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Activity started successfully",
-      data: tracking,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      ACTIVITY_TRACKING_MESSAGES.ACTIVITY_STARTED,
+      tracking,
+    );
   });
 
   updateActivity = asyncHandler(async (req: Request, res: Response) => {
@@ -46,11 +50,39 @@ export class UserActivityTrackingController implements IUserActivityTrackingCont
       data,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Activity tracking updated successfully",
-      data: tracking,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      ACTIVITY_TRACKING_MESSAGES.ACTIVITY_UPDATED,
+      tracking,
+    );
+  });
+
+  uploadActivityPhoto = asyncHandler(async (req: Request, res: Response) => {
+    const { programId, dayId, activityId } = req.params;
+    const userId = req.user!.userId;
+
+    if (!req.file) {
+      throw new CustomError(
+        ACTIVITY_TRACKING_MESSAGES.PHOTO_REQUIRED,
+        StatusCode.BAD_REQUEST,
+      );
+    }
+
+    const result = await this._userActivityTrackingService.uploadActivityPhoto(
+      userId,
+      programId,
+      dayId,
+      activityId,
+      req.file,
+    );
+
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      ACTIVITY_TRACKING_MESSAGES.ACTIVITY_PHOTO_UPLOADED,
+      result,
+    );
   });
 
   skipActivity = asyncHandler(async (req: Request, res: Response) => {
@@ -66,11 +98,12 @@ export class UserActivityTrackingController implements IUserActivityTrackingCont
       skippedReason,
     );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Activity skipped successfully",
-      data: tracking,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      ACTIVITY_TRACKING_MESSAGES.ACTIVITY_SKIPPED,
+      tracking,
+    );
   });
 
   getActivityTracking = asyncHandler(async (req: Request, res: Response) => {
@@ -84,13 +117,14 @@ export class UserActivityTrackingController implements IUserActivityTrackingCont
         activityId,
       );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: tracking
-        ? "Activity tracking retrieved successfully"
-        : "Activity tracking not found",
-      data: tracking,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      tracking
+        ? ACTIVITY_TRACKING_MESSAGES.ACTIVITY_RETRIEVED
+        : ACTIVITY_TRACKING_MESSAGES.ACTIVITY_NOT_FOUND,
+      tracking,
+    );
   });
 
   getDayActivityTracking = asyncHandler(async (req: Request, res: Response) => {
@@ -103,10 +137,11 @@ export class UserActivityTrackingController implements IUserActivityTrackingCont
         dayId,
       );
 
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Day activity tracking retrieved successfully",
-      data: tracking,
-    });
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      ACTIVITY_TRACKING_MESSAGES.DAY_TRACKING_RETRIEVED,
+      tracking,
+    );
   });
 }

@@ -1,53 +1,67 @@
 import { Request, Response } from "express";
-import { INutritionistApplicationService } from "../../../services/interfaces/nutritionist/INutriApplicationService";
-import { asyncHandler } from "../../../utils/asyncHandler";
 import { inject, injectable } from "inversify";
+
+import type { INutritionistApplicationService } from "../../../services/interfaces/nutritionist/INutriApplicationService";
+import type { INutritionistApplicationController } from "../../interfaces/nutritionist/INutriApplicationController";
+
+import { asyncHandler } from "../../../utils/asyncHandler";
+import { sendResponse } from "../../../utils/responseHandler";
+
 import { TYPES } from "../../../types/types";
 import { StatusCode } from "../../../enums/statusCode.enum";
-import { NutritionistFiles } from "../../../types/nutritionist-files.type";
-import { INutritionistApplicationController } from "../../interfaces/nutritionist/INutriApplicationController";
+
+import type { NutritionistFiles } from "../../../types/nutritionist-files.type";
+
+import { NUTRITIONIST_APPLICATION_MESSAGES } from "../../../constants/nutritionist/application/nutri-application.messages";
 
 @injectable()
 export class NutritionistApplicationController implements INutritionistApplicationController {
   constructor(
     @inject(TYPES.INutritionistApplicationService)
-    private _nutritionistAuthService: INutritionistApplicationService,
+    private _nutritionistApplicationService: INutritionistApplicationService,
   ) {}
 
   getApplicationDetails = asyncHandler(async (req: Request, res: Response) => {
     const { userId } = req.user!;
+
     const response =
-      await this._nutritionistAuthService.getApplicationDetails(userId);
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Details fetch successfully",
-      data: response,
-    });
+      await this._nutritionistApplicationService.getApplicationDetails(userId);
+
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRITIONIST_APPLICATION_MESSAGES.DETAILS_FETCHED,
+      response,
+    );
   });
 
   submitApplication = asyncHandler(async (req: Request, res: Response) => {
     const { userId } = req.user!;
 
-    const response = await this._nutritionistAuthService.submitApplication({
+    await this._nutritionistApplicationService.submitApplication({
       userId,
       body: req.body,
       files: req.files as NutritionistFiles,
     });
-    res.status(StatusCode.OK).json({
-      success: true,
-      message: "Details submitted successfully",
-      data: response,
-    });
+
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRITIONIST_APPLICATION_MESSAGES.SUBMITTED,
+    );
   });
 
   getApplicationStatus = asyncHandler(async (req: Request, res: Response) => {
     const { userId } = req.user!;
-    const dto =
-      await this._nutritionistAuthService.getApplicationStatus(userId);
-    res.status(StatusCode.OK).json({
-      messaage: "Resu",
-      success: true,
-      data: dto,
-    });
+
+    const response =
+      await this._nutritionistApplicationService.getApplicationStatus(userId);
+
+    return sendResponse(
+      res,
+      StatusCode.OK,
+      NUTRITIONIST_APPLICATION_MESSAGES.STATUS_FETCHED,
+      response,
+    );
   });
 }

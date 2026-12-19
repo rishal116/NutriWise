@@ -7,8 +7,7 @@ import {
   VALUE_TYPE_LABELS,
 } from "./program-day-details.utils";
 
-type ProgramDayActivity =
-  NutriProgramDayResponseDTO["activities"][number];
+type ProgramDayActivity = NutriProgramDayResponseDTO["activities"][number];
 
 interface ProgramDayActivityCardProps {
   activity: ProgramDayActivity;
@@ -76,6 +75,72 @@ export function ProgramDayActivityCard({
           </span>
         )}
       </div>
+
+      {(activity.valueType === "single_choice" ||
+        activity.valueType === "multiple_choice") &&
+        activity.options &&
+        activity.options.length > 0 && (
+          <div className="mt-4 border-t border-slate-200 pt-3">
+            <p className="mb-2 text-xs font-semibold text-slate-600">
+              Available options
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {activity.options.map((option, index) => (
+                <span
+                  key={`${option}-${index}`}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600"
+                >
+                  {option}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+      {activity.valueType === "scale" && activity.scaleConfig && (
+        <div className="mt-4 border-t border-slate-200 pt-3">
+          <p className="mb-2 text-xs font-semibold text-slate-600">
+            Scale range
+          </p>
+
+          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2">
+            <span className="text-sm font-bold text-emerald-700">
+              {activity.scaleConfig.min}
+            </span>
+
+            <span className="text-xs font-medium text-slate-400">to</span>
+
+            <span className="text-sm font-bold text-emerald-700">
+              {activity.scaleConfig.max}
+            </span>
+          </div>
+
+          {activity.scaleConfig.labels &&
+            activity.scaleConfig.labels.length > 0 && (
+              <div className="mt-3 space-y-2">
+                <p className="text-xs font-semibold text-slate-600">
+                  Scale labels
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {activity.scaleConfig.labels.map((label) => (
+                    <span
+                      key={label.value}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600"
+                    >
+                      <span className="font-bold text-emerald-700">
+                        {label.value}
+                      </span>
+                      <span className="mx-1 text-slate-300">·</span>
+                      {label.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+        </div>
+      )}
     </article>
   );
 }

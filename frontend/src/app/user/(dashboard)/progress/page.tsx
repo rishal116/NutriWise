@@ -24,48 +24,46 @@ type DayRange = 7 | 30 | 90;
 /* ── METRIC CONFIG ── */
 const METRICS = [
   {
-    key:        "weightProgress" as const,
-    label:      "Weight",
-    unit:       "kg",
-    icon:       Scale,
-    iconBg:     "bg-teal-100",
-    iconColor:  "text-teal-600",
+    key: "weightProgress" as const,
+    label: "Weight",
+    unit: "kg",
+    icon: Scale,
+    iconBg: "bg-teal-100",
+    iconColor: "text-teal-600",
     chartColor: "#0f9b8e",
     chartTitle: "Weight Trend",
   },
   {
-    key:        "bmiProgress" as const,
-    label:      "BMI",
-    unit:       "",
-    icon:       Activity,
-    iconBg:     "bg-purple-100",
-    iconColor:  "text-purple-500",
+    key: "bmiProgress" as const,
+    label: "BMI",
+    unit: "",
+    icon: Activity,
+    iconBg: "bg-purple-100",
+    iconColor: "text-purple-500",
     chartColor: "#7c4dff",
     chartTitle: "BMI Analysis",
   },
   {
-    key:        "waterProgress" as const,
-    label:      "Water",
-    unit:       "L",
-    icon:       Droplets,
-    iconBg:     "bg-blue-100",
-    iconColor:  "text-blue-500",
+    key: "waterProgress" as const,
+    label: "Water",
+    unit: "L",
+    icon: Droplets,
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-500",
     chartColor: "#1e88e5",
     chartTitle: "Hydration",
   },
   {
-    key:        "sleepProgress" as const,
-    label:      "Sleep",
-    unit:       "hrs",
-    icon:       Moon,
-    iconBg:     "bg-indigo-100",
-    iconColor:  "text-indigo-500",
+    key: "sleepProgress" as const,
+    label: "Sleep",
+    unit: "hrs",
+    icon: Moon,
+    iconBg: "bg-indigo-100",
+    iconColor: "text-indigo-500",
     chartColor: "#8b5cf6",
     chartTitle: "Rest Quality",
   },
 ] as const;
-
-type MetricKey = (typeof METRICS)[number]["key"];
 
 /* ── HELPERS ── */
 const getLatest = (arr?: { value: number }[]) =>
@@ -86,15 +84,15 @@ function StatCard({
   iconBg,
   iconColor,
 }: {
-  label:      string;
-  value:      number | null;
-  unit:       string;
-  delta:      number | null;
-  icon:       React.ElementType;
-  iconBg:     string;
-  iconColor:  string;
+  label: string;
+  value: number | null;
+  unit: string;
+  delta: number | null;
+  icon: React.ElementType;
+  iconBg: string;
+  iconColor: string;
 }) {
-  const isUp   = delta !== null && delta > 0;
+  const isUp = delta !== null && delta > 0;
   const isDown = delta !== null && delta < 0;
 
   return (
@@ -105,12 +103,17 @@ function StatCard({
           <Icon size={15} className={iconColor} />
         </div>
         {delta !== null && (
-          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-            isUp   ? "bg-red-50 text-red-500"
-            : isDown ? "bg-emerald-50 text-emerald-600"
-            : "bg-gray-100 text-gray-400"
-          }`}>
-            {isUp ? "↑" : isDown ? "↓" : "—"}&nbsp;{Math.abs(delta)}{unit}
+          <span
+            className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+              isUp
+                ? "bg-red-50 text-red-500"
+                : isDown
+                  ? "bg-emerald-50 text-emerald-600"
+                  : "bg-gray-100 text-gray-400"
+            }`}
+          >
+            {isUp ? "↑" : isDown ? "↓" : "—"}&nbsp;{Math.abs(delta)}
+            {unit}
           </span>
         )}
       </div>
@@ -125,7 +128,11 @@ function StatCard({
         {value !== null ? (
           <>
             {value}
-            {unit && <span className="text-sm font-medium text-gray-400 ml-1">{unit}</span>}
+            {unit && (
+              <span className="text-sm font-medium text-gray-400 ml-1">
+                {unit}
+              </span>
+            )}
           </>
         ) : (
           <span className="text-gray-300 font-medium text-xl">No data</span>
@@ -137,10 +144,10 @@ function StatCard({
 
 /* ── PAGE ── */
 export default function HealthProgressPage() {
-  const [data,    setData]    = useState<HealthProgressResponse | null>(null);
-  const [days,    setDays]    = useState<DayRange>(30);
+  const [data, setData] = useState<HealthProgressResponse | null>(null);
+  const [days, setDays] = useState<DayRange>(30);
   const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState(false);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -150,7 +157,7 @@ export default function HealthProgressPage() {
         setError(false);
         const res = await healthProgressService.getHealthProgress(days);
         console.log(res);
-        
+
         if (!cancelled) setData(res);
       } catch {
         if (!cancelled) setError(true);
@@ -159,7 +166,9 @@ export default function HealthProgressPage() {
       }
     }
     fetchData();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [days]);
 
   const isEmpty =
@@ -171,7 +180,6 @@ export default function HealthProgressPage() {
 
   return (
     <div className="font-sans pb-12 space-y-6">
-
       {/* ── PAGE HEADER ── */}
       <div className="relative bg-gradient-to-r from-emerald-600 to-teal-500 rounded-2xl px-7 py-9 text-white overflow-hidden">
         <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-14 -mt-14 blur-3xl pointer-events-none" />
@@ -294,21 +302,31 @@ export default function HealthProgressPage() {
                     </p>
                     {(() => {
                       const latest = getLatest(data[key]);
-                      const delta  = getDelta(data[key]);
-                      const isUp   = delta !== null && delta > 0;
+                      const delta = getDelta(data[key]);
+                      const isUp = delta !== null && delta > 0;
                       const isDown = delta !== null && delta < 0;
                       return latest !== null ? (
                         <div className="flex items-center gap-2">
                           <span className="text-base font-extrabold text-gray-900">
-                            {latest}{unit && <span className="text-xs font-medium text-gray-400 ml-0.5">{unit}</span>}
+                            {latest}
+                            {unit && (
+                              <span className="text-xs font-medium text-gray-400 ml-0.5">
+                                {unit}
+                              </span>
+                            )}
                           </span>
                           {delta !== null && (
-                            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
-                              isUp   ? "bg-red-50 text-red-500"
-                              : isDown ? "bg-emerald-50 text-emerald-600"
-                              : "bg-gray-100 text-gray-400"
-                            }`}>
-                              {isUp ? "↑" : isDown ? "↓" : "—"}{Math.abs(delta)}
+                            <span
+                              className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                                isUp
+                                  ? "bg-red-50 text-red-500"
+                                  : isDown
+                                    ? "bg-emerald-50 text-emerald-600"
+                                    : "bg-gray-100 text-gray-400"
+                              }`}
+                            >
+                              {isUp ? "↑" : isDown ? "↓" : "—"}
+                              {Math.abs(delta)}
                             </span>
                           )}
                         </div>
