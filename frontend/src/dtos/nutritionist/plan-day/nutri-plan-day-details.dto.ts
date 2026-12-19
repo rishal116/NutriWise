@@ -1,7 +1,7 @@
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
 import type { ProgramActivityCategory } from "@/constants/user/program/program-activity-category.constants";
-import type { CreationMethod } from "@/constants/shared/creation-method.constants";
-import type { PlanDayStatus } from "@/constants/nutritionist/plan/plan-day-status.constants";
+
+import type { ActivityScaleConfig } from "./nutri-plan-day-request.dto";
 
 export interface NutritionistPlanActivityDetailsDTO {
   id: string;
@@ -15,9 +15,9 @@ export interface NutritionistPlanActivityDetailsDTO {
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
   options?: string[];
+  scaleConfig?: ActivityScaleConfig;
   isRequired: boolean;
   order: number;
-  creationMethod: CreationMethod;
 }
 
 export interface NutritionistPlanDayDetailsDTO {
@@ -28,9 +28,6 @@ export interface NutritionistPlanDayDetailsDTO {
   objective?: string;
   description: string;
   activities: NutritionistPlanActivityDetailsDTO[];
-  creationMethod: CreationMethod;
-  status: PlanDayStatus;
-  approvedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

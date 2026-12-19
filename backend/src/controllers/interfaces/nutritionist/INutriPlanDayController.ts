@@ -5,5 +5,4 @@ export interface INutritionistPlanDayController {
   updatePlanDay: RequestHandler;
   browsePlanDays: RequestHandler;
   getPlanDayDetails: RequestHandler;
-  publishPlanDay: RequestHandler;
 }

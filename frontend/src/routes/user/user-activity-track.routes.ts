@@ -7,6 +7,9 @@ export const USER_ACTIVITY_TRACKING_ROUTES = {
   UPDATE: (programId: string, dayId: string, activityId: string) =>
     `${USER_BASE}/programs/${programId}/days/${dayId}/activities/${activityId}`,
 
+  UPLOAD_PHOTO: (programId: string, dayId: string, activityId: string) =>
+    `${USER_BASE}/programs/${programId}/days/${dayId}/activities/${activityId}/upload-photo`,
+
   SKIP: (programId: string, dayId: string, activityId: string) =>
     `${USER_BASE}/programs/${programId}/days/${dayId}/activities/${activityId}/skip`,
 

@@ -10,6 +10,8 @@ import type { ActivityAction } from "./program-day.types";
 import ActivityCard from "./ActivityCard";
 
 interface ProgramDayActivityListProps {
+  programId: string;
+  dayId: string;
   activities: UserProgramDayActivityResponseDTO[];
   tracking: UserProgramDayDetailsResponseDTO["tracking"];
   pendingActivityId: string | null;
@@ -20,6 +22,8 @@ interface ProgramDayActivityListProps {
 }
 
 export default function ProgramDayActivityList({
+  programId,
+  dayId,
   activities,
   tracking,
   pendingActivityId,
@@ -50,6 +54,8 @@ export default function ProgramDayActivityList({
           {sortedActivities.map((activity) => (
             <ActivityCard
               key={activity._id}
+              programId={programId}
+              dayId={dayId}
               activity={activity}
               isDayLocked={!tracking || tracking.isLocked}
               isPending={pendingActivityId === activity._id}

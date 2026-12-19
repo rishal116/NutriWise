@@ -105,6 +105,7 @@ export default function ActivityValueFields({
             inputMode="numeric"
             disabled={disabled}
             {...register(`activities.${index}.estimatedDurationMinutes`, {
+              shouldUnregister: true,
               setValueAs: (value: string) =>
                 value === "" ? undefined : Number(value),
               onChange: (event) => {

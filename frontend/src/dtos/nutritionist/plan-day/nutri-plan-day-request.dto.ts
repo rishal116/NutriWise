@@ -1,6 +1,17 @@
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
 import type { ProgramActivityCategory } from "@/constants/user/program/program-activity-category.constants";
 
+export interface ActivityScaleLabel {
+  value: number;
+  label: string;
+}
+
+export interface ActivityScaleConfig {
+  min: number;
+  max: number;
+  labels?: ActivityScaleLabel[];
+}
+
 export interface NutritionistPlanActivityDTO {
   category: ProgramActivityCategory;
   title: string;
@@ -12,6 +23,7 @@ export interface NutritionistPlanActivityDTO {
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
   options?: string[];
+  scaleConfig?: ActivityScaleConfig;
   isRequired: boolean;
   order: number;
 }

@@ -1,4 +1,9 @@
 export const TYPES = {
+  IPublicNutritionistReviewController:Symbol.for("IPublicNutritionistReviewController"),
+  INutritionistPlanDayGenerationController:Symbol.for("INutritionistPlanDayGenerationController"),
+  INutritionistPlanDayGenerationService: Symbol.for(
+    "INutritionistPlanDayGenerationService",
+  ),
   IFeaturedNutritionistsRepository: Symbol.for(
     "IFeaturedNutritionistsRepository",
   ),

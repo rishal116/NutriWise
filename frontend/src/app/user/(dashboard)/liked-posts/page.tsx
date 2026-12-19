@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Heart, LoaderCircle, MessageCircle, RefreshCw } from "lucide-react";
+import { Heart, LoaderCircle, RefreshCw } from "lucide-react";
 
 import { userLikedPostService } from "@/services/user/user-liked-post.service";
 import type { UserLikedPostResponseDTO } from "@/dtos/user/post/user-liked-post-response.dto";
@@ -21,56 +21,59 @@ export default function LikedPostsPage() {
 
   const requestIdRef = useRef(0);
 
-  const fetchPosts = useCallback(async (loadMore = false) => {
-    const requestId = ++requestIdRef.current;
+  const fetchPosts = useCallback(
+    async (loadMore = false) => {
+      const requestId = ++requestIdRef.current;
 
-    if (loadMore) {
-      setIsLoadingMore(true);
-    } else {
-      setIsLoading(true);
-      setError(null);
-    }
-
-    try {
-      const query: PostListQueryDTO = {
-        limit: PAGE_SIZE,
-        sortBy: "latest",
-        ...(loadMore && nextCursor ? { cursor: nextCursor } : {}),
-      };
-
-      const response = await userLikedPostService.browseMyLikedPosts(query);
-
-      if (requestId !== requestIdRef.current) return;
-
-      if (!response.success || !response.data) {
-        throw new Error(response.message || "Unable to load liked posts.");
+      if (loadMore) {
+        setIsLoadingMore(true);
+      } else {
+        setIsLoading(true);
+        setError(null);
       }
 
-      const { items, nextCursor: cursor, hasMore: more } = response.data;
+      try {
+        const query: PostListQueryDTO = {
+          limit: PAGE_SIZE,
+          sortBy: "latest",
+          ...(loadMore && nextCursor ? { cursor: nextCursor } : {}),
+        };
 
-      setPosts((current) => {
-        if (!loadMore) return items;
+        const response = await userLikedPostService.browseMyLikedPosts(query);
 
-        const existingIds = new Set(current.map((post) => post._id));
-        return [
-          ...current,
-          ...items.filter((post) => !existingIds.has(post._id)),
-        ];
-      });
+        if (requestId !== requestIdRef.current) return;
 
-      setNextCursor(cursor);
-      setHasMore(more);
-    } catch {
-      if (requestId === requestIdRef.current) {
-        setError("Unable to load liked posts. Please try again.");
+        if (!response.success || !response.data) {
+          throw new Error(response.message || "Unable to load liked posts.");
+        }
+
+        const { items, nextCursor: cursor, hasMore: more } = response.data;
+
+        setPosts((current) => {
+          if (!loadMore) return items;
+
+          const existingIds = new Set(current.map((post) => post._id));
+          return [
+            ...current,
+            ...items.filter((post) => !existingIds.has(post._id)),
+          ];
+        });
+
+        setNextCursor(cursor);
+        setHasMore(more);
+      } catch {
+        if (requestId === requestIdRef.current) {
+          setError("Unable to load liked posts. Please try again.");
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          setIsLoading(false);
+          setIsLoadingMore(false);
+        }
       }
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setIsLoading(false);
-        setIsLoadingMore(false);
-      }
-    }
-  }, [nextCursor]);
+    },
+    [nextCursor],
+  );
 
   useEffect(() => {
     void fetchPosts();
@@ -104,9 +107,7 @@ export default function LikedPostsPage() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Liked Posts
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900">Liked Posts</h1>
             <p className="mt-1 text-sm text-gray-500">
               Posts you have liked from the community.
             </p>

@@ -2,8 +2,7 @@ import type { Types } from "mongoose";
 
 import type { ProgramActivityCategory } from "../../../constants/user/program/program-activity-category.constants";
 import type { ActivityValueType } from "../../../constants/user/program/activity-value-type.constants";
-import type { CreationMethod } from "../../../constants/shared/creation-method.constants";
-import type { PlanDayStatus } from "../../../constants/nutritionist/plan/plan-day-status.constants";
+import type { IActivityScaleConfig } from "../../../models/nutritionistPlanDay.model";
 
 export interface NutritionistPlanActivityDetailsProjection {
   _id: Types.ObjectId;
@@ -17,9 +16,9 @@ export interface NutritionistPlanActivityDetailsProjection {
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
   options?: string[];
+  scaleConfig?: IActivityScaleConfig;
   isRequired: boolean;
   order: number;
-  creationMethod: CreationMethod;
 }
 
 export interface NutritionistPlanDayDetailsProjection {
@@ -30,9 +29,6 @@ export interface NutritionistPlanDayDetailsProjection {
   objective?: string;
   description: string;
   activities: NutritionistPlanActivityDetailsProjection[];
-  creationMethod: CreationMethod;
-  status: PlanDayStatus;
-  approvedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -75,8 +75,11 @@ export const buildProgramDayDetailsPipeline = (
                 valueType: "$$activity.valueType",
                 targetValue: "$$activity.targetValue",
                 unit: "$$activity.unit",
-                estimatedDurationMinutes: "$$activity.estimatedDurationMinutes",
+                estimatedDurationMinutes:
+                  "$$activity.estimatedDurationMinutes",
                 scheduledTime: "$$activity.scheduledTime",
+                options: "$$activity.options",
+                scaleConfig: "$$activity.scaleConfig",
                 isRequired: "$$activity.isRequired",
                 order: "$$activity.order",
 

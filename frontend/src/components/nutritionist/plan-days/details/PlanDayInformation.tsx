@@ -1,3 +1,4 @@
+
 import { CalendarClock, FileText, Target } from "lucide-react";
 
 interface PlanDayInformationProps {
@@ -6,7 +7,6 @@ interface PlanDayInformationProps {
   description: string;
   createdAt: Date;
   updatedAt: Date;
-  approvedAt?: Date;
 }
 
 function formatDate(value?: Date): string {
@@ -33,7 +33,6 @@ export function PlanDayInformation({
   description,
   createdAt,
   updatedAt,
-  approvedAt,
 }: PlanDayInformationProps) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -54,7 +53,7 @@ export function PlanDayInformation({
           </p>
         </div>
 
-        {objective && (
+        {objective?.trim() && (
           <div>
             <div className="flex items-center gap-2">
               <Target className="h-4 w-4 text-emerald-600" />
@@ -77,7 +76,7 @@ export function PlanDayInformation({
           </p>
         </div>
 
-        <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
           <div className="flex items-start gap-3">
             <CalendarClock className="mt-0.5 h-4 w-4 text-slate-400" />
             <div>
@@ -99,20 +98,6 @@ export function PlanDayInformation({
               </p>
             </div>
           </div>
-
-          {approvedAt && (
-            <div className="flex items-start gap-3">
-              <CalendarClock className="mt-0.5 h-4 w-4 text-emerald-600" />
-              <div>
-                <p className="text-xs font-medium text-slate-400">
-                  Published on
-                </p>
-                <p className="mt-1 text-sm font-semibold text-emerald-700">
-                  {formatDate(approvedAt)}
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>

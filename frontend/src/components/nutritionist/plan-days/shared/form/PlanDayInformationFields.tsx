@@ -28,9 +28,7 @@ export default function PlanDayInformationFields({
   return (
     <section className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
       <div>
-        <h2 className="text-base font-bold text-slate-900">
-          Day Information
-        </h2>
+        <h2 className="text-base font-bold text-slate-900">Day Information</h2>
         <p className="mt-1 text-xs text-slate-500">
           Provide the title, objective, and description for this day.
         </p>
@@ -49,27 +47,20 @@ export default function PlanDayInformationFields({
             max={hasDuration ? durationDays : undefined}
             step={1}
             disabled={disabled || !hasDuration}
-            {...register("dayNumber", { valueAsNumber: true })}
+            {...register("dayNumber", {
+              setValueAs: (value: unknown) => {
+                if (value === "" || value == null) {
+                  return undefined;
+                }
+
+                const numberValue = Number(value);
+
+                return Number.isFinite(numberValue) ? numberValue : undefined;
+              },
+            })}
             onKeyDown={(event) => {
               if (["e", "E", "+", "-", "."].includes(event.key)) {
                 event.preventDefault();
-              }
-            }}
-            onChange={(event) => {
-              const value = event.target.value;
-
-              if (value === "") {
-                return;
-              }
-
-              const number = Number(value);
-
-              if (
-                !Number.isInteger(number) ||
-                number < 1 ||
-                (hasDuration && number > durationDays)
-              ) {
-                event.target.value = "";
               }
             }}
             className={PLAN_DAY_INPUT_CLASS}
@@ -87,9 +78,7 @@ export default function PlanDayInformationFields({
           </p>
 
           {errors.dayNumber && (
-            <p className={PLAN_DAY_ERROR_CLASS}>
-              {errors.dayNumber.message}
-            </p>
+            <p className={PLAN_DAY_ERROR_CLASS}>{errors.dayNumber.message}</p>
           )}
         </div>
       )}
@@ -116,7 +105,8 @@ export default function PlanDayInformationFields({
 
       <div>
         <label htmlFor="dayObjective" className={PLAN_DAY_LABEL_CLASS}>
-          Objective <span className="font-normal text-slate-400">(optional)</span>
+          Objective{" "}
+          <span className="font-normal text-slate-400">(optional)</span>
         </label>
 
         <textarea
@@ -130,9 +120,7 @@ export default function PlanDayInformationFields({
         />
 
         {errors.objective && (
-          <p className={PLAN_DAY_ERROR_CLASS}>
-            {errors.objective.message}
-          </p>
+          <p className={PLAN_DAY_ERROR_CLASS}>{errors.objective.message}</p>
         )}
       </div>
 
@@ -152,9 +140,7 @@ export default function PlanDayInformationFields({
         />
 
         {errors.description && (
-          <p className={PLAN_DAY_ERROR_CLASS}>
-            {errors.description.message}
-          </p>
+          <p className={PLAN_DAY_ERROR_CLASS}>{errors.description.message}</p>
         )}
       </div>
     </section>

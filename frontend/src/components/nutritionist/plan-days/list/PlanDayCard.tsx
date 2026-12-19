@@ -7,11 +7,6 @@ interface PlanDayCardProps {
   onClick: (dayNumber: number) => void;
 }
 
-const STATUS_STYLES = {
-  draft: "bg-slate-100 text-slate-600",
-  published: "bg-emerald-100 text-emerald-700",
-} as const;
-
 export default function PlanDayCard({ day, onClick }: PlanDayCardProps) {
   return (
     <button
@@ -29,14 +24,6 @@ export default function PlanDayCard({ day, onClick }: PlanDayCardProps) {
             {day.title}
           </p>
         </div>
-
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${
-            STATUS_STYLES[day.status]
-          }`}
-        >
-          {day.status}
-        </span>
       </div>
 
       {day.objective && (

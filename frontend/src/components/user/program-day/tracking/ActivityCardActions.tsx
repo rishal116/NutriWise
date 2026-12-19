@@ -1,4 +1,3 @@
-
 import { Check, Loader2, Play, SkipForward } from "lucide-react";
 
 import { UserActivityTrackingStatus } from "@/types/user/program/user-program-day.types";

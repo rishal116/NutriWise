@@ -15,7 +15,7 @@ import type { ProgramActivityCategory } from "@/constants/user/program/program-a
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
 
 import {
-  NEEDS_ESTIMATED_DURATION,
+  SUPPORTS_ESTIMATED_DURATION,
   NEEDS_TARGET_AND_UNIT,
 } from "@/constants/nutritionist/plan-day/plan-day-form.constants";
 
@@ -56,10 +56,12 @@ export default function ActivityCard({
   onRemove,
 }: ActivityCardProps) {
   const showTargetAndUnit =
-    valueType !== undefined && NEEDS_TARGET_AND_UNIT.includes(valueType);
+    valueType !== undefined &&
+    NEEDS_TARGET_AND_UNIT.some((type) => type === valueType);
 
   const showEstimatedDuration =
-    valueType !== undefined && NEEDS_ESTIMATED_DURATION.includes(valueType);
+    valueType !== undefined &&
+    SUPPORTS_ESTIMATED_DURATION.some((type) => type === valueType);
 
   return (
     <article className="space-y-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">

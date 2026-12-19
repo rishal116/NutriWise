@@ -1,18 +1,15 @@
-import { Request, Response, NextFunction } from "express";
+import type { RequestHandler } from "express";
 
 export interface IUserActivityTrackingController {
-  startActivity: (req: Request, res: Response, next: NextFunction) => void;
+  startActivity: RequestHandler;
 
-  updateActivity: (req: Request, res: Response, next: NextFunction) => void;
-  skipActivity: (req: Request, res: Response, next: NextFunction) => void;
-  getActivityTracking: (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => void;
-  getDayActivityTracking: (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => void;
+  updateActivity: RequestHandler;
+
+  uploadActivityPhoto: RequestHandler;
+
+  skipActivity: RequestHandler;
+
+  getActivityTracking: RequestHandler;
+
+  getDayActivityTracking: RequestHandler;
 }

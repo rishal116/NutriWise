@@ -17,6 +17,7 @@ import type { AdminPlanListItemDTO } from "@/dtos/admin/plan/admin-plan-list-ite
 import type { AdminPlanListQueryDTO } from "@/dtos/admin/plan/admin-plan-list-query.dto";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
+import Image from "next/image";
 
 const LIMIT = 12;
 
@@ -288,10 +289,12 @@ export default function AdminPlanList() {
                       <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-admin-accent-soft text-xs font-semibold text-admin-accent">
                           {plan.nutritionist.profileImage ? (
-                            <img
+                            <Image
                               src={plan.nutritionist.profileImage}
-                              alt=""
-                              className="h-full w-full object-cover"
+                              alt={`${plan.nutritionist.fullName}'s profile`}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
                             />
                           ) : (
                             plan.nutritionist.fullName.slice(0, 2).toUpperCase()

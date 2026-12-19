@@ -1,4 +1,4 @@
-import { ApplicationStatus } from "../../../types/nutritionist.types";
+import { ApplicationStatus } from "@/constants/nutritionist/profile/application.constants";
 
 export interface AdminNutritionistApplicationListItemDto {
   id: string;

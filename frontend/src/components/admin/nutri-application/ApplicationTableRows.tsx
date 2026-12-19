@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 
 import type { AdminNutritionistApplicationListItemDto } from "@/dtos/admin/nutritionistApplication/admin-nutritionist-application-list-item.dto";
-import type { ApplicationStatus } from "@/types/nutritionist.types";
 
 import UserAvatar from "../user/UserAvatar";
 import { formatDate, STATUS_STYLES } from "./application-table.utils";
+import { ApplicationStatus } from "@/constants/nutritionist/profile/application.constants";
 
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
@@ -60,10 +60,7 @@ export default function ApplicationTableRows({
         <tbody className="divide-y divide-admin-border">
           {!isLoading && applications.length === 0 ? (
             <tr>
-              <td
-                colSpan={5}
-                className="py-12 text-center text-admin-muted"
-              >
+              <td colSpan={5} className="py-12 text-center text-admin-muted">
                 No applications found
               </td>
             </tr>

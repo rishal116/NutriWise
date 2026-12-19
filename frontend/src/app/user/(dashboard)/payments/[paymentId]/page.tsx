@@ -52,20 +52,6 @@ function formatAmount(amount: number, currency: string): string {
   }
 }
 
-function formatDate(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Unavailable";
-  }
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
 function formatDateTime(value: string): string {
   const date = new Date(value);
 
@@ -82,7 +68,9 @@ function formatDateTime(value: string): string {
   }).format(date);
 }
 
-function formatResourceType(resourceType: UserPaymentDTO["resourceType"]): string {
+function formatResourceType(
+  resourceType: UserPaymentDTO["resourceType"],
+): string {
   const labels: Record<UserPaymentDTO["resourceType"], string> = {
     nutritionist_plan: "Nutritionist plan",
     consultation_session: "Consultation session",
@@ -300,9 +288,7 @@ export default function PaymentDetailsPage() {
 
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-sm text-gray-600">
-                    Refunded amount
-                  </span>
+                  <span className="text-sm text-gray-600">Refunded amount</span>
                   <span className="font-semibold text-gray-900">
                     {formatAmount(payment.refundedAmount, payment.currency)}
                   </span>

@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+
 import type { NutriProgramDayResponseDTO } from "@/dtos/nutritionist/program-day/nutri-program-day-response.dto";
 
 import { ProgramDayActivityCard } from "./ProgramDayActivityCard";
@@ -9,8 +11,9 @@ interface ProgramDayActivityListProps {
 export function ProgramDayActivityList({
   activities,
 }: ProgramDayActivityListProps) {
-  const sortedActivities = [...activities].sort(
-    (first, second) => first.order - second.order,
+  const sortedActivities = useMemo(
+    () => [...activities].sort((first, second) => first.order - second.order),
+    [activities],
   );
 
   return (

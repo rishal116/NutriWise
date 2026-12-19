@@ -1,5 +1,5 @@
 import { injectable } from "inversify";
-import { ClientSession, Types } from "mongoose";
+import { Types } from "mongoose";
 import { BaseRepository } from "../common/base.repository";
 import { IConversationMemberRepository } from "../../interfaces/chat/IConversationMemberRepository";
 import {

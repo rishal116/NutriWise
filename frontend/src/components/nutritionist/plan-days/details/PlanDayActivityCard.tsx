@@ -6,7 +6,7 @@ import {
   ListOrdered,
   MessageSquareText,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   ListChecks,
 } from "lucide-react";
 
@@ -21,9 +21,7 @@ interface PlanDayActivityCardProps {
   activity: NutritionistPlanActivityDetailsDTO;
 }
 
-export function PlanDayActivityCard({
-  activity,
-}: PlanDayActivityCardProps) {
+export function PlanDayActivityCard({ activity }: PlanDayActivityCardProps) {
   const categoryLabel = CATEGORY_LABELS[activity.category];
   const valueTypeLabel = VALUE_TYPE_LABELS[activity.valueType];
 
@@ -44,11 +42,6 @@ export function PlanDayActivityCard({
               }`}
             >
               {activity.isRequired ? "Required" : "Optional"}
-            </span>
-
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-600">
-              <Sparkles className="h-3 w-3" />
-              {activity.creationMethod === "ai" ? "AI generated" : "Manual"}
             </span>
           </div>
 
@@ -101,6 +94,41 @@ export function PlanDayActivityCard({
                   {option}
                 </span>
               ))}
+            </div>
+          </div>
+        )}
+
+        {activity.scaleConfig && (
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-emerald-600" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Scale configuration
+              </h4>
+            </div>
+
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+              <p className="text-sm font-semibold text-slate-800">
+                Range: {activity.scaleConfig.min} – {activity.scaleConfig.max}
+              </p>
+
+              {activity.scaleConfig.labels &&
+                activity.scaleConfig.labels.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {activity.scaleConfig.labels.map((label) => (
+                      <span
+                        key={`${activity.id}-scale-${label.value}`}
+                        className="rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm text-slate-700"
+                      >
+                        <span className="font-bold text-emerald-700">
+                          {label.value}
+                        </span>
+                        {" — "}
+                        {label.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
             </div>
           </div>
         )}

@@ -1,15 +1,13 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type {
   UserProgramDayActivityResponseDTO,
   UserProgramDayDetailsResponseDTO,
 } from "@/dtos/user/program-day/user-program-day-details.dto";
-
 import type { UpdateActivityTrackingDTO } from "@/dtos/user/tracking/update-activity-tracking.dto";
 
 import { userProgramDayService } from "@/services/user/user-program-day.service";
-import { userActivityTrackingService } from "@/services/user/userActivityTracking.service";
+import { userActivityTrackingService } from "@/services/user/user-activity-tracking.service";
 
 import { UserActivityTrackingStatus } from "@/types/user/program/user-program-day.types";
 
@@ -38,11 +36,13 @@ export function useProgramDay({ params }: UseProgramDayParams) {
   const loadDay = useCallback(async (id: string, number: number) => {
     const response = await userProgramDayService.getDayDetails(id, number);
 
-    if (!response.data) {
-      throw new Error("Program day response did not contain data");
+    if (!response.success || !response.data) {
+      throw new Error(response.message || "Failed to load program day");
     }
 
-    setDay(response.data);
+    if (isMountedRef.current) {
+      setDay(response.data);
+    }
   }, []);
 
   useEffect(() => {
@@ -65,8 +65,8 @@ export function useProgramDay({ params }: UseProgramDayParams) {
 
         const response = await userProgramDayService.getDayDetails(id, number);
 
-        if (!response.data) {
-          throw new Error("Program day response did not contain data");
+        if (!response.success || !response.data) {
+          throw new Error(response.message || "Failed to load program day");
         }
 
         if (active) {
@@ -99,12 +99,11 @@ export function useProgramDay({ params }: UseProgramDayParams) {
       action: ActivityAction,
     ) => {
       if (
-        !day ||
-        !day.tracking ||
+        !day?.tracking ||
         day.tracking.isLocked ||
         pendingActivityId !== null ||
-        (activity.tracking.status === UserActivityTrackingStatus.COMPLETED &&
-          action.type !== "start")
+        activity.tracking.status === UserActivityTrackingStatus.COMPLETED ||
+        activity.tracking.status === UserActivityTrackingStatus.SKIPPED
       ) {
         return;
       }
@@ -145,7 +144,7 @@ export function useProgramDay({ params }: UseProgramDayParams) {
                       value: action.value,
                     }),
                     startedAt: item.tracking.startedAt ?? now,
-                    completedAt: now,
+                    completedAt: item.tracking.completedAt ?? now,
                     skippedReason: undefined,
                   }
                 : {}),
@@ -163,11 +162,15 @@ export function useProgramDay({ params }: UseProgramDayParams) {
 
       try {
         if (action.type === "start") {
-          await userActivityTrackingService.startActivity(
+          const response = await userActivityTrackingService.startActivity(
             programId,
             previousDay._id,
             activity._id,
           );
+
+          if (!response.success) {
+            throw new Error(response.message);
+          }
         } else if (action.type === "complete") {
           const payload: UpdateActivityTrackingDTO = {
             status: UserActivityTrackingStatus.COMPLETED,
@@ -176,19 +179,27 @@ export function useProgramDay({ params }: UseProgramDayParams) {
             }),
           };
 
-          await userActivityTrackingService.updateActivity(
+          const response = await userActivityTrackingService.updateActivity(
             programId,
             previousDay._id,
             activity._id,
             payload,
           );
+
+          if (!response.success) {
+            throw new Error(response.message);
+          }
         } else {
-          await userActivityTrackingService.skipActivity(
+          const response = await userActivityTrackingService.skipActivity(
             programId,
             previousDay._id,
             activity._id,
             action.skippedReason,
           );
+
+          if (!response.success) {
+            throw new Error(response.message);
+          }
         }
 
         const response = await userProgramDayService.getDayDetails(
@@ -196,8 +207,8 @@ export function useProgramDay({ params }: UseProgramDayParams) {
           dayNumber,
         );
 
-        if (!response.data) {
-          throw new Error("Program day response did not contain data");
+        if (!response.success || !response.data) {
+          throw new Error(response.message || "Failed to refresh program day");
         }
 
         if (isMountedRef.current) {

@@ -1,18 +1,15 @@
+import { AvailabilityStatus } from "@/constants/nutritionist/profile/availability.constants";
+import { CoachLevel } from "@/constants/nutritionist/profile/coach-level.constants";
+import { Language } from "@/constants/nutritionist/profile/language.constants";
+import { Specialization } from "@/constants/nutritionist/profile/specialization.constants";
 import {
   QualificationDto,
   ExperienceDto,
   CertificationDto,
 } from "@/dtos/nutritionist/application/nutritionist-application-details.dto";
 
-import {
-  AvailabilityStatus,
-  CoachLevel,
-  Language,
-  Specialization,
-} from "@/types/nutritionist.types";
-
 export interface NutritionistProfileSummaryDTO {
-  id:string;
+  id: string;
   username: string;
   fullName: string;
   profileImage?: string;

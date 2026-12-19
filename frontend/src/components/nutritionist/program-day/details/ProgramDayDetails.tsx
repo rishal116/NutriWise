@@ -93,6 +93,38 @@ export function ProgramDayDetails({
           <>
             <ProgramDayHeader dayNumber={day.dayNumber} onEdit={handleEdit} />
 
+            {(day.title || day.objective || day.description) && (
+              <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                {day.title && (
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {day.title}
+                  </h2>
+                )}
+
+                {day.objective && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-700">
+                      Objective
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                      {day.objective}
+                    </p>
+                  </div>
+                )}
+
+                {day.description && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-700">
+                      Description
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                      {day.description}
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
             <ProgramDayActivityList activities={day.activities} />
           </>
         )}

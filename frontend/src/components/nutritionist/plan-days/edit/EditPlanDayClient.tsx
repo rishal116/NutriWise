@@ -21,8 +21,8 @@ import {
 } from "@/schemas/nutritionist/plan-day/nutritionist-plan-day.schema";
 
 import {
-  NEEDS_ESTIMATED_DURATION,
   NEEDS_TARGET_AND_UNIT,
+  SUPPORTS_ESTIMATED_DURATION,
 } from "@/constants/nutritionist/plan-day/plan-day-form.constants";
 
 import { getErrorMessage } from "@/utils/getErrorMessage";
@@ -55,6 +55,7 @@ function mapDetailsToForm(
       estimatedDurationMinutes: activity.estimatedDurationMinutes,
       scheduledTime: activity.scheduledTime ?? "",
       options: activity.options ?? [],
+      scaleConfig: activity.scaleConfig,
       isRequired: activity.isRequired,
       order: activity.order,
     })),
@@ -121,7 +122,6 @@ export function EditPlanDayClient({
       reset(mapDetailsToForm(day));
     } catch (error: unknown) {
       setLoadError(true);
-
       toast.error(getErrorMessage(error) || "Couldn't load this plan day.");
     } finally {
       setLoading(false);
@@ -134,7 +134,15 @@ export function EditPlanDayClient({
 
   const applyValueTypeChange = useCallback(
     (index: number, valueType: ActivityValueType) => {
-      if (!NEEDS_TARGET_AND_UNIT.includes(valueType)) {
+      const requiresTargetAndUnit = NEEDS_TARGET_AND_UNIT.some(
+        (type) => type === valueType,
+      );
+
+      const supportsEstimatedDuration = SUPPORTS_ESTIMATED_DURATION.some(
+        (type) => type === valueType,
+      );
+
+      if (!requiresTargetAndUnit) {
         setValue(`activities.${index}.targetValue`, undefined, {
           shouldDirty: true,
         });
@@ -144,9 +152,16 @@ export function EditPlanDayClient({
         });
       }
 
-      if (!NEEDS_ESTIMATED_DURATION.includes(valueType)) {
+      if (!supportsEstimatedDuration) {
         setValue(`activities.${index}.estimatedDurationMinutes`, undefined, {
           shouldDirty: true,
+        });
+      }
+
+      if (valueType !== "scale") {
+        setValue(`activities.${index}.scaleConfig`, undefined, {
+          shouldDirty: true,
+          shouldValidate: true,
         });
       }
     },
@@ -172,12 +187,12 @@ export function EditPlanDayClient({
           );
         }
 
-        const showTargetAndUnit = NEEDS_TARGET_AND_UNIT.includes(
-          activity.valueType,
+        const showTargetAndUnit = NEEDS_TARGET_AND_UNIT.some(
+          (type) => type === activity.valueType,
         );
 
-        const showEstimatedDuration = NEEDS_ESTIMATED_DURATION.includes(
-          activity.valueType,
+        const showEstimatedDuration = SUPPORTS_ESTIMATED_DURATION.some(
+          (type) => type === activity.valueType,
         );
 
         const options = activity.options
@@ -199,6 +214,10 @@ export function EditPlanDayClient({
             : undefined,
           scheduledTime: activity.scheduledTime?.trim() || undefined,
           options: options?.length ? options : undefined,
+          scaleConfig:
+            activity.valueType === "scale"
+              ? activity.scaleConfig
+              : undefined,
           isRequired: activity.isRequired,
           order: index,
         };
@@ -237,7 +256,9 @@ export function EditPlanDayClient({
     return (
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <div className="text-center">
-          <h2 className="text-xl font-bold text-slate-900">Invalid plan day</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            Invalid plan day
+          </h2>
 
           <p className="mt-2 text-sm text-slate-500">
             The requested plan day is invalid.
@@ -258,7 +279,10 @@ export function EditPlanDayClient({
   return (
     <div className="min-h-screen bg-slate-50/70">
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <EditPlanDayHeader dayNumber={parsedDayNumber} onBack={goBack} />
+        <EditPlanDayHeader
+          dayNumber={parsedDayNumber}
+          onBack={goBack}
+        />
 
         {loading ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">

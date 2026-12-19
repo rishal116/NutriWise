@@ -34,26 +34,33 @@ export function useCursorInfiniteScroll<T>({
   const fetchPageRef = useRef(fetchPage);
   fetchPageRef.current = fetchPage;
 
-  const load = useCallback(async (nextCursor: string | null, isInitial: boolean) => {
-    if (isFetchingRef.current) return;
-    isFetchingRef.current = true;
-    if (isInitial) setIsLoading(true);
-    else setIsLoadingMore(true);
-    setError(null);
+  const load = useCallback(
+    async (nextCursor: string | null, isInitial: boolean) => {
+      if (isFetchingRef.current) return;
+      isFetchingRef.current = true;
+      if (isInitial) setIsLoading(true);
+      else setIsLoadingMore(true);
+      setError(null);
 
-    try {
-      const result = await fetchPageRef.current(nextCursor);
-      setItems((prev) => (isInitial ? result.items : [...prev, ...result.items]));
-      setCursor(result.nextCursor);
-      setHasMore(result.hasMore);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Failed to load posts"));
-    } finally {
-      isFetchingRef.current = false;
-      if (isInitial) setIsLoading(false);
-      else setIsLoadingMore(false);
-    }
-  }, []);
+      try {
+        const result = await fetchPageRef.current(nextCursor);
+        setItems((prev) =>
+          isInitial ? result.items : [...prev, ...result.items],
+        );
+        setCursor(result.nextCursor);
+        setHasMore(result.hasMore);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err : new Error("Failed to load posts"),
+        );
+      } finally {
+        isFetchingRef.current = false;
+        if (isInitial) setIsLoading(false);
+        else setIsLoadingMore(false);
+      }
+    },
+    [],
+  );
 
   // Re-run from scratch whenever deps change (mount included).
   useEffect(() => {

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -70,10 +69,7 @@ export default function NutritionistBrowse({
 
   return (
     <>
-      <div
-        id="coaches-grid-section"
-        className="mx-auto flex max-w-7xl pt-8"
-      >
+      <div id="coaches-grid-section" className="mx-auto flex max-w-7xl pt-8">
         <div className="hidden shrink-0 lg:block">
           <Sidebar
             selected={activeSpecialization}

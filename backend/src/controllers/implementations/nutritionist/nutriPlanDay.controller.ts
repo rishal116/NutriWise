@@ -5,7 +5,7 @@ import { TYPES } from "../../../types/types";
 import { StatusCode } from "../../../enums/statusCode.enum";
 import { NUTRITIONIST_PLAN_DAY_MESSAGES } from "../../../constants/nutritionist/plan-day/nutritionist-plan-day-messages.constants";
 import type { INutritionistPlanDayController } from "../../interfaces/nutritionist/INutriPlanDayController";
-import type { INutritionistPlanDayService } from "../../../services/interfaces/nutritionist/INutriPlanDayService";
+import type { INutritionistPlanDayService } from "../../../services/interfaces/nutritionist/plan-day/INutriPlanDayService";
 import {
   CreateNutritionistPlanDayDTO,
   UpdateNutritionistPlanDayDTO,
@@ -91,23 +91,6 @@ export class NutritionistPlanDayController implements INutritionistPlanDayContro
       StatusCode.OK,
       NUTRITIONIST_PLAN_DAY_MESSAGES.FETCHED_ONE,
       day,
-    );
-  });
-  
-  publishPlanDay = asyncHandler(async (req: Request, res: Response) => {
-    const { userId: nutritionistId } = req.user!;
-    const { planId, dayNumber } = req.params;
-
-    await this._planDayService.publishPlanDay(
-      nutritionistId,
-      planId,
-      Number(dayNumber),
-    );
-
-    return sendResponse(
-      res,
-      StatusCode.OK,
-      NUTRITIONIST_PLAN_DAY_MESSAGES.PUBLISHED,
     );
   });
 }

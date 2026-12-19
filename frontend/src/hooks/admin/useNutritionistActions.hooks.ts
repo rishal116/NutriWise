@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { NutritionistLevel } from "@/enums/admin/nutritionist.enum";
 import { adminNutritionistService } from "@/services/admin/admin-nutri.service";
 import { adminNutritionistApplicationService } from "@/services/admin/adminNutriApplication.service";
-import type { CoachLevel } from "@/types/nutritionist.types";
+import { CoachLevel } from "@/constants/nutritionist/profile/coach-level.constants";
 
 export function useNutritionistActions(
   userId: string,
@@ -50,7 +50,9 @@ export function useNutritionistActions(
         await onSuccess();
         return true;
       } catch {
-        toast.error(status === "approved" ? "Approval failed" : "Rejection failed");
+        toast.error(
+          status === "approved" ? "Approval failed" : "Rejection failed",
+        );
         return false;
       } finally {
         setIsActionLoading(false);
@@ -69,5 +71,11 @@ export function useNutritionistActions(
     [updateApplication],
   );
 
-  return { isUpdatingLevel, isActionLoading, updateCoachLevel, approve, reject };
+  return {
+    isUpdatingLevel,
+    isActionLoading,
+    updateCoachLevel,
+    approve,
+    reject,
+  };
 }

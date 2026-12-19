@@ -14,6 +14,15 @@ export interface UserProgramDayActivityResponseDTO {
   unit?: string;
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
+  options?: string[];
+  scaleConfig?: {
+    min: number;
+    max: number;
+    labels?: {
+      value: number;
+      label: string;
+    }[];
+  };
   isRequired: boolean;
   order: number;
   tracking: {

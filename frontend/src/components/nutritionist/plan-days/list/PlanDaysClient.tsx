@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Plus } from "lucide-react";
 
 import { nutritionistPlanDayService } from "@/services/nutritionist/nutri-plan-day.service";
-import { NutritionistPlanDaySort } from "@/dtos/nutritionist/plan-day/nutritionist-plan-day-list-query.dto";
+import { NutritionistPlanDaySort } from "@/dtos/nutritionist/plan-day/nutri-plan-day-list-query.dto";
 
 import type { NutritionistPlanDayListItemDTO } from "@/dtos/nutritionist/plan-day/nutri-plan-day-list-item.dto";
 

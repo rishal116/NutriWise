@@ -15,9 +15,6 @@ export class NutritionistPlanDayListItemMapper {
       description: projection.description,
       totalActivities: projection.totalActivities,
       requiredActivities: projection.requiredActivities,
-      creationMethod: projection.creationMethod,
-      status: projection.status,
-      approvedAt: projection.approvedAt,
     };
   }
 }

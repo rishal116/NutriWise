@@ -2,6 +2,11 @@ import { z } from "zod";
 
 import { PROGRAM_ACTIVITY_CATEGORIES } from "@/constants/user/program/program-activity-category.constants";
 import { ACTIVITY_VALUE_TYPES } from "@/constants/user/program/activity-value-type.constants";
+import {
+  NEEDS_OPTIONS,
+  NEEDS_TARGET_AND_UNIT,
+  SUPPORTS_ESTIMATED_DURATION,
+} from "@/constants/nutritionist/plan-day/plan-day-form.constants";
 
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -23,44 +28,74 @@ const requiredValueType = z
     "Select a response type",
   );
 
-const optionalPositiveNumber = z.preprocess(
-  (value: unknown) => {
-    if (value === "" || value === undefined || value === null) {
-      return undefined;
+const optionalPositiveNumber = z.preprocess((value: unknown) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+
+  return Number(value);
+}, z.number().positive("Must be greater than zero").optional());
+
+const optionalPositiveInteger = z.preprocess((value: unknown) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+
+  return Number(value);
+}, z.number().int("Must be a whole number").positive("Must be greater than zero").optional());
+
+const optionalTime = z.preprocess((value: unknown) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+
+  return value;
+}, z.string().regex(TIME_REGEX, "Use HH:mm format").optional());
+
+const scaleLabelSchema = z.object({
+  value: z.coerce.number().int("Scale label value must be a whole number"),
+  label: z.string().trim().min(1, "Label is required").max(50),
+});
+
+const scaleConfigSchema = z
+  .object({
+    min: z.coerce.number().int("Minimum must be a whole number"),
+    max: z.coerce.number().int("Maximum must be a whole number"),
+    labels: z.array(scaleLabelSchema).optional(),
+  })
+  .superRefine((config, ctx) => {
+    if (config.min >= config.max) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["max"],
+        message: "Maximum must be greater than minimum",
+      });
     }
 
-    return Number(value);
-  },
-  z.number().positive("Must be greater than zero").optional(),
-);
+    const seenValues = new Set<number>();
 
-const optionalPositiveInteger = z.preprocess(
-  (value: unknown) => {
-    if (value === "" || value === undefined || value === null) {
-      return undefined;
-    }
+    config.labels?.forEach((label, index) => {
+      if (label.value < config.min || label.value > config.max) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["labels", index, "value"],
+          message: "Label value must be within the scale range",
+        });
+      }
 
-    return Number(value);
-  },
-  z
-    .number()
-    .int("Must be a whole number")
-    .positive("Must be greater than zero")
-    .optional(),
-);
+      if (seenValues.has(label.value)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["labels", index, "value"],
+          message: "Each scale value must be unique",
+        });
+      }
 
-const optionalTime = z.preprocess(
-  (value: unknown) => {
-    if (value === "" || value === undefined || value === null) {
-      return undefined;
-    }
+      seenValues.add(label.value);
+    });
+  });
 
-    return value;
-  },
-  z.string().regex(TIME_REGEX, "Use HH:mm format").optional(),
-);
-
-export const planActivitySchema = z.object({
+const planActivityBaseSchema = z.object({
   category: requiredCategory,
   title: z.string().trim().min(1, "Activity title is required").max(150),
   description: z.string().trim().max(2000).optional(),
@@ -73,15 +108,105 @@ export const planActivitySchema = z.object({
   options: z
     .array(z.string().trim().min(1, "Option cannot be empty").max(100))
     .optional(),
+  scaleConfig: scaleConfigSchema.optional(),
   isRequired: z.boolean(),
   order: z.number().int().min(0),
 });
 
+export const planActivitySchema = planActivityBaseSchema.superRefine(
+  (activity, ctx) => {
+    const { valueType } = activity;
+
+    if (!valueType) {
+      return;
+    }
+
+    const requiresTargetAndUnit = NEEDS_TARGET_AND_UNIT.some(
+      (type) => type === valueType,
+    );
+
+    const requiresOptions = NEEDS_OPTIONS.some((type) => type === valueType);
+
+    const supportsEstimatedDuration = SUPPORTS_ESTIMATED_DURATION.some(
+      (type) => type === valueType,
+    );
+
+    if (valueType === "scale" && !activity.scaleConfig) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["scaleConfig"],
+        message: "Scale configuration is required",
+      });
+    }
+
+    if (valueType !== "scale" && activity.scaleConfig) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["scaleConfig"],
+        message: "Scale configuration is only allowed for scale activities",
+      });
+    }
+
+    if (requiresTargetAndUnit) {
+      if (activity.targetValue === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["targetValue"],
+          message: "Target value is required",
+        });
+      }
+
+      if (!activity.unit?.trim()) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["unit"],
+          message: "Unit is required",
+        });
+      }
+    }
+
+    if (requiresOptions && !activity.options?.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["options"],
+        message: "Add at least one option",
+      });
+    }
+
+    if (
+      !supportsEstimatedDuration &&
+      activity.estimatedDurationMinutes !== undefined
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["estimatedDurationMinutes"],
+        message: "Estimated duration is not supported for this response type",
+      });
+    }
+  },
+);
+
 export const createPlanDaySchema = z.object({
-  dayNumber: z.coerce
-    .number()
-    .int("Day number must be a whole number")
-    .min(1, "Day number must be at least 1"),
+  dayNumber: z.preprocess(
+    (value) => {
+      if (
+        value === undefined ||
+        value === null ||
+        value === "" ||
+        (typeof value === "number" && Number.isNaN(value))
+      ) {
+        return undefined;
+      }
+
+      return Number(value);
+    },
+    z
+      .number({
+        error: "Please enter a day number.",
+      })
+      .int("Day number must be a whole number.")
+      .positive("Day number must be greater than zero."),
+  ),
 
   title: z
     .string()

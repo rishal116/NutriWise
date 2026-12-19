@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -99,8 +100,6 @@ export function PlanDayDetailsClient({
         <PlanDayDetailsHeader
           dayNumber={day.dayNumber}
           activityCount={day.activities.length}
-          status={day.status}
-          creationMethod={day.creationMethod}
           onEdit={handleEdit}
         />
 
@@ -110,7 +109,6 @@ export function PlanDayDetailsClient({
           description={day.description}
           createdAt={day.createdAt}
           updatedAt={day.updatedAt}
-          approvedAt={day.approvedAt}
         />
 
         <PlanDayActivityList activities={day.activities} />

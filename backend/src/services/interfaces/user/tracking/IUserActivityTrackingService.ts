@@ -1,7 +1,7 @@
-import { UpdateActivityTrackingDTO } from "../../../../dtos/user/tracking/update-activity-tracking.dto";
-import { CreateUserActivityTrackingDTO } from "../../../../dtos/user/tracking/create-user-activity-tracking.dto";
-import { UserActivityTrackingResponseDTO } from "../../../../dtos/user/tracking/user-activity-tracking-response.dto";
-
+import type { UpdateActivityTrackingDTO } from "../../../../dtos/user/tracking/update-activity-tracking.dto";
+import type { CreateUserActivityTrackingDTO } from "../../../../dtos/user/tracking/create-user-activity-tracking.dto";
+import type { UserActivityTrackingResponseDTO } from "../../../../dtos/user/tracking/user-activity-tracking-response.dto";
+import type { CloudinaryUploadResult } from "../../../../utils/cloudinaryUploads.util";
 
 export interface IUserActivityTrackingService {
   initializeForDay(
@@ -22,6 +22,14 @@ export interface IUserActivityTrackingService {
     activityId: string,
     data: UpdateActivityTrackingDTO,
   ): Promise<UserActivityTrackingResponseDTO>;
+
+  uploadActivityPhoto(
+    userId: string,
+    userProgramId: string,
+    userProgramDayId: string,
+    activityId: string,
+    file: Express.Multer.File,
+  ): Promise<CloudinaryUploadResult>;
 
   skipActivity(
     userId: string,

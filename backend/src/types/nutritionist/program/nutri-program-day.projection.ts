@@ -14,6 +14,15 @@ export interface INutriProgramActivityProjection {
   unit?: string;
   estimatedDurationMinutes?: number;
   scheduledTime?: string;
+  options?: string[];
+  scaleConfig?: {
+    min: number;
+    max: number;
+    labels?: {
+      value: number;
+      label: string;
+    }[];
+  };
   isRequired: boolean;
   order: number;
 }
@@ -22,5 +31,8 @@ export interface INutriProgramDayProjection {
   _id: Types.ObjectId;
   userProgramId: Types.ObjectId;
   dayNumber: number;
+  title?: string;
+  objective?: string;
+  description?: string;
   activities: INutriProgramActivityProjection[];
 }

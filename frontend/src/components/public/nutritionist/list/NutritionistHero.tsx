@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -38,9 +37,9 @@ export default function NutritionistHero() {
           </h1>
 
           <p className="mb-6 max-w-xl text-sm font-normal text-emerald-100/90 sm:text-base">
-            Partner with certified dietitians and clinical specialists to
-            build tailored meal plans, manage chronic conditions, and reach
-            your wellness goals.
+            Partner with certified dietitians and clinical specialists to build
+            tailored meal plans, manage chronic conditions, and reach your
+            wellness goals.
           </p>
 
           <button

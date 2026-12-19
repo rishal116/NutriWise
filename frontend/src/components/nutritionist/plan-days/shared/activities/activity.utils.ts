@@ -1,9 +1,8 @@
-
 import type { PlanActivityFormInput } from "@/schemas/nutritionist/plan-day/nutritionist-plan-day.schema";
 import type { ActivityValueType } from "@/constants/user/program/activity-value-type.constants";
 
 import {
-  NEEDS_ESTIMATED_DURATION,
+  SUPPORTS_ESTIMATED_DURATION,
   NEEDS_TARGET_AND_UNIT,
 } from "@/constants/nutritionist/plan-day/plan-day-form.constants";
 
@@ -18,6 +17,7 @@ export function createEmptyActivity(order: number): PlanActivityFormInput {
     unit: "",
     estimatedDurationMinutes: undefined,
     scheduledTime: "",
+    scaleConfig: undefined,
     isRequired: true,
     order,
   };
@@ -25,7 +25,12 @@ export function createEmptyActivity(order: number): PlanActivityFormInput {
 
 export function getActivityFieldsToClear(valueType: ActivityValueType) {
   return {
-    clearTargetAndUnit: !NEEDS_TARGET_AND_UNIT.includes(valueType),
-    clearEstimatedDuration: !NEEDS_ESTIMATED_DURATION.includes(valueType),
+    clearTargetAndUnit: !NEEDS_TARGET_AND_UNIT.some(
+      (type) => type === valueType,
+    ),
+    clearEstimatedDuration: !SUPPORTS_ESTIMATED_DURATION.some(
+      (type) => type === valueType,
+    ),
+    clearScaleConfig: valueType !== "scale",
   };
 }

@@ -6,7 +6,7 @@ interface CreatePlanDayPageProps {
 }
 
 export const metadata: Metadata = {
-  title: "Create Plan Day ",
+  title: "Create Plan Day",
   description: "Create and manage a nutrition plan day.",
   robots: { index: false, follow: false },
 };

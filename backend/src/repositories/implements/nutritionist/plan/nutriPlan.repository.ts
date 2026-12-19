@@ -1,20 +1,14 @@
 import { Types } from "mongoose";
-
 import { NutritionistPlanModel } from "../../../../models/nutritionistPlan.model";
 import type { INutritionistPlan } from "../../../../models/nutritionistPlan.model";
 import type { GetPlansDTO } from "../../../../dtos/nutritionist/plan/get-plans.dto";
-
 import { BaseRepository } from "../../common/base.repository";
-
 import type { INutritionistPlanRepository } from "../../../interfaces/nutritionist/INutriPlanRepository";
-
 import type { CursorPaginationResult } from "../../../../types/common/cursor-pagination.types";
-
 import {
   DEFAULT_NUTRITIONIST_PLAN_SORT,
   NUTRITIONIST_PLAN_SORT_CONFIG,
 } from "../../../../constants/nutritionist/plan/nutritionist-plan-sort.constants";
-
 import { buildNutritionistPlanFilter } from "./nutri-plan-filter.builder";
 import { applyNutritionistPlanCursor } from "./nutri-plan-cursor.builder";
 import { buildNutritionistPlanPagination } from "./nutri-plan-pagination.util";

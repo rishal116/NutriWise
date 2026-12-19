@@ -1,14 +1,13 @@
+
 import { useState } from "react";
 import { Lock } from "lucide-react";
 
 import EvidenceImageUploader from "@/components/user/tracking/EvidenceImageUploader";
 import type { UserProgramDayActivityResponseDTO } from "@/dtos/user/program-day/user-program-day-details.dto";
 import { UserActivityTrackingStatus } from "@/types/user/program/user-program-day.types";
+import { userActivityTrackingService } from "@/services/user/user-activity-tracking.service";
 
-import {
-  uploadEvidencePhotoStub,
-  type ActivityAction,
-} from "./program-day.types";
+import type { ActivityAction } from "./program-day.types";
 
 import ActivityCardHeader from "../tracking/ActivityCardHeader";
 import ActivityCardMeta from "../tracking/ActivityCardMeta";
@@ -18,6 +17,8 @@ import ActivityValueInput from "./ActivityValueInput";
 import ReadOnlySummary from "./ReadOnlySummary";
 
 export interface ActivityCardProps {
+  programId: string;
+  dayId: string;
   activity: UserProgramDayActivityResponseDTO;
   isDayLocked: boolean;
   isPending: boolean;
@@ -25,6 +26,8 @@ export interface ActivityCardProps {
 }
 
 export default function ActivityCard({
+  programId,
+  dayId,
   activity,
   isDayLocked,
   isPending,
@@ -34,7 +37,6 @@ export default function ActivityCard({
   const initialValue = tracking.value;
 
   const isCompleted = tracking.status === UserActivityTrackingStatus.COMPLETED;
-
   const isSkipped = tracking.status === UserActivityTrackingStatus.SKIPPED;
 
   const isNotStarted =
@@ -59,7 +61,9 @@ export default function ActivityCard({
   );
 
   const [textDraft, setTextDraft] = useState(
-    typeof initialValue === "string" ? initialValue : (tracking.notes ?? ""),
+    typeof initialValue === "string" && activity.valueType === "text"
+      ? initialValue
+      : (tracking.notes ?? ""),
   );
 
   const [booleanDraft, setBooleanDraft] = useState<boolean | undefined>(
@@ -67,7 +71,39 @@ export default function ActivityCard({
   );
 
   const [evidenceDraft, setEvidenceDraft] = useState<string[]>(
-    Array.isArray(initialValue) ? initialValue : [],
+    activity.valueType === "photo" && Array.isArray(initialValue)
+      ? initialValue
+      : [],
+  );
+
+  const [singleChoiceDraft, setSingleChoiceDraft] = useState(
+    activity.valueType === "single_choice" && typeof initialValue === "string"
+      ? initialValue
+      : "",
+  );
+
+  const [multipleChoiceDraft, setMultipleChoiceDraft] = useState<string[]>(
+    activity.valueType === "multiple_choice" && Array.isArray(initialValue)
+      ? initialValue
+      : [],
+  );
+
+  const [scaleDraft, setScaleDraft] = useState<number | undefined>(
+    activity.valueType === "scale" && typeof initialValue === "number"
+      ? initialValue
+      : undefined,
+  );
+
+  const [timeDraft, setTimeDraft] = useState(
+    activity.valueType === "time" && typeof initialValue === "string"
+      ? initialValue
+      : "",
+  );
+
+  const [dateDraft, setDateDraft] = useState(
+    activity.valueType === "date" && typeof initialValue === "string"
+      ? initialValue
+      : "",
   );
 
   const [isUploaderOpen, setIsUploaderOpen] = useState(false);
@@ -93,10 +129,47 @@ export default function ActivityCard({
       case "photo":
         return evidenceDraft.length > 0;
 
+      case "single_choice":
+        return singleChoiceDraft.length > 0;
+
+      case "multiple_choice":
+        return multipleChoiceDraft.length > 0;
+
+      case "scale":
+        return (
+          scaleDraft !== undefined &&
+          Number.isInteger(scaleDraft) &&
+          scaleDraft >= (activity.scaleConfig?.min ?? 0) &&
+          scaleDraft <= (activity.scaleConfig?.max ?? 0)
+        );
+
+      case "time":
+        return timeDraft.length > 0;
+
+      case "date":
+        return dateDraft.length > 0;
+
       default:
         return false;
     }
   })();
+
+  async function uploadEvidencePhoto(file: File): Promise<{ url: string }> {
+    const response = await userActivityTrackingService.uploadActivityPhoto(
+      programId,
+      dayId,
+      activity._id,
+      file,
+    );
+
+    if (!response.success || !response.data?.secureUrl) {
+      throw new Error(response.message || "Failed to upload evidence photo");
+    }
+
+    return {
+      url: response.data.secureUrl,
+    };
+  }
 
   function getActivityValue():
     boolean | number | string | string[] | undefined {
@@ -115,6 +188,21 @@ export default function ActivityCard({
 
       case "photo":
         return evidenceDraft;
+
+      case "single_choice":
+        return singleChoiceDraft;
+
+      case "multiple_choice":
+        return multipleChoiceDraft;
+
+      case "scale":
+        return scaleDraft;
+
+      case "time":
+        return timeDraft;
+
+      case "date":
+        return dateDraft;
 
       default:
         return undefined;
@@ -212,6 +300,16 @@ export default function ActivityCard({
             evidenceDraft={evidenceDraft}
             onOpenUploader={() => setIsUploaderOpen(true)}
             onRemoveEvidence={handleRemoveEvidence}
+            singleChoiceDraft={singleChoiceDraft}
+            onSingleChoiceChange={setSingleChoiceDraft}
+            multipleChoiceDraft={multipleChoiceDraft}
+            onMultipleChoiceChange={setMultipleChoiceDraft}
+            scaleDraft={scaleDraft}
+            onScaleChange={setScaleDraft}
+            timeDraft={timeDraft}
+            onTimeChange={setTimeDraft}
+            dateDraft={dateDraft}
+            onDateChange={setDateDraft}
           />
 
           {showSkipInput ? (
@@ -245,7 +343,7 @@ export default function ActivityCard({
             setEvidenceDraft((previous) => [...previous, url]);
             setIsUploaderOpen(false);
           }}
-          uploadImage={uploadEvidencePhotoStub}
+          uploadImage={uploadEvidencePhoto}
         />
       )}
     </div>
