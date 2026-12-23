@@ -1,36 +1,14 @@
-import type {
-  AdminPaymentQueryDTO,
-  AdminWalletQueryDTO,
-  AdminWalletTransactionQueryDTO,
-  AdminPaymentCountQueryDTO,
-} from "../../../dtos/admin/payment/admin-payment.dto";
-
-import type {
-  AdminPaymentListResponseDTO,
-  AdminWalletListResponseDTO,
-  AdminWalletTransactionListResponseDTO,
-  AdminPaymentStatisticsResponseDTO,
-} from "../../../dtos/admin/payment/admin-payment-response.dto";
-
-import type { IPayment } from "../../../models/payment.model";
-import type { IWallet } from "../../../models/wallet.model";
+import type { AdminPaymentQueryDTO } from "../../../dtos/admin/payment/admin-payment-query.dto";
+import type { AdminPaymentResponseDTO } from "../../../dtos/admin/payment/admin-payment-response.dto";
+import type { AdminPaymentStatisticsResponseDTO } from "../../../dtos/admin/payment/admin-payment-statistics-response.dto";
+import type { InfiniteScrollResponseDTO } from "../../../dtos/common/infinite-scroll-response.dto";
 
 export interface IAdminPaymentService {
   getPayments(
     filters: AdminPaymentQueryDTO,
-  ): Promise<AdminPaymentListResponseDTO>;
+  ): Promise<InfiniteScrollResponseDTO<AdminPaymentResponseDTO>>;
 
-  getPaymentById(paymentId: string): Promise<IPayment>;
-
-  getPaymentCount(filters: AdminPaymentCountQueryDTO): Promise<number>;
-
-  getWallets(filters: AdminWalletQueryDTO): Promise<AdminWalletListResponseDTO>;
-
-  getWalletById(walletId: string): Promise<IWallet>;
-
-  getWalletTransactions(
-    filters: AdminWalletTransactionQueryDTO,
-  ): Promise<AdminWalletTransactionListResponseDTO>;
+  getPaymentById(paymentId: string): Promise<AdminPaymentResponseDTO>;
 
   getPaymentStatistics(): Promise<AdminPaymentStatisticsResponseDTO>;
 }

@@ -1,28 +1,19 @@
 import { inject, injectable } from "inversify";
 import { Types } from "mongoose";
-
 import { TYPES } from "../../../types/types";
 import { StatusCode } from "../../../enums/statusCode.enum";
 import { CustomError } from "../../../utils/customError";
-
-import type { IAdminPaymentRepository } from "../../../repositories/interfaces/admin/IAdminPaymentRepository";
-import type {
-  IAdminPaymentFilters,
-  IAdminWalletFilters,
-  IAdminWalletTransactionFilters,
-  IAdminPaymentCountFilters,
-} from "../../../types/admin/payment/admin-payment.types";
-
-import {
-  AdminPaymentQueryDTO,
-  AdminWalletQueryDTO,
-  AdminWalletTransactionQueryDTO,
-  AdminPaymentCountQueryDTO,
-} from "../../../dtos/admin/payment/admin-payment.dto";
-
-import { AdminPaymentMapper } from "../../../mappers/admin/payment/admin-payment.mapper";
-import type { IAdminPaymentService } from "../../interfaces/admin/IAdminPaymentService";
+import logger from "../../../utils/logger";
 import { validateDto } from "../../../middlewares/validateDto.middleware";
+import { toObjectId } from "../../../utils/object-id.util";
+import { decodeCursor } from "../../../utils/cursor.util";
+import type { IAdminPaymentService } from "../../interfaces/admin/IAdminPaymentService";
+import type { IAdminPaymentRepository } from "../../../repositories/interfaces/admin/IAdminPaymentRepository";
+import { AdminPaymentQueryDTO } from "../../../dtos/admin/payment/admin-payment-query.dto";
+import { AdminPaymentResponseDTO } from "../../../dtos/admin/payment/admin-payment-response.dto";
+import { AdminPaymentStatisticsResponseDTO } from "../../../dtos/admin/payment/admin-payment-statistics-response.dto";
+import { AdminPaymentMapper } from "../../../mappers/admin/payment/admin-payment.mapper";
+import { InfiniteScrollResponseDTO } from "../../../dtos/common/infinite-scroll-response.dto";
 
 @injectable()
 export class AdminPaymentService implements IAdminPaymentService {
@@ -31,26 +22,36 @@ export class AdminPaymentService implements IAdminPaymentService {
     private readonly _adminPaymentRepository: IAdminPaymentRepository,
   ) {}
 
-  async getPayments(filters: AdminPaymentQueryDTO) {
-    this.validatePagination(filters.cursor, filters.limit);
+  async getPayments(
+    filters: AdminPaymentQueryDTO,
+  ): Promise<InfiniteScrollResponseDTO<AdminPaymentResponseDTO>> {
+    const validatedFilters = await validateDto(AdminPaymentQueryDTO, filters);
 
-    const validator = await validateDto(AdminPaymentQueryDTO, filters);
+    this.validateCursor(validatedFilters.cursor);
 
-    const repositoryFilters: IAdminPaymentFilters = {
-      ...validator,
-      search: validator.search?.trim() || undefined,
-    };
+    logger.info("Admin fetching payments");
 
     const result =
-      await this._adminPaymentRepository.findAll(repositoryFilters);
+      await this._adminPaymentRepository.findAllAdminPayments(validatedFilters);
 
-    return AdminPaymentMapper.toPaymentListDTO(result);
+    const items = result.items.map((payment) =>
+      AdminPaymentMapper.toPaymentDTO(payment),
+    );
+
+    return new InfiniteScrollResponseDTO(
+      items,
+      result.nextCursor,
+      result.hasMore,
+    );
   }
 
-  async getPaymentById(paymentId: string) {
-    this.validateObjectId(paymentId, "payment");
+  async getPaymentById(paymentId: string): Promise<AdminPaymentResponseDTO> {
+    const paymentObjectId = toObjectId(paymentId, "Payment ID");
 
-    const payment = await this._adminPaymentRepository.findById(paymentId);
+    logger.info(`Admin fetching payment: ${paymentId}`);
+
+    const payment =
+      await this._adminPaymentRepository.findById(paymentObjectId);
 
     if (!payment) {
       throw new CustomError("Payment not found", StatusCode.NOT_FOUND);
@@ -59,100 +60,35 @@ export class AdminPaymentService implements IAdminPaymentService {
     return AdminPaymentMapper.toPaymentDTO(payment);
   }
 
-  async getPaymentCount(filters: AdminPaymentCountQueryDTO) {
-    const repositoryFilters: IAdminPaymentCountFilters = {
-      status: filters.status,
-    };
+  async getPaymentStatistics(): Promise<AdminPaymentStatisticsResponseDTO> {
+    logger.info("Admin fetching payment statistics");
 
-    return this._adminPaymentRepository.count(repositoryFilters);
-  }
-
-  async getWallets(filters: AdminWalletQueryDTO) {
-    this.validatePagination(filters.cursor, filters.limit);
-
-    const repositoryFilters: IAdminWalletFilters = {
-      ...filters,
-      search: filters.search?.trim() || undefined,
-    };
-
-    const result =
-      await this._adminPaymentRepository.findWallets(repositoryFilters);
-
-    return AdminPaymentMapper.toWalletListDTO(result);
-  }
-
-  async getWalletById(walletId: string) {
-    this.validateObjectId(walletId, "wallet");
-
-    const wallet = await this._adminPaymentRepository.findWalletById(walletId);
-
-    if (!wallet) {
-      throw new CustomError("Wallet not found", StatusCode.NOT_FOUND);
-    }
-
-    return AdminPaymentMapper.toWalletDTO(wallet);
-  }
-
-  async getWalletTransactions(filters: AdminWalletTransactionQueryDTO) {
-    this.validateObjectId(filters.walletId, "wallet");
-    this.validatePagination(filters.cursor, filters.limit);
-
-    const repositoryFilters: IAdminWalletTransactionFilters = {
-      ...filters,
-      type: filters.type as IAdminWalletTransactionFilters["type"],
-      reason: filters.reason as IAdminWalletTransactionFilters["reason"],
-      status: filters.status as IAdminWalletTransactionFilters["status"],
-    };
-
-    const result =
-      await this._adminPaymentRepository.findWalletTransactions(
-        repositoryFilters,
-      );
-
-    return AdminPaymentMapper.toWalletTransactionListDTO(result);
-  }
-
-  async getPaymentStatistics() {
     const statistics =
-      await this._adminPaymentRepository.getPaymentStatistics();
+      await this._adminPaymentRepository.getAdminPaymentStatistics();
 
     return AdminPaymentMapper.toPaymentStatisticsDTO(statistics);
   }
 
-  private validatePagination(cursor: string | undefined, limit: number): void {
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+  private validateCursor(cursor?: string): void {
+    if (!cursor) return;
+
+    try {
+      const decodedCursor = decodeCursor(cursor);
+
+      if (
+        !decodedCursor ||
+        !decodedCursor.id ||
+        !Types.ObjectId.isValid(decodedCursor.id) ||
+        decodedCursor.value === undefined ||
+        decodedCursor.value === null
+      ) {
+        throw new Error("Invalid cursor");
+      }
+    } catch {
       throw new CustomError(
-        "Limit must be between 1 and 100",
+        "Invalid pagination cursor",
         StatusCode.BAD_REQUEST,
       );
-    }
-
-    if (cursor) {
-      try {
-        // Validate cursor format before repository execution.
-        const decoded = JSON.parse(
-          Buffer.from(cursor, "base64url").toString("utf-8"),
-        ) as unknown;
-
-        if (
-          typeof decoded !== "object" ||
-          decoded === null ||
-          !("id" in decoded) ||
-          typeof decoded.id !== "string" ||
-          !Types.ObjectId.isValid(decoded.id) ||
-          !("value" in decoded)
-        ) {
-          throw new Error("Invalid cursor");
-        }
-      } catch {
-        throw new CustomError("Invalid cursor", StatusCode.BAD_REQUEST);
-      }
-    }
-  }
-
-  private validateObjectId(id: string, entity: string): void {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new CustomError(`Invalid ${entity} ID`, StatusCode.BAD_REQUEST);
     }
   }
 }

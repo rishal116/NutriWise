@@ -1,11 +1,15 @@
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
+
+import {
+  PAYMENT_ITEM_TYPES,
+  PAYMENT_STATUSES,
+  PaymentItemType,
+} from "../../../constants/common/payment.constants";
 import {
   WALLET_TRANSACTION_REASONS,
   WALLET_TRANSACTION_TYPES,
   WALLET_TXN_STATUSES,
-} from "../../../models/walletTransaction.model";
-import { PAYMENT_ITEM_TYPES, PAYMENT_STATUSES, PaymentItemType } from "../../../constants/common/payment.constants";
-
+} from "../../../constants/common/wallet-transaction.constants";
 
 export class GetNutriEarningsQueryDTO {
   @IsOptional()

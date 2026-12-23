@@ -581,8 +581,6 @@ import { INutritionistPlanDayController } from "../controllers/interfaces/nutrit
 import { NutritionistPlanDayController } from "../controllers/implementations/nutritionist/nutriPlanDay.controller";
 import { IStripeCheckoutValidationService } from "../services/interfaces/common/stripe/IStripeCheckoutValidationService";
 import { StripeCheckoutValidationService } from "../services/implements/common/stripe/stripe-checkout-validation.service";
-import { IStripePaymentCalculationService } from "../services/interfaces/common/stripe/IStripePaymentCalculationService";
-import { StripePaymentCalculationService } from "../services/implements/common/stripe/stripe-payment-calculation.service";
 import { IStripeProgramProvisioningService } from "../services/interfaces/common/stripe/IStripeProgramProvisioningService";
 import { StripeProgramProvisioningService } from "../services/implements/common/stripe/stripe-program-provisioning.service";
 import { IStripeProgramDayCreationService } from "../services/interfaces/common/stripe/IStripeProgramDayCreationService";
@@ -610,7 +608,7 @@ import { StripeCheckoutHandlerRegistry } from "../services/implements/common/str
 import { IAdminSubscriptionPlanRepository } from "../repositories/interfaces/admin/IAdminSubscriptionPlanRepository";
 import { AdminSubscriptionPlanRepository } from "../repositories/implements/admin/adminSubscriptionPlan.repository";
 import { IAdminSubscriptionPlanService } from "../services/interfaces/admin/IAdminSubscriptionPlanService";
-import { AdminSubscriptionPlanService } from "../services/implements/admin/admin-subscription-plan.service";
+import { AdminSubscriptionPlanService } from "../services/implements/admin/adminSubscriptionPlan.service";
 import { IAdminSubscriptionPlanController } from "../controllers/interfaces/admin/IAdminSubscriptionPlanController";
 import { AdminSubscriptionPlanController } from "../controllers/implementations/admin/admin-subscription-plan.controller";
 import { ISocketPresenceService } from "../services/interfaces/socket/ISocketPresenceService";
@@ -669,6 +667,34 @@ import { INutritionistPlanDayGenerationController } from "../controllers/interfa
 import { NutritionistPlanDayGenerationController } from "../controllers/implementations/nutritionist/nutriPlanDayGenerationController";
 import { IPublicNutritionistReviewController } from "../controllers/interfaces/public/IPublicNutriReviewController";
 import { PublicNutritionistReviewController } from "../controllers/implementations/public/publicNutriReview.controller";
+import { ISettlementRepository } from "../repositories/interfaces/common/ISettlementRepository";
+import { SettlementRepository } from "../repositories/implements/common/settlement.repository";
+import { IFinancialTransactionRepository } from "../repositories/interfaces/common/IFinancialTransactionRepository";
+import { FinancialTransactionRepository } from "../repositories/implements/common/financialTransaction.repository";
+import { IFinancialAuditLogRepository } from "../repositories/interfaces/common/IFinancialAuditLogRepository";
+import { FinancialAuditLogRepository } from "../repositories/implements/common/financialAuditLog.repository";
+import { IAdminWalletRepository } from "../repositories/interfaces/admin/IAdminWalletRepository";
+import { AdminWalletRepository } from "../repositories/implements/admin/adminWallet.repository";
+import { IAdminWalletTransactionRepository } from "../repositories/interfaces/admin/IAdminWalletTransactionRepository";
+import { AdminWalletTransactionRepository } from "../repositories/implements/admin/adminWalletTransaction.repository";
+import { IAdminWalletService } from "../services/interfaces/admin/IAdminWalletService";
+import { AdminWalletService } from "../services/implements/admin/adminWallet.service";
+import { IAdminWalletTransactionService } from "../services/interfaces/admin/IAdminWalletTransactionService";
+import { AdminWalletTransactionService } from "../services/implements/admin/adminWalletTransaction.service";
+import { IAdminWalletController } from "../controllers/interfaces/admin/IAdminWalletController";
+import { AdminWalletController } from "../controllers/implementations/admin/adminWallet.controller";
+import { IAdminWalletTransactionController } from "../controllers/interfaces/admin/IAdminWalletTransactionController";
+import { AdminWalletTransactionController } from "../controllers/implementations/admin/adminWalletTransaction.controller";
+import { IProgramStripeCheckoutFinancialService } from "../services/interfaces/common/stripe/IProgramStripeCheckoutFinancialService";
+import { ProgramStripeCheckoutFinancialService } from "../services/implements/common/stripe/programStripeCheckoutFinancial.service";
+import { IStripeSettlementService } from "../services/interfaces/admin/IStripeSettlementService";
+import { StripeSettlementService } from "../services/implements/admin/stripeSettlement.service";
+import { PlatformFinancialSettingsService } from "../services/implements/admin/platformFinancialSettings.service";
+import { IPlatformFinancialSettingsService } from "../services/interfaces/admin/IPlatformFinancialSettingsService";
+import { IPlatformFinancialSettingsRepository } from "../repositories/interfaces/common/IPlatformFinancialSettingsRepository";
+import { PlatformFinancialSettingsRepository } from "../repositories/implements/common/platformFinancialSettings.repository";
+import { ISettlementProcessingService } from "../services/interfaces/common/financial/ISettlementProcessingService";
+import { SettlementProcessingService } from "../services/implements/common/financial/settlementProcessing.service";
 
 const container = new Container();
 
@@ -1541,12 +1567,6 @@ container
   .to(StripeCheckoutValidationService);
 
 container
-  .bind<IStripePaymentCalculationService>(
-    TYPES.IStripePaymentCalculationService,
-  )
-  .to(StripePaymentCalculationService);
-
-container
   .bind<IStripeProgramProvisioningService>(
     TYPES.IStripeProgramProvisioningService,
   )
@@ -1741,5 +1761,71 @@ container
     TYPES.IPublicNutritionistReviewController,
   )
   .to(PublicNutritionistReviewController);
+
+container
+  .bind<ISettlementRepository>(TYPES.ISettlementRepository)
+  .to(SettlementRepository);
+
+container
+  .bind<IFinancialTransactionRepository>(TYPES.IFinancialTransactionRepository)
+  .to(FinancialTransactionRepository);
+
+container
+  .bind<IFinancialAuditLogRepository>(TYPES.IFinancialAuditLogRepository)
+  .to(FinancialAuditLogRepository);
+
+container
+  .bind<IAdminWalletRepository>(TYPES.IAdminWalletRepository)
+  .to(AdminWalletRepository);
+
+container
+  .bind<IAdminWalletTransactionRepository>(
+    TYPES.IAdminWalletTransactionRepository,
+  )
+  .to(AdminWalletTransactionRepository);
+
+container
+  .bind<IAdminWalletService>(TYPES.IAdminWalletService)
+  .to(AdminWalletService);
+
+container
+  .bind<IAdminWalletTransactionService>(TYPES.IAdminWalletTransactionService)
+  .to(AdminWalletTransactionService);
+
+container
+  .bind<IAdminWalletController>(TYPES.IAdminWalletController)
+  .to(AdminWalletController);
+
+container
+  .bind<IAdminWalletTransactionController>(
+    TYPES.IAdminWalletTransactionController,
+  )
+  .to(AdminWalletTransactionController);
+
+container
+  .bind<IProgramStripeCheckoutFinancialService>(
+    TYPES.IProgramStripeCheckoutFinancialService,
+  )
+  .to(ProgramStripeCheckoutFinancialService);
+
+container
+  .bind<IStripeSettlementService>(TYPES.IStripeSettlementService)
+  .to(StripeSettlementService);
+
+container
+  .bind<IPlatformFinancialSettingsService>(
+    TYPES.IPlatformFinancialSettingsService,
+  )
+  .to(PlatformFinancialSettingsService);
+
+container
+  .bind<IPlatformFinancialSettingsRepository>(
+    TYPES.IPlatformFinancialSettingsRepository,
+  )
+  .to(PlatformFinancialSettingsRepository);
+
+container
+  .bind<ISettlementProcessingService>(TYPES.ISettlementProcessingService)
+  .to(SettlementProcessingService);
 
 export { container };

@@ -8,10 +8,9 @@ import logger from "../../../../utils/logger";
 
 import type { IStripeCheckoutEventHandler } from "../../../interfaces/common/stripe/IStripeCheckoutEventHandler";
 import type { IPaymentRepository } from "../../../../repositories/interfaces/common/IPaymentRepository";
-import type { IWalletRepository } from "../../../../repositories/interfaces/common/IWalletRepository";
 import type { IStripeCheckoutValidationService } from "../../../interfaces/common/stripe/IStripeCheckoutValidationService";
-import type { IStripePaymentCalculationService } from "../../../interfaces/common/stripe/IStripePaymentCalculationService";
 import type { IStripeProgramProvisioningService } from "../../../interfaces/common/stripe/IStripeProgramProvisioningService";
+import type { IProgramStripeCheckoutFinancialService } from "../../../interfaces/common/stripe/IProgramStripeCheckoutFinancialService";
 
 @injectable()
 export class ProgramStripeCheckoutHandlerService implements IStripeCheckoutEventHandler {
@@ -21,17 +20,14 @@ export class ProgramStripeCheckoutHandlerService implements IStripeCheckoutEvent
     @inject(TYPES.IStripeCheckoutValidationService)
     private readonly _validationService: IStripeCheckoutValidationService,
 
-    @inject(TYPES.IStripePaymentCalculationService)
-    private readonly _paymentCalculationService: IStripePaymentCalculationService,
-
     @inject(TYPES.IStripeProgramProvisioningService)
     private readonly _programProvisioningService: IStripeProgramProvisioningService,
 
     @inject(TYPES.IPaymentRepository)
     private readonly _paymentRepository: IPaymentRepository,
 
-    @inject(TYPES.IWalletRepository)
-    private readonly _walletRepository: IWalletRepository,
+    @inject(TYPES.IProgramStripeCheckoutFinancialService)
+    private readonly _checkoutFinancialService: IProgramStripeCheckoutFinancialService,
   ) {}
 
   async handle(session: Stripe.Checkout.Session): Promise<void> {
@@ -47,10 +43,7 @@ export class ProgramStripeCheckoutHandlerService implements IStripeCheckoutEvent
       return;
     }
 
-    const calculation = this._paymentCalculationService.calculate(
-      checkoutData.amountInPaise,
-    );
-
+    const amount = checkoutData.amountInPaise / 100;
     const dbSession = await mongoose.startSession();
 
     try {
@@ -76,53 +69,33 @@ export class ProgramStripeCheckoutHandlerService implements IStripeCheckoutEvent
         nutritionistId: checkoutData.nutritionistId,
         planId: checkoutData.planId,
         plan: checkoutData.plan,
-        amount: calculation.amount,
+        amount,
         session: dbSession,
       });
 
-      await this._paymentRepository.create(
-        {
-          buyerId: checkoutData.userId,
-          sellerId: checkoutData.nutritionistId,
-          itemType: "nutritionist_plan",
-          itemId: checkoutData.planId,
-          provider: "stripe",
-          status: "paid",
-          amount: calculation.amount,
-          currency: CURRENCY,
-          providerReferences: {
-            checkoutId: session.id,
-            transactionId: checkoutData.paymentIntentId,
-          },
-          itemSnapshot: {
-            title: checkoutData.plan.title,
-          },
-        },
-        dbSession,
-      );
-
-      const adminWallet = await this._walletRepository.findOrCreate(
-        checkoutData.adminId,
-        "admin",
-        dbSession,
-      );
-
-      await this._walletRepository.creditEscrow(
-        adminWallet._id.toString(),
-        calculation.amount,
-        dbSession,
-      );
+      const financialResult = await this._checkoutFinancialService.process({
+        checkoutSessionId: session.id,
+        paymentIntentId: checkoutData.paymentIntentId,
+        userId: checkoutData.userId,
+        nutritionistId: checkoutData.nutritionistId,
+        adminId: checkoutData.adminId,
+        planId: checkoutData.planId,
+        userProgramId: provisioned.userProgramId,
+        planTitle: checkoutData.plan.title,
+        amount,
+        amountInPaise: checkoutData.amountInPaise,
+        session: dbSession,
+      });
 
       await dbSession.commitTransaction();
 
-      logger.info("Stripe checkout processed successfully.", {
+      logger.info("Stripe program checkout processed successfully.", {
         checkoutSessionId: session.id,
+        paymentId: financialResult.paymentId.toString(),
+        settlementId: financialResult.settlementId.toString(),
         userPlanId: provisioned.userPlanId.toString(),
         userProgramId: provisioned.userProgramId.toString(),
-        grossAmount: calculation.amount,
-        commissionRate: this._paymentCalculationService.getCommissionRate(),
-        commissionAmount: calculation.commissionAmount,
-        nutritionistAmount: calculation.nutritionistAmount,
+        grossAmount: amount,
         currency: CURRENCY,
       });
     } catch (error) {
@@ -130,7 +103,7 @@ export class ProgramStripeCheckoutHandlerService implements IStripeCheckoutEvent
         await dbSession.abortTransaction();
       }
 
-      logger.error("Stripe checkout processing failed.", {
+      logger.error("Stripe program checkout processing failed.", {
         checkoutSessionId: session.id,
         error:
           error instanceof Error

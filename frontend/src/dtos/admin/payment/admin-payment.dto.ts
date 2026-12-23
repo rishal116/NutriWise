@@ -1,41 +1,24 @@
-import type {
-  PaymentResourceType,
+import {
+  PaymentItemType,
+  PaymentMethod,
+  PaymentProvider,
   PaymentStatus,
-} from "../../../types/payment.types";
+} from "@/constants/common/payment.constants";
 
 export interface AdminPaymentDTO {
   _id: string;
-  userId: string;
-  sellerId?: string;
-  resourceType: PaymentResourceType;
-  provider: "stripe";
-  status: PaymentStatus;
-  amount: number;
-  commissionAmount: number;
-  currency: string;
-  checkoutSessionId?: string;
-  paymentIntentId?: string;
-  chargeId?: string;
+  buyerId: string;
+  sellerId: string | null;
+  itemType: PaymentItemType;
+  itemId: string;
   itemSnapshot: {
     title: string;
-    price: number;
-    currency: string;
   };
+  provider: PaymentProvider;
+  paymentMethod: PaymentMethod | null;
+  status: PaymentStatus;
+  amount: number;
   refundedAmount: number;
-  refundReason?: string;
+  currency: string;
   createdAt: string;
-  updatedAt: string;
-}
-
-export interface AdminPaymentQueryDTO {
-  search?: string;
-  status?: PaymentStatus;
-  resourceType?: PaymentResourceType;
-  cursor?: string;
-  limit?: number;
-}
-
-export interface AdminPaymentCountQueryDTO {
-  status?: PaymentStatus;
-  resourceType?: PaymentResourceType;
 }

@@ -9,6 +9,7 @@ import type { INutritionistPlanRepository } from "../../../../repositories/inter
 import type { INutritionistPlan } from "../../../../models/nutritionistPlan.model";
 import type { IStripeCheckoutValidationService } from "../../../interfaces/common/stripe/IStripeCheckoutValidationService";
 import type { StripeCheckoutData } from "../../../../dtos/common/stripe/stripe-checkout.dto";
+import { getAdminId } from "../../../../utils/get-admin-id";
 
 interface ValidatedCheckoutMetadata {
   userId: string;
@@ -51,7 +52,7 @@ export class StripeCheckoutValidationService implements IStripeCheckoutValidatio
       plan,
       paymentIntentId,
       amountInPaise,
-      adminId: this.getAdminId(),
+      adminId: getAdminId(),
     };
   }
 
@@ -146,18 +147,5 @@ export class StripeCheckoutValidationService implements IStripeCheckoutValidatio
     }
 
     return plan;
-  }
-
-  private getAdminId(): string {
-    const adminId = process.env.ADMIN_ID;
-
-    if (!adminId || !Types.ObjectId.isValid(adminId)) {
-      throw new CustomError(
-        "Admin wallet configuration is invalid.",
-        StatusCode.INTERNAL_SERVER_ERROR,
-      );
-    }
-
-    return adminId;
   }
 }

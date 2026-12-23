@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import AdminPayments from "@/components/admin/payments/AdminPayments";
 
 export const metadata: Metadata = {
-  title: "Payments & Wallets | Admin ",
-  description:
-    "Manage NutriWise payments, financial statistics, refunds, and wallet transactions.",
+  title: "Payments & Wallets | Admin",
+  description: "Manage NutriWise payments and wallets.",
   robots: {
     index: false,
     follow: false,
@@ -20,14 +19,12 @@ export default function AdminPaymentsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">
           Payments & Wallets
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Monitor payments, revenue, refunds, and wallet transactions.
+        <p className="text-sm text-muted-foreground">
+          Monitor payments, wallets, and transactions.
         </p>
       </div>
 
-      <div className="rounded-xl border bg-white p-4 shadow-sm sm:p-6">
-        <AdminPayments />
-      </div>
+      <AdminPayments />
     </div>
   );
 }

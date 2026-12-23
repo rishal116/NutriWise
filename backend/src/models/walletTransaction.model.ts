@@ -1,24 +1,19 @@
 import { Schema, model, Types } from "mongoose";
 
-export const WALLET_TRANSACTION_TYPES = ["credit", "debit"] as const;
+import {
+  WALLET_TRANSACTION_TYPES,
+  WALLET_TRANSACTION_REASONS,
+  WALLET_TXN_STATUSES,
+} from "../constants/common/wallet-transaction.constants";
 
-export type WalletTransactionType = (typeof WALLET_TRANSACTION_TYPES)[number];
-
-export const WALLET_TRANSACTION_REASONS = [
-  "plan_purchase",
-  "refund",
-  "withdrawal",
-  "top_up",
-] as const;
-
-export type WalletTransactionReason =
-  (typeof WALLET_TRANSACTION_REASONS)[number];
-
-export const WALLET_TXN_STATUSES = ["pending", "success", "failed"] as const;
-
-export type WalletTxnStatus = (typeof WALLET_TXN_STATUSES)[number];
+import type {
+  WalletTransactionType,
+  WalletTransactionReason,
+  WalletTxnStatus,
+} from "../constants/common/wallet-transaction.constants";
 
 export interface IWalletTransaction {
+  _id: Types.ObjectId;
   walletId: Types.ObjectId;
   amount: number;
   type: WalletTransactionType;

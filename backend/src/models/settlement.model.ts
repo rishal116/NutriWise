@@ -5,25 +5,52 @@ import {
   type Currency,
 } from "../constants/common/currency.constants";
 
-export const SETTLEMENT_STATUSES = [
-  "pending",
-  "held",
-  "released",
-  "partially_reversed",
-  "reversed",
-] as const;
-
-export type SettlementStatus = (typeof SETTLEMENT_STATUSES)[number];
+import {
+  SETTLEMENT_STATUSES,
+  type SettlementStatus,
+  type SettlementSourceType,
+  type SettlementRecipientType,
+  SETTLEMENT_RECIPIENT_TYPES,
+} from "../constants/common/settlement.constants";
 
 export interface ISettlement {
   _id: Types.ObjectId;
+
   paymentId: Types.ObjectId;
-  sellerId: Types.ObjectId;
-  grossAmount: number;
-  commissionAmount: number;
-  sellerAmount: number;
+
+  source: {
+    type: SettlementSourceType;
+    referenceId: Types.ObjectId;
+  };
+
+  payerId: Types.ObjectId;
+
+  recipient: {
+    type: SettlementRecipientType;
+    referenceId?: Types.ObjectId | null;
+  };
+
   currency: Currency;
+
+  grossAmountInPaise: number;
+  earnedAmountInPaise: number;
+
+  commissionRate: number;
+  commissionAmountInPaise: number;
+  recipientAmountInPaise: number;
+
+  refundAmountInPaise: number;
+  refundedAmountInPaise: number;
+
+  payableAmountInPaise: number;
+  paidOutAmountInPaise: number;
+
   status: SettlementStatus;
+  releasedToWalletAmountInPaise: number;
+
+  eligibleAt?: Date | null;
+  settledAt?: Date | null;
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,31 +61,38 @@ const SettlementSchema = new Schema<ISettlement>(
       type: Schema.Types.ObjectId,
       ref: "Payment",
       required: true,
-      unique: true,
     },
 
-    sellerId: {
+    source: {
+      type: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      referenceId: {
+        type: Schema.Types.ObjectId,
+        required: true,
+      },
+      _id: false,
+    },
+
+    payerId: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
 
-    grossAmount: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    commissionAmount: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    sellerAmount: {
-      type: Number,
-      required: true,
-      min: 0,
+    recipient: {
+      type: {
+        type: String,
+        required: true,
+        enum: SETTLEMENT_RECIPIENT_TYPES,
+      },
+      referenceId: {
+        type: Schema.Types.ObjectId,
+        default: null,
+      },
+      _id: false,
     },
 
     currency: {
@@ -68,11 +102,126 @@ const SettlementSchema = new Schema<ISettlement>(
       default: CURRENCY,
     },
 
+    grossAmountInPaise: {
+      type: Number,
+      required: true,
+      min: 1,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Gross amount must be a valid integer in paise.",
+      },
+    },
+
+    earnedAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Earned amount must be a valid integer in paise.",
+      },
+    },
+
+    commissionRate: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+      validate: {
+        validator: Number.isFinite,
+        message: "Commission rate must be a valid number.",
+      },
+    },
+
+    commissionAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Commission must be a valid integer in paise.",
+      },
+    },
+
+    recipientAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Recipient amount must be a valid integer in paise.",
+      },
+    },
+
+    refundAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Refund entitlement must be a valid integer in paise.",
+      },
+    },
+
+    refundedAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Refunded amount must be a valid integer in paise.",
+      },
+    },
+
+    payableAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Payable amount must be a valid integer in paise.",
+      },
+    },
+
+    paidOutAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Paid-out amount must be a valid integer in paise.",
+      },
+    },
+
     status: {
       type: String,
       enum: SETTLEMENT_STATUSES,
       required: true,
       default: "pending",
+    },
+
+    releasedToWalletAmountInPaise: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+    },
+
+    eligibleAt: {
+      type: Date,
+      default: null,
+    },
+
+    settledAt: {
+      type: Date,
+      default: null,
     },
   },
   {
@@ -80,7 +229,34 @@ const SettlementSchema = new Schema<ISettlement>(
   },
 );
 
-SettlementSchema.index({ sellerId: 1, createdAt: -1 });
+SettlementSchema.index(
+  { paymentId: 1 },
+  {
+    unique: true,
+    name: "unique_settlement_payment",
+  },
+);
+
+SettlementSchema.index(
+  { "source.type": 1, "source.referenceId": 1 },
+  {
+    name: "settlement_source_lookup",
+  },
+);
+
+SettlementSchema.index(
+  { "recipient.type": 1, "recipient.referenceId": 1, status: 1, createdAt: -1 },
+  {
+    name: "settlement_recipient_status",
+  },
+);
+
+SettlementSchema.index(
+  { status: 1, eligibleAt: 1 },
+  {
+    name: "settlement_eligibility",
+  },
+);
 
 export const SettlementModel = model<ISettlement>(
   "Settlement",

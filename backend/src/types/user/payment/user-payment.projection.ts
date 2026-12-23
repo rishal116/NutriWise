@@ -1,12 +1,8 @@
 import type { Types } from "mongoose";
-import type {
-  WalletTransactionReason,
-  WalletTransactionType,
-  WalletTxnStatus,
-} from "../../../models/walletTransaction.model";
 import type { Currency } from "../../../constants/common/currency.constants";
 import { PaymentItemType, PaymentProvider, PaymentStatus } from "../../../constants/common/payment.constants";
 import { WalletOwnerType } from "../../../constants/common/wallet.constants";
+import { WalletTransactionReason, WalletTransactionType, WalletTxnStatus } from "../../../constants/common/wallet-transaction.constants";
 
 export interface IUserPaymentProjection {
   _id: Types.ObjectId;
