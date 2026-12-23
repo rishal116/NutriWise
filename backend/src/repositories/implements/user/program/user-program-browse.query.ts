@@ -247,7 +247,7 @@ export const createUserProgramDetailsPipeline = (
       description: {
         $ifNull: ["$userPlan.planSnapshot.description", "$$REMOVE"],
       },
-      specialization: "$userPlan.planSnapshot.specialization",
+      category: "$userPlan.planSnapshot.category",
       features: {
         $ifNull: ["$userPlan.planSnapshot.features", []],
       },

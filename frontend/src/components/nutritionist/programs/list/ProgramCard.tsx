@@ -46,7 +46,7 @@ export function ProgramCard({ program }: ProgramCardProps) {
           </div>
 
           <div className="truncate text-xs font-medium text-slate-400">
-            {program.specialization}
+            {program.category}
           </div>
         </div>
       </div>

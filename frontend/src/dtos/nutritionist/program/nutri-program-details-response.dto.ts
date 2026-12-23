@@ -17,7 +17,7 @@ export interface NutriProgramDetailsResponseDTO {
     purchasedAt: string;
     planTitle: string;
     planDescription?: string;
-    specialization: Specialization;
+    category: Specialization;
     features: string[];
   };
 

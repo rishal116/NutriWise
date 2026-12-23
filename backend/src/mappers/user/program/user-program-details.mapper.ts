@@ -11,7 +11,7 @@ export class UserProgramDetailsMapper {
 
       title: program.title,
       description: program.description,
-      specialization: program.specialization,
+      category: program.category,
       features: program.features,
 
       purchaseDate: program.purchaseDate,

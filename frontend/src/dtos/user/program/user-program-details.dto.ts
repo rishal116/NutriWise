@@ -1,5 +1,5 @@
 import { Currency } from "@/constants/common/currency.constants";
-import type { Specialization } from "@/constants/nutritionist/profile/specialization.constants";
+import { PlanCategory } from "@/constants/nutritionist/plan/plan.constants";
 import type { ProgramStatus } from "@/constants/user/program/program-status.constants";
 
 export interface UserProgramDetailsResponseDTO {
@@ -8,7 +8,7 @@ export interface UserProgramDetailsResponseDTO {
 
   title: string;
   description?: string;
-  specialization: Specialization;
+  category: PlanCategory;
   features: string[];
 
   purchaseDate: string;

@@ -20,7 +20,7 @@ export class NutriProgramDetailsMapper {
         purchasedAt: program.purchase.purchasedAt,
         planTitle: program.purchase.planTitle,
         planDescription: program.purchase.planDescription,
-        specialization: program.purchase.specialization,
+        category: program.purchase.category,
         features: program.purchase.features,
       },
 

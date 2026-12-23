@@ -13,7 +13,7 @@ export class NutriProgramCardMapper {
       userProfileImage: program.userProfileImage,
 
       planTitle: program.planTitle,
-      specialization: program.specialization,
+      category: program.category,
 
       programStatus: program.programStatus,
 

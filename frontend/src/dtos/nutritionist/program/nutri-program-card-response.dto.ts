@@ -8,7 +8,7 @@ export interface NutriProgramCardResponseDTO {
   userProfileImage?: string;
 
   planTitle: string;
-  specialization: string;
+  category: string;
 
   programStatus: ProgramStatus;
 

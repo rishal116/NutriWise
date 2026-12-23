@@ -10,7 +10,7 @@ export interface INutriProgramCardProjection {
   userProfileImage?: string;
 
   planTitle: string;
-  specialization: string;
+  category: string;
 
   programStatus: ProgramStatus;
   currentDay: number;

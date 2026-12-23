@@ -1,8 +1,8 @@
 import type { Types } from "mongoose";
 
 import type { Currency } from "../../../constants/common/currency.constants";
-import type { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
 import type { ProgramStatus } from "../../../constants/user/program/program-status.constants";
+import { PlanCategory } from "../../../constants/nutritionist/plan/plan-category.constants";
 
 export interface IUserProgramDetailsProjection {
   _id: Types.ObjectId;
@@ -10,7 +10,7 @@ export interface IUserProgramDetailsProjection {
 
   title: string;
   description?: string;
-  specialization: Specialization;
+  category: PlanCategory;
   features: string[];
 
   purchaseDate: Date;

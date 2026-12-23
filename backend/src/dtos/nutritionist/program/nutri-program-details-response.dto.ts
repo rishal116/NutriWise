@@ -1,6 +1,6 @@
 import type { ProgramStatus } from "../../../constants/user/program/program-status.constants";
 import type { Currency } from "../../../constants/common/currency.constants";
-import type { Specialization } from "../../../constants/nutritionist/profile/specialization.constants";
+import { PlanCategory } from "../../../constants/nutritionist/plan/plan-category.constants";
 
 export interface NutriProgramDetailsResponseDTO {
   userProgramId: string;
@@ -17,7 +17,7 @@ export interface NutriProgramDetailsResponseDTO {
     purchasedAt: Date;
     planTitle: string;
     planDescription?: string;
-    specialization: Specialization;
+    category: PlanCategory;
     features: string[];
   };
 

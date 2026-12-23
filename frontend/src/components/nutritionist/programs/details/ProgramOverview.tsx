@@ -45,7 +45,7 @@ export function ProgramOverview({
           )}
 
           <p className="mt-2 text-xs font-semibold text-emerald-700">
-            {purchase.specialization.replace(/_/g, " ")}
+            {purchase.category?.replace(/_/g, " ") || "Not available"}
           </p>
         </div>
 

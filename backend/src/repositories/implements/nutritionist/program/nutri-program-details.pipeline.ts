@@ -47,7 +47,7 @@ export const buildNutriProgramDetailsPipeline = ({
             createdAt: 1,
             "planSnapshot.title": 1,
             "planSnapshot.description": 1,
-            "planSnapshot.specialization": 1,
+            "planSnapshot.category": 1,
             "planSnapshot.features": 1,
           },
         },
@@ -103,7 +103,7 @@ export const buildNutriProgramDetailsPipeline = ({
         purchasedAt: "$purchase.createdAt",
         planTitle: "$purchase.planSnapshot.title",
         planDescription: "$purchase.planSnapshot.description",
-        specialization: "$purchase.planSnapshot.specialization",
+        category: "$purchase.planSnapshot.category",
         features: {
           $ifNull: ["$purchase.planSnapshot.features", []],
         },

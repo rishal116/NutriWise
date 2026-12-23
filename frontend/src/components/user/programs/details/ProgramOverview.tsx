@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  CalendarDays,
-  Clock,
-  CreditCard,
-  Target,
-} from "lucide-react";
+import { CalendarDays, Clock, CreditCard, Target } from "lucide-react";
 
 import type { UserProgramDetailsResponseDTO } from "@/dtos/user/program/user-program-details.dto";
 import type { ProgramStatus } from "@/constants/user/program/program-status.constants";
@@ -30,15 +25,8 @@ const STATUS_STYLES: Record<ProgramStatus, string> = {
   cancelled: "border-rose-200 bg-rose-50 text-rose-700",
 };
 
-function StatCard({
-  icon,
-  label,
-  value,
-  badge = false,
-}: StatCardProps) {
-  const statusStyle = badge
-    ? STATUS_STYLES[value as ProgramStatus]
-    : undefined;
+function StatCard({ icon, label, value, badge = false }: StatCardProps) {
+  const statusStyle = badge ? STATUS_STYLES[value as ProgramStatus] : undefined;
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5">
@@ -103,9 +91,7 @@ function formatCurrency(amount: number, currency: string): string {
   }
 }
 
-export default function ProgramOverview({
-  program,
-}: ProgramOverviewProps) {
+export default function ProgramOverview({ program }: ProgramOverviewProps) {
   const rawPercentage = program.completionPercentage;
 
   const completionPercentage = Number.isFinite(rawPercentage)
@@ -163,10 +149,7 @@ export default function ProgramOverview({
         <StatCard
           icon={<CreditCard className="h-4 w-4" />}
           label="Purchase Amount"
-          value={formatCurrency(
-            program.purchaseAmount,
-            program.currency,
-          )}
+          value={formatCurrency(program.purchaseAmount, program.currency)}
         />
 
         <StatCard
@@ -183,7 +166,7 @@ export default function ProgramOverview({
           </h3>
 
           <p className="mt-1 text-sm font-semibold text-slate-800">
-            {program.specialization.replaceAll("_", " ")}
+            {program.category?.replaceAll("_", " ") || "Not available"}
           </p>
         </div>
 

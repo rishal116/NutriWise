@@ -68,7 +68,7 @@ export const buildNutriProgramListPipeline = ({
           {
             $project: {
               "planSnapshot.title": 1,
-              "planSnapshot.specialization": 1,
+              "planSnapshot.category": 1,
             },
           },
         ],
@@ -209,7 +209,7 @@ export const buildNutriProgramListPipeline = ({
         userFullName: "$user.fullName",
         userProfileImage: "$user.profileImage",
         planTitle: "$userPlan.planSnapshot.title",
-        specialization: "$userPlan.planSnapshot.specialization",
+        category: "$userPlan.planSnapshot.category",
         programStatus: "$status",
         currentDay: 1,
         startDate: 1,
