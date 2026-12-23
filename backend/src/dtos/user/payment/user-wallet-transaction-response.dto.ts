@@ -1,8 +1,4 @@
-import type {
-  WalletTransactionReason,
-  WalletTransactionType,
-  WalletTxnStatus,
-} from "../../../models/walletTransaction.model";
+import { WalletTransactionReason, WalletTransactionType, WalletTxnStatus } from "../../../constants/common/wallet-transaction.constants";
 
 export class UserWalletTransactionResponseDTO {
   id!: string;

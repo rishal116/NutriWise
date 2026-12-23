@@ -4,7 +4,6 @@ export interface AdminPaymentStatisticsDTO {
   pendingPayments: number;
   failedPayments: number;
   refundedPayments: number;
-  totalRevenue: number;
-  totalCommission: number;
-  totalRefunded: number;
+  grossCollectedAmount: number;
+  totalRefundedAmount: number;
 }

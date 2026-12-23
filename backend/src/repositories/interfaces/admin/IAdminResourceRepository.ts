@@ -6,8 +6,7 @@ import type { CursorPaginationResult } from "../../../types/common/cursor-pagina
 import type { IResource } from "../../../models/resource.model";
 import type { IBaseRepository } from "../common/IBaseRepository";
 
-export interface IAdminResourceRepository
-  extends IBaseRepository<IResource> {
+export interface IAdminResourceRepository extends IBaseRepository<IResource> {
   getResources(
     query: IAdminResourceQuery,
   ): Promise<CursorPaginationResult<IAdminResource>>;

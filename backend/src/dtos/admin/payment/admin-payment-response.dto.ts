@@ -1,64 +1,27 @@
-import type { IPayment } from "../../../models/payment.model";
-import type { IWallet } from "../../../models/wallet.model";
-import type { IWalletTransaction } from "../../../models/walletTransaction.model";
-import type { IAdminPaymentStatistics } from "../../../types/admin/payment/admin-payment.types";
-import type { CursorPaginationResult } from "../../../types/common/cursor-pagination.types";
+import type {
+  PaymentItemType,
+  PaymentMethod,
+  PaymentProvider,
+  PaymentStatus,
+} from "../../../constants/common/payment.constants";
+import type { Currency } from "../../../constants/common/currency.constants";
 
-export class AdminPaymentListResponseDTO implements CursorPaginationResult<IPayment> {
-  items: IPayment[];
-  nextCursor: string | null;
-  hasMore: boolean;
+export class AdminPaymentResponseDTO {
+  id!: string;
+  buyerId!: string;
+  sellerId!: string | null;
+  itemType!: PaymentItemType;
+  itemId!: string;
 
-  constructor(result: CursorPaginationResult<IPayment>) {
-    this.items = result.items;
-    this.nextCursor = result.nextCursor;
-    this.hasMore = result.hasMore;
-  }
-}
+  itemSnapshot!: {
+    title: string;
+  };
 
-export class AdminWalletListResponseDTO implements CursorPaginationResult<IWallet> {
-  items: IWallet[];
-  nextCursor: string | null;
-  hasMore: boolean;
-
-  constructor(result: CursorPaginationResult<IWallet>) {
-    this.items = result.items;
-    this.nextCursor = result.nextCursor;
-    this.hasMore = result.hasMore;
-  }
-}
-
-export class AdminWalletTransactionListResponseDTO implements CursorPaginationResult<IWalletTransaction> {
-  items: IWalletTransaction[];
-  nextCursor: string | null;
-  hasMore: boolean;
-
-  constructor(result: CursorPaginationResult<IWalletTransaction>) {
-    this.items = result.items;
-    this.nextCursor = result.nextCursor;
-    this.hasMore = result.hasMore;
-  }
-}
-
-export class AdminPaymentStatisticsResponseDTO implements IAdminPaymentStatistics {
-  totalPayments: number;
-  paidPayments: number;
-  pendingPayments: number;
-  failedPayments: number;
-  refundedPayments: number;
-  totalRevenue: number;
-  totalCommission: number;
-  totalRefunded: number;
-
-  constructor(data: IAdminPaymentStatistics) {
-    Object.assign(this, data);
-    this.totalPayments = data.totalPayments;
-    this.paidPayments = data.paidPayments;
-    this.pendingPayments = data.pendingPayments;
-    this.failedPayments = data.failedPayments;
-    this.refundedPayments = data.refundedPayments;
-    this.totalRevenue = data.totalRevenue;
-    this.totalCommission = data.totalCommission;
-    this.totalRefunded = data.totalRefunded;
-  }
+  provider!: PaymentProvider;
+  paymentMethod!: PaymentMethod | null;
+  status!: PaymentStatus;
+  amount!: number;
+  refundedAmount!: number;
+  currency!: Currency;
+  createdAt!: Date;
 }

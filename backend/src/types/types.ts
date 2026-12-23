@@ -1,6 +1,32 @@
 export const TYPES = {
-  IPublicNutritionistReviewController:Symbol.for("IPublicNutritionistReviewController"),
-  INutritionistPlanDayGenerationController:Symbol.for("INutritionistPlanDayGenerationController"),
+  ISettlementProcessingService:Symbol.for("ISettlementProcessingService"),
+  IProgramStripeCheckoutFinancialService:Symbol.for("IProgramStripeCheckoutFinancialService"),
+  IStripeSettlementService:Symbol.for("IStripeSettlementService"),
+  ISettlementRepository:Symbol.for("ISettlementRepository"),
+  IPlatformFinancialSettingsRepository:Symbol.for("IPlatformFinancialSettingsRepository"),
+  IPlatformFinancialSettingsService:Symbol.for("IPlatformFinancialSettingsService"),
+  IAdminWalletController:Symbol.for('IAdminWalletController'),
+  IAdminWalletTransactionController:Symbol.for("IAdminWalletTransactionController"),
+  IAdminWalletService: Symbol.for("IAdminWalletService"),
+  IAdminWalletRepository: Symbol.for("IAdminWalletRepository"),
+  IAdminWalletTransactionRepository: Symbol.for(
+    "IAdminWalletTransactionRepository",
+  ),
+  IAdminWalletTransactionService: Symbol.for("IAdminWalletTransactionService"),
+
+  // l
+  IProgramSettlementRepository: Symbol.for("IProgramSettlementRepository"),
+  IFinancialTransactionRepository: Symbol.for(
+    "IFinancialTransactionRepository",
+  ),
+  IFinancialAuditLogRepository: Symbol.for("IFinancialAuditLogRepository"),
+
+  IPublicNutritionistReviewController: Symbol.for(
+    "IPublicNutritionistReviewController",
+  ),
+  INutritionistPlanDayGenerationController: Symbol.for(
+    "INutritionistPlanDayGenerationController",
+  ),
   INutritionistPlanDayGenerationService: Symbol.for(
     "INutritionistPlanDayGenerationService",
   ),
@@ -388,9 +414,7 @@ export const TYPES = {
   IStripeCheckoutValidationService: Symbol.for(
     "IStripeCheckoutValidationService",
   ),
-  IStripePaymentCalculationService: Symbol.for(
-    "IStripePaymentCalculationService",
-  ),
+
   IStripeProgramProvisioningService: Symbol.for(
     "IStripeProgramProvisioningService",
   ),

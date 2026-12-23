@@ -1,23 +1,20 @@
 import { inject, injectable } from "inversify";
 import mongoose, { Types } from "mongoose";
 import type Stripe from "stripe";
-
 import { TYPES } from "../../../../types/types";
 import logger from "../../../../utils/logger";
-
 import type { IStripeCheckoutEventHandler } from "../../../interfaces/common/stripe/IStripeCheckoutEventHandler";
 import type { IProgramRecoveryStripeCheckoutValidationService } from "../../../interfaces/common/stripe/IProgramRecoveryStripeCheckoutValidationService";
 import type { IProgramRecoveryActivationService } from "../../../interfaces/user/program/IProgramRecoveryActivationService";
-
 import type { IProgramRecoveryRequestRepository } from "../../../../repositories/interfaces/user/program/IProgramRecoveryRequestRepository";
 import type { IPaymentRepository } from "../../../../repositories/interfaces/common/IPaymentRepository";
-
 import {
   PAYMENT_PROVIDERS,
   type PaymentMethod,
 } from "../../../../constants/common/payment.constants";
-
 import { CURRENCY } from "../../../../constants/common/currency.constants";
+import type { IWalletRepository } from "../../../../repositories/interfaces/common/IWalletRepository";
+import { getAdminId } from "../../../../utils/get-admin-id";
 
 @injectable()
 export class ProgramRecoveryStripeCheckoutHandlerService implements IStripeCheckoutEventHandler {
@@ -35,6 +32,9 @@ export class ProgramRecoveryStripeCheckoutHandlerService implements IStripeCheck
 
     @inject(TYPES.IProgramRecoveryActivationService)
     private readonly activationService: IProgramRecoveryActivationService,
+
+    @inject(TYPES.IWalletRepository)
+    private readonly walletRepository: IWalletRepository,
   ) {}
 
   async handle(session: Stripe.Checkout.Session): Promise<void> {
@@ -99,6 +99,18 @@ export class ProgramRecoveryStripeCheckoutHandlerService implements IStripeCheck
               transactionId: checkoutData.paymentIntentId,
             },
           },
+          dbSession,
+        );
+
+        const adminWallet = await this.walletRepository.findOrCreate(
+          getAdminId(),
+          "admin",
+          dbSession,
+        );
+
+        await this.walletRepository.credit(
+          adminWallet._id.toString(),
+          checkoutData.amountInPaise / 100,
           dbSession,
         );
 

@@ -1,31 +1,38 @@
-import { FilterQuery, Types } from "mongoose";
-
+import { Types, type FilterQuery } from "mongoose";
 import { PaymentModel, type IPayment } from "../../../models/payment.model";
-import { WalletModel, type IWallet } from "../../../models/wallet.model";
-import {
-  WalletTransactionModel,
-  type IWalletTransaction,
-} from "../../../models/walletTransaction.model";
+import type { AdminPaymentQueryDTO } from "../../../dtos/admin/payment/admin-payment-query.dto";
 import type { IAdminPaymentRepository } from "../../interfaces/admin/IAdminPaymentRepository";
 import { BaseRepository } from "../common/base.repository";
 import type { CursorPaginationResult } from "../../../types/common/cursor-pagination.types";
-import type {
-  IAdminPaymentFilters,
-  IAdminWalletFilters,
-  IAdminWalletTransactionFilters,
-  IAdminPaymentCountFilters,
-  IAdminPaymentStatistics,
-} from "../../../types/admin/payment/admin-payment.types";
+import type { IAdminPaymentStatistics } from "../../../types/admin/payment/admin-payment-statistics.types";
 import { decodeCursor, encodeCursor } from "../../../utils/cursor.util";
 
 export class AdminPaymentRepository
   extends BaseRepository<IPayment>
   implements IAdminPaymentRepository
 {
-  async findAll(
-    filters: IAdminPaymentFilters,
+  constructor() {
+    super(PaymentModel);
+  }
+
+  async findAllAdminPayments(
+    filters: AdminPaymentQueryDTO,
   ): Promise<CursorPaginationResult<IPayment>> {
-    const { search, status, cursor, limit } = filters;
+    const {
+      search,
+      status,
+      provider,
+      paymentMethod,
+      itemType,
+      startDate,
+      endDate,
+      cursor,
+      limit = 10,
+      sortBy = "createdAt",
+      sortOrder = "desc",
+    } = filters;
+
+    const sortDirection = sortOrder === "asc" ? 1 : -1;
 
     const query: FilterQuery<IPayment> = {};
 
@@ -33,40 +40,131 @@ export class AdminPaymentRepository
       query.status = status;
     }
 
-    if (search?.trim()) {
-      const escapedSearch = search
-        .trim()
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (provider) {
+      query.provider = provider;
+    }
 
-      query.$or = [
-        { checkoutSessionId: { $regex: escapedSearch, $options: "i" } },
-        { paymentIntentId: { $regex: escapedSearch, $options: "i" } },
-        { chargeId: { $regex: escapedSearch, $options: "i" } },
-        { "itemSnapshot.title": { $regex: escapedSearch, $options: "i" } },
+    if (paymentMethod) {
+      query.paymentMethod = paymentMethod;
+    }
+
+    if (itemType) {
+      query.itemType = itemType;
+    }
+
+    if (startDate || endDate) {
+      query.createdAt = {
+        ...(startDate ? { $gte: new Date(startDate) } : {}),
+        ...(endDate ? { $lte: new Date(endDate) } : {}),
+      };
+    }
+
+    if (search?.trim()) {
+      const searchValue = search.trim();
+      const escapedSearch = searchValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      const searchConditions: FilterQuery<IPayment>[] = [
+        {
+          "itemSnapshot.title": {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+        {
+          "providerReferences.checkoutId": {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+        {
+          "providerReferences.transactionId": {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+        {
+          "providerReferences.invoiceId": {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
       ];
+
+      if (
+        Types.ObjectId.isValid(searchValue) &&
+        new Types.ObjectId(searchValue).toHexString() ===
+          searchValue.toLowerCase()
+      ) {
+        const objectId = new Types.ObjectId(searchValue);
+
+        searchConditions.push(
+          { _id: objectId },
+          { buyerId: objectId },
+          { sellerId: objectId },
+          { itemId: objectId },
+        );
+      }
+
+      query.$and = [...(query.$and ?? []), { $or: searchConditions }];
     }
 
     const decodedCursor = decodeCursor(cursor);
 
     if (decodedCursor) {
-      const cursorDate = new Date(decodedCursor.value);
-
-      if (Number.isNaN(cursorDate.getTime())) {
-        throw new Error("Invalid payment cursor");
+      if (decodedCursor.sortKey && decodedCursor.sortKey !== sortBy) {
+        throw new Error(
+          "Payment cursor does not match the selected sorting field",
+        );
       }
 
-      query.$or = [
-        ...(query.$or ?? []),
-        { createdAt: { $lt: cursorDate } },
-        {
-          createdAt: cursorDate,
-          _id: { $lt: new Types.ObjectId(decodedCursor.id) },
-        },
-      ];
+      const cursorId = new Types.ObjectId(decodedCursor.id);
+
+      let cursorValue: Date | number;
+
+      if (sortBy === "amount") {
+        if (typeof decodedCursor.value !== "number") {
+          throw new Error("Invalid payment cursor value");
+        }
+
+        cursorValue = decodedCursor.value;
+      } else {
+        if (typeof decodedCursor.value !== "string") {
+          throw new Error("Invalid payment cursor value");
+        }
+
+        cursorValue = new Date(decodedCursor.value);
+
+        if (Number.isNaN(cursorValue.getTime())) {
+          throw new Error("Invalid payment cursor value");
+        }
+      }
+
+      const comparisonOperator = sortDirection === 1 ? "$gt" : "$lt";
+
+      const cursorCondition: FilterQuery<IPayment> = {
+        $or: [
+          {
+            [sortBy]: {
+              [comparisonOperator]: cursorValue,
+            },
+          },
+          {
+            [sortBy]: cursorValue,
+            _id: {
+              [comparisonOperator]: cursorId,
+            },
+          },
+        ],
+      };
+
+      query.$and = [...(query.$and ?? []), cursorCondition];
     }
 
     const payments = await PaymentModel.find(query)
-      .sort({ createdAt: -1, _id: -1 })
+      .sort({
+        [sortBy]: sortDirection,
+        _id: sortDirection,
+      })
       .limit(limit + 1)
       .lean()
       .exec();
@@ -80,169 +178,16 @@ export class AdminPaymentRepository
       nextCursor:
         hasMore && lastItem
           ? encodeCursor({
-              value: lastItem.createdAt,
+              value: lastItem[sortBy],
               id: lastItem._id.toString(),
+              sortKey: sortBy,
             })
           : null,
       hasMore,
     };
   }
 
-  async findById(paymentId: string): Promise<IPayment | null> {
-    if (!Types.ObjectId.isValid(paymentId)) {
-      return null;
-    }
-
-    return PaymentModel.findById(paymentId).lean().exec();
-  }
-
-  async count(filters: IAdminPaymentCountFilters): Promise<number> {
-    const query: FilterQuery<IPayment> = {};
-
-    if (filters.status) {
-      query.status = filters.status;
-    }
-
-    return PaymentModel.countDocuments(query).exec();
-  }
-
-  async findWallets(
-    filters: IAdminWalletFilters,
-  ): Promise<CursorPaginationResult<IWallet>> {
-    const { search, ownerType, isActive, cursor, limit } = filters;
-
-    const query: FilterQuery<IWallet> = {};
-
-    if (ownerType) {
-      query.ownerType = ownerType;
-    }
-
-    if (typeof isActive === "boolean") {
-      query.isActive = isActive;
-    }
-
-    if (search?.trim() && Types.ObjectId.isValid(search.trim())) {
-      query.ownerId = new Types.ObjectId(search.trim());
-    } else if (search?.trim()) {
-      return { items: [], nextCursor: null, hasMore: false };
-    }
-
-    const decodedCursor = decodeCursor(cursor);
-
-    if (decodedCursor) {
-      const cursorDate = new Date(decodedCursor.value);
-
-      if (Number.isNaN(cursorDate.getTime())) {
-        throw new Error("Invalid wallet cursor");
-      }
-
-      query.$or = [
-        { createdAt: { $lt: cursorDate } },
-        {
-          createdAt: cursorDate,
-          _id: { $lt: new Types.ObjectId(decodedCursor.id) },
-        },
-      ];
-    }
-
-    const wallets = await WalletModel.find(query)
-      .sort({ createdAt: -1, _id: -1 })
-      .limit(limit + 1)
-      .lean()
-      .exec();
-
-    const hasMore = wallets.length > limit;
-    const items = hasMore ? wallets.slice(0, limit) : wallets;
-    const lastItem = items.at(-1);
-
-    return {
-      items,
-      nextCursor:
-        hasMore && lastItem
-          ? encodeCursor({
-              value: lastItem.createdAt,
-              id: lastItem._id.toString(),
-            })
-          : null,
-      hasMore,
-    };
-  }
-
-  async findWalletById(walletId: string): Promise<IWallet | null> {
-    if (!Types.ObjectId.isValid(walletId)) {
-      return null;
-    }
-
-    return WalletModel.findById(walletId).lean().exec();
-  }
-
-  async findWalletTransactions(
-    filters: IAdminWalletTransactionFilters,
-  ): Promise<CursorPaginationResult<IWalletTransaction>> {
-    const { walletId, type, reason, status, cursor, limit } = filters;
-
-    if (!Types.ObjectId.isValid(walletId)) {
-      return { items: [], nextCursor: null, hasMore: false };
-    }
-
-    const query: FilterQuery<IWalletTransaction> = {
-      walletId: new Types.ObjectId(walletId),
-    };
-
-    if (type) {
-      query.type = type;
-    }
-
-    if (reason) {
-      query.reason = reason;
-    }
-
-    if (status) {
-      query.status = status;
-    }
-
-    const decodedCursor = decodeCursor(cursor);
-
-    if (decodedCursor) {
-      const cursorDate = new Date(decodedCursor.value);
-
-      if (Number.isNaN(cursorDate.getTime())) {
-        throw new Error("Invalid transaction cursor");
-      }
-
-      query.$or = [
-        { createdAt: { $lt: cursorDate } },
-        {
-          createdAt: cursorDate,
-          _id: { $lt: new Types.ObjectId(decodedCursor.id) },
-        },
-      ];
-    }
-
-    const transactions = await WalletTransactionModel.find(query)
-      .sort({ createdAt: -1, _id: -1 })
-      .limit(limit + 1)
-      .lean()
-      .exec();
-
-    const hasMore = transactions.length > limit;
-    const items = hasMore ? transactions.slice(0, limit) : transactions;
-    const lastItem = items.at(-1);
-
-    return {
-      items,
-      nextCursor:
-        hasMore && lastItem
-          ? encodeCursor({
-              value: lastItem.createdAt,
-              id: lastItem._id.toString(),
-            })
-          : null,
-      hasMore,
-    };
-  }
-
-  async getPaymentStatistics(): Promise<IAdminPaymentStatistics> {
+  async getAdminPaymentStatistics(): Promise<IAdminPaymentStatistics> {
     const [result] = await PaymentModel.aggregate<IAdminPaymentStatistics>([
       {
         $group: {
@@ -260,18 +205,25 @@ export class AdminPaymentRepository
           refundedPayments: {
             $sum: { $cond: [{ $eq: ["$status", "refunded"] }, 1, 0] },
           },
-          totalRevenue: {
-            $sum: { $cond: [{ $eq: ["$status", "paid"] }, "$amount", 0] },
-          },
-          totalCommission: {
+          grossCollectedAmount: {
             $sum: {
-              $cond: [{ $eq: ["$status", "paid"] }, "$commissionAmount", 0],
+              $cond: [
+                {
+                  $in: ["$status", ["paid", "partially_refunded", "refunded"]],
+                },
+                "$amount",
+                0,
+              ],
             },
           },
-          totalRefunded: { $sum: "$refundedAmount" },
+          totalRefundedAmount: { $sum: "$refundedAmount" },
         },
       },
-      { $project: { _id: 0 } },
+      {
+        $project: {
+          _id: 0,
+        },
+      },
     ]).exec();
 
     return (
@@ -281,9 +233,8 @@ export class AdminPaymentRepository
         pendingPayments: 0,
         failedPayments: 0,
         refundedPayments: 0,
-        totalRevenue: 0,
-        totalCommission: 0,
-        totalRefunded: 0,
+        grossCollectedAmount: 0,
+        totalRefundedAmount: 0,
       }
     );
   }

@@ -18,32 +18,24 @@ import {
 
 export interface IPayment {
   _id: Types.ObjectId;
-
   buyerId: Types.ObjectId;
   sellerId?: Types.ObjectId | null;
-
   itemType: PaymentItemType;
   itemId: Types.ObjectId;
-
   itemSnapshot: {
     title: string;
   };
-
   provider: PaymentProvider;
   paymentMethod?: PaymentMethod | null;
-
   status: PaymentStatus;
-
   amount: number;
   refundedAmount: number;
   currency: Currency;
-
   providerReferences: {
     checkoutId?: string | null;
     transactionId?: string | null;
     invoiceId?: string | null;
   };
-
   createdAt: Date;
   updatedAt: Date;
 }
@@ -104,10 +96,6 @@ const PaymentSchema = new Schema<IPayment>(
       type: Number,
       required: true,
       min: 1,
-      validate: {
-        validator: (value: number) => Number.isFinite(value),
-        message: "Payment amount must be a valid number.",
-      },
     },
 
     refundedAmount: {
@@ -115,10 +103,6 @@ const PaymentSchema = new Schema<IPayment>(
       required: true,
       default: 0,
       min: 0,
-      validate: {
-        validator: (value: number) => Number.isFinite(value),
-        message: "Refunded amount must be a valid number.",
-      },
     },
 
     currency: {
@@ -156,62 +140,19 @@ const PaymentSchema = new Schema<IPayment>(
   },
 );
 
-PaymentSchema.pre("validate", function () {
-  if (this.refundedAmount > this.amount) {
-    this.invalidate(
-      "refundedAmount",
-      "Refunded amount cannot exceed the original payment amount.",
-    );
-  }
-
-  if (
-    this.status === "partially_refunded" &&
-    !(this.refundedAmount > 0 && this.refundedAmount < this.amount)
-  ) {
-    this.invalidate(
-      "status",
-      "Partially refunded payments must have a refund amount greater than zero and less than the original amount.",
-    );
-  }
-
-  if (this.status === "refunded" && this.refundedAmount !== this.amount) {
-    this.invalidate(
-      "status",
-      "Fully refunded payments must have a refund amount equal to the original payment amount.",
-    );
-  }
-
-  if (
-    this.refundedAmount > 0 &&
-    this.status !== "partially_refunded" &&
-    this.status !== "refunded"
-  ) {
-    this.invalidate(
-      "status",
-      "Payments with a refund amount must have a refunded status.",
-    );
-  }
-});
-
 PaymentSchema.index(
   { buyerId: 1, createdAt: -1 },
-  {
-    name: "payment_buyer_history",
-  },
+  { name: "payment_buyer_history" },
 );
 
 PaymentSchema.index(
   { sellerId: 1, createdAt: -1 },
-  {
-    name: "payment_seller_history",
-  },
+  { name: "payment_seller_history" },
 );
 
 PaymentSchema.index(
   { itemType: 1, itemId: 1 },
-  {
-    name: "payment_item_lookup",
-  },
+  { name: "payment_item_lookup" },
 );
 
 PaymentSchema.index(

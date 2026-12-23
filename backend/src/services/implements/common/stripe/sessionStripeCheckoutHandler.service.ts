@@ -67,7 +67,6 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
     try {
       dbSession.startTransaction();
 
-    
       const paymentAlreadyProcessed =
         await this._paymentRepository.existsByCheckoutSessionId(
           stripeSession.id,
@@ -103,7 +102,6 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
 
       this.validateExistingRegistration(existingRegistration);
 
-    
       const participantCount =
         await this._sessionRegistrationRepository.countActiveRegistrations(
           sessionObjectId,
@@ -133,7 +131,6 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
         );
       }
 
-
       await this._paymentRepository.create(
         {
           buyerId: userObjectId,
@@ -155,7 +152,6 @@ export class SessionStripeCheckoutHandlerService implements IStripeCheckoutEvent
         dbSession,
       );
 
-      // Hold the entire payment in admin escrow.
       const adminWallet = await this._walletRepository.findOrCreate(
         adminId,
         "admin",
